@@ -1,0 +1,20 @@
+# Phone update (OTA) for Stretching by Totality. Run it from Expo (or ask Claude) after a fix is merged to main.
+# Android only for now; add iOS when the iPhone version is on the App Store (platform: all).
+name: Phone update, Stretch
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  update:
+    name: Update Stretch (channel stretch)
+    type: update
+    environment: production
+    env:
+      APP_VARIANT: stretch
+      EXPO_PUBLIC_SUPABASE_URL: https://spqazfyxxhzizbtmxklr.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwcWF6Znl4eGh6aXpidG14a2xyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNzI5ODUsImV4cCI6MjA5MDg0ODk4NX0.bLs_lAFartO_agM036XPlNj0sNh0pcKZtsm2VEN8tvY
+    params:
+      channel: stretch
+      platform: android
+      message: Phone update for Stretch

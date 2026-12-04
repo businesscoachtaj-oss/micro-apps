@@ -12,3 +12,6 @@ Totality Nutrition. Same Supabase project as the main apps (spqazfyxxhzizbtmxklr
 - Payments: iPhone uses Apple's in-app purchase (`app.totality.<id>.monthly`). Android always pays through
   Stripe via the `micro-billing` edge function in the Livewell repo (table `micro_app_billing`).
 - House rules: Australian English, no em or en dashes, accurate product claims.
+- Phone updates (OTA): each app has `.eas/workflows/update-<id>.yml` (channel `<id>`, runtime = app version).
+  Run it from Expo or the Expo connection after a fix is on main. Android only until the iPhone versions are out.
+- Native libraries: Health Connect and HealthKit are linked into the Steps app only (`react-native.config.js`).
