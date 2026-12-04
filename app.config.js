@@ -20,6 +20,14 @@ const extraPlugins = {
   habits: [['expo-notifications', { color: '#6C3483' }]],
 }
 
+// Each app only asks for what it uses. The shared libraries would otherwise add the camera, storage and
+// notifications to every app. Android pays through Stripe, never Google Play billing (Taj, 5 Dec 2026).
+const blocked = [
+  'android.permission.RECORD_AUDIO', 'com.android.vending.BILLING',
+  ...(id === 'body' ? [] : ['android.permission.CAMERA', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE']),
+  ...(id === 'habits' ? [] : ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED']),
+]
+
 module.exports = () => ({
   name: app ? app.short : 'Micro apps review',
   slug: 'totality-micro-apps',
@@ -40,8 +48,7 @@ module.exports = () => ({
     package: app ? `app.totality.${app.id}` : 'app.totality.microreview',
     adaptiveIcon: { foregroundImage: app ? `./assets/icons/${app.id}-fg.png` : undefined, backgroundColor: '#FFFFFF' },
     permissions: id === 'steps' ? ['android.permission.health.READ_STEPS'] : [],
-    // Android pays through Stripe, never Google Play billing (Taj, 5 Dec 2026).
-    blockedPermissions: ['android.permission.RECORD_AUDIO', 'com.android.vending.BILLING'],
+    blockedPermissions: blocked,
   },
   web: { bundler: 'metro', output: 'single' }, // review screenshots only
   plugins: ['expo-router', 'expo-audio', ...((app && extraPlugins[app.id]) || [])],
