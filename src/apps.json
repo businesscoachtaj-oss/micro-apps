@@ -1,0 +1,277 @@
+[
+ {
+  "id": "habits",
+  "short": "Habits",
+  "store": "Habit Tracker by Totality",
+  "sub": "Daily habits, streaks and reminders",
+  "colour": "#6C3483",
+  "icon": "CircleCheck",
+  "big": "training",
+  "paid": [
+   "Unlimited habits",
+   "A reminder for each habit"
+  ],
+  "family": "tools"
+ },
+ {
+  "id": "steps",
+  "short": "Steps",
+  "store": "Step Counter by Totality",
+  "sub": "Daily steps from your phone or watch",
+  "colour": "#6C3483",
+  "icon": "Footprints",
+  "big": "training",
+  "paid": [
+   "Your last 30 days",
+   "Weekly and monthly averages"
+  ],
+  "family": "tools"
+ },
+ {
+  "id": "water",
+  "short": "Water",
+  "store": "Water Tracker by Totality",
+  "sub": "Drink enough water every day",
+  "colour": "#1565A0",
+  "icon": "Droplet",
+  "big": "nutrition",
+  "paid": null,
+  "family": "nutrition"
+ },
+ {
+  "id": "protein",
+  "short": "Protein",
+  "store": "Protein Tracker by Totality",
+  "sub": "Hit your protein every day",
+  "colour": "#1565A0",
+  "icon": "Beef",
+  "big": "nutrition",
+  "paid": [
+   "Saved meals in one tap"
+  ],
+  "family": "nutrition"
+ },
+ {
+  "id": "body",
+  "short": "Progress",
+  "store": "Body Progress by Totality",
+  "sub": "Weight, measurements and photos",
+  "colour": "#1565A0",
+  "icon": "Scale",
+  "big": "nutrition",
+  "paid": [
+   "Progress photos",
+   "Photos side by side"
+  ],
+  "family": "nutrition"
+ },
+ {
+  "id": "ppl",
+  "short": "PPL",
+  "store": "Push Pull Legs by Totality",
+  "sub": "A push pull legs gym plan",
+  "colour": "#D92B2B",
+  "icon": "Dumbbell",
+  "big": "training",
+  "paid": [
+   "Warm-ups for each workout",
+   "Exercise swaps",
+   "How hard to push each set"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "upperlower",
+  "short": "Upper Lower",
+  "store": "Upper Lower by Totality",
+  "sub": "An upper lower gym plan",
+  "colour": "#D92B2B",
+  "icon": "Repeat",
+  "big": "training",
+  "paid": [
+   "Warm-ups for each workout",
+   "Exercise swaps",
+   "How hard to push each set"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "fullbody",
+  "short": "Full Body",
+  "store": "Full Body by Totality",
+  "sub": "Full body gym workouts",
+  "colour": "#D92B2B",
+  "icon": "PersonStanding",
+  "big": "training",
+  "paid": [
+   "Warm-ups for each workout",
+   "Exercise swaps",
+   "How hard to push each set"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "strength",
+  "short": "Strength",
+  "store": "Strength Plan by Totality",
+  "sub": "Get stronger on the big lifts",
+  "colour": "#D92B2B",
+  "icon": "Target",
+  "big": "training",
+  "paid": [
+   "Warm-ups for each workout",
+   "Exercise swaps",
+   "How hard to push each set"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "log",
+  "short": "Workout Log",
+  "store": "Workout Log by Totality",
+  "sub": "Log sets, reps and PRs fast",
+  "colour": "#D92B2B",
+  "icon": "ClipboardList",
+  "big": "training",
+  "paid": null,
+  "family": "training"
+ },
+ {
+  "id": "timer",
+  "short": "Gym Timer",
+  "store": "Gym Timer by Totality",
+  "sub": "Rest, interval and sauna timer",
+  "colour": "#6C3483",
+  "icon": "Timer",
+  "big": "training",
+  "paid": [
+   "Build your own intervals",
+   "Save your timers",
+   "Cold plunge and sauna timer"
+  ],
+  "family": "tools"
+ },
+ {
+  "id": "learn",
+  "short": "Learn to Lift",
+  "store": "Learn to Lift by Totality",
+  "sub": "Gym lessons for beginners",
+  "colour": "#D92B2B",
+  "icon": "BookOpen",
+  "big": "training",
+  "paid": null,
+  "family": "training"
+ },
+ {
+  "id": "stretch",
+  "short": "Stretch",
+  "store": "Stretching by Totality",
+  "sub": "Warm-ups, stretches and mobility",
+  "colour": "#D92B2B",
+  "icon": "Activity",
+  "big": "training",
+  "paid": [
+   "9 corrective days for sore spots"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "sleep",
+  "short": "Sleep",
+  "store": "Sleep Sounds by Totality",
+  "sub": "Rain, noise and nature to sleep",
+  "colour": "#6C3483",
+  "icon": "Moon",
+  "big": "training",
+  "paid": [
+   "Make your own mix",
+   "Save your mixes"
+  ],
+  "family": "tools"
+ },
+ {
+  "id": "meals",
+  "short": "Protein Meals",
+  "store": "Protein Meals by Totality",
+  "sub": "200 high protein recipes",
+  "colour": "#1565A0",
+  "icon": "Salad",
+  "big": "nutrition",
+  "paid": [
+   "A weekly meal plan",
+   "The shopping list for it"
+  ],
+  "family": "nutrition"
+ },
+ {
+  "id": "pushups",
+  "short": "Push-ups",
+  "store": "Push-up Challenge by Totality",
+  "sub": "30 days to more push-ups",
+  "colour": "#D92B2B",
+  "icon": "Flame",
+  "big": "training",
+  "paid": [
+   "The standard version",
+   "The harder version"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "plank",
+  "short": "Plank",
+  "store": "Plank Challenge by Totality",
+  "sub": "30 days to a longer plank",
+  "colour": "#D92B2B",
+  "icon": "Timer",
+  "big": "training",
+  "paid": [
+   "The standard version",
+   "The harder version"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "squats",
+  "short": "Squats",
+  "store": "Squat Challenge by Totality",
+  "sub": "30 days of squats",
+  "colour": "#D92B2B",
+  "icon": "Zap",
+  "big": "training",
+  "paid": [
+   "The standard version",
+   "The harder version"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "abs",
+  "short": "Abs",
+  "store": "Abs Challenge by Totality",
+  "sub": "30 days of core work",
+  "colour": "#D92B2B",
+  "icon": "Trophy",
+  "big": "training",
+  "paid": [
+   "The standard version",
+   "The harder version"
+  ],
+  "family": "training"
+ },
+ {
+  "id": "seven",
+  "short": "7 Minute",
+  "store": "7 Minute Workout by Totality",
+  "sub": "A full workout in 7 minutes",
+  "colour": "#D92B2B",
+  "icon": "HeartPulse",
+  "big": "training",
+  "paid": [
+   "Abs version",
+   "Legs version",
+   "Upper body version"
+  ],
+  "family": "training"
+ }
+]

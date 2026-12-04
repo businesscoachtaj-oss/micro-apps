@@ -1,0 +1,50 @@
+// app.config.js: one codebase, 20 apps. APP_VARIANT picks which one is built.
+// No APP_VARIANT = the review build (all 20 side by side, for checking only, never released).
+// Phone only: no PWA and no website (Taj, 5 Dec 2026).
+const apps = require('./src/apps.json')
+
+const id = process.env.APP_VARIANT || 'review'
+// One Expo project for all 20 (one place for builds and phone updates); each app has its own channel.
+const EAS_PROJECT_ID = '' // set once the Expo project exists
+const app = apps.find((a) => a.id === id)
+
+// Native permissions only for the apps that need them.
+const extraPlugins = {
+  // Same setup as Totality's wearables (options object required, read only, no background).
+  steps: [
+    ['@kingstinct/react-native-healthkit', { NSHealthShareUsageDescription: 'Steps reads your step count from Apple Health to show your daily steps.', NSHealthUpdateUsageDescription: 'Steps does not write any data to Health.', background: false }],
+    'react-native-health-connect',
+    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+  ],
+  body: [['expo-image-picker', { photosPermission: 'Progress uses your photos so you can add progress photos.', cameraPermission: 'Progress uses the camera so you can take progress photos.' }]],
+  habits: [['expo-notifications', { color: '#6C3483' }]],
+}
+
+module.exports = () => ({
+  name: app ? app.short : 'Micro apps review',
+  slug: 'totality-micro-apps',
+  scheme: app ? `totality${app.id}` : 'totalitymicro',
+  version: '1.0.0',
+  orientation: 'portrait',
+  userInterfaceStyle: 'light',
+  icon: app ? `./assets/icons/${app.id}.png` : './assets/icons/water.png',
+  splash: { backgroundColor: '#FFFFFF', image: app ? `./assets/icons/${app.id}-splash.png` : undefined, resizeMode: 'contain' },
+  ios: {
+    bundleIdentifier: app ? `app.totality.${app.id}` : 'app.totality.microreview',
+    supportsTablet: false,
+    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+    ...(id === 'steps' ? { entitlements: { 'com.apple.developer.healthkit': true, 'com.apple.developer.healthkit.access': [] } } : {}),
+  },
+  android: {
+    package: app ? `app.totality.${app.id}` : 'app.totality.microreview',
+    adaptiveIcon: { foregroundImage: app ? `./assets/icons/${app.id}-fg.png` : undefined, backgroundColor: '#FFFFFF' },
+    permissions: id === 'steps' ? ['android.permission.health.READ_STEPS'] : [],
+    // Android pays through Stripe, never Google Play billing (Taj, 5 Dec 2026).
+    blockedPermissions: ['android.permission.RECORD_AUDIO', 'com.android.vending.BILLING'],
+  },
+  web: { bundler: 'metro', output: 'single' }, // review screenshots only
+  plugins: ['expo-router', 'expo-audio', ...((app && extraPlugins[app.id]) || [])],
+  runtimeVersion: { policy: 'appVersion' },
+  ...(EAS_PROJECT_ID ? { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } } : {}),
+  extra: { app: id, ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}) },
+})

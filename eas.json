@@ -1,0 +1,159 @@
+{
+  "cli": {
+    "version": ">= 18.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://spqazfyxxhzizbtmxklr.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwcWF6Znl4eGh6aXpidG14a2xyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNzI5ODUsImV4cCI6MjA5MDg0ODk4NX0.bLs_lAFartO_agM036XPlNj0sNh0pcKZtsm2VEN8tvY"
+      }
+    },
+    "habits": {
+      "extends": "base",
+      "channel": "habits",
+      "env": {
+        "APP_VARIANT": "habits"
+      }
+    },
+    "steps": {
+      "extends": "base",
+      "channel": "steps",
+      "env": {
+        "APP_VARIANT": "steps"
+      }
+    },
+    "water": {
+      "extends": "base",
+      "channel": "water",
+      "env": {
+        "APP_VARIANT": "water"
+      }
+    },
+    "protein": {
+      "extends": "base",
+      "channel": "protein",
+      "env": {
+        "APP_VARIANT": "protein"
+      }
+    },
+    "body": {
+      "extends": "base",
+      "channel": "body",
+      "env": {
+        "APP_VARIANT": "body"
+      }
+    },
+    "ppl": {
+      "extends": "base",
+      "channel": "ppl",
+      "env": {
+        "APP_VARIANT": "ppl"
+      }
+    },
+    "upperlower": {
+      "extends": "base",
+      "channel": "upperlower",
+      "env": {
+        "APP_VARIANT": "upperlower"
+      }
+    },
+    "fullbody": {
+      "extends": "base",
+      "channel": "fullbody",
+      "env": {
+        "APP_VARIANT": "fullbody"
+      }
+    },
+    "strength": {
+      "extends": "base",
+      "channel": "strength",
+      "env": {
+        "APP_VARIANT": "strength"
+      }
+    },
+    "log": {
+      "extends": "base",
+      "channel": "log",
+      "env": {
+        "APP_VARIANT": "log"
+      }
+    },
+    "timer": {
+      "extends": "base",
+      "channel": "timer",
+      "env": {
+        "APP_VARIANT": "timer"
+      }
+    },
+    "learn": {
+      "extends": "base",
+      "channel": "learn",
+      "env": {
+        "APP_VARIANT": "learn"
+      }
+    },
+    "stretch": {
+      "extends": "base",
+      "channel": "stretch",
+      "env": {
+        "APP_VARIANT": "stretch"
+      }
+    },
+    "sleep": {
+      "extends": "base",
+      "channel": "sleep",
+      "env": {
+        "APP_VARIANT": "sleep"
+      }
+    },
+    "meals": {
+      "extends": "base",
+      "channel": "meals",
+      "env": {
+        "APP_VARIANT": "meals"
+      }
+    },
+    "pushups": {
+      "extends": "base",
+      "channel": "pushups",
+      "env": {
+        "APP_VARIANT": "pushups"
+      }
+    },
+    "plank": {
+      "extends": "base",
+      "channel": "plank",
+      "env": {
+        "APP_VARIANT": "plank"
+      }
+    },
+    "squats": {
+      "extends": "base",
+      "channel": "squats",
+      "env": {
+        "APP_VARIANT": "squats"
+      }
+    },
+    "abs": {
+      "extends": "base",
+      "channel": "abs",
+      "env": {
+        "APP_VARIANT": "abs"
+      }
+    },
+    "seven": {
+      "extends": "base",
+      "channel": "seven",
+      "env": {
+        "APP_VARIANT": "seven"
+      }
+    }
+  },
+  "submit": {}
+}
