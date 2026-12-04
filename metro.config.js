@@ -5,9 +5,14 @@ const path = require('path')
 const { getDefaultConfig } = require('expo/metro-config')
 
 const config = getDefaultConfig(__dirname)
-// Mock-up stage only: node_modules is shared with the main Totality repo (same Expo SDK 58 set).
-config.watchFolders = [path.resolve(__dirname, '../livewell/node_modules')]
-config.resolver.nodeModulesPaths = [path.resolve(__dirname, 'node_modules')]
+// On Claude's machine node_modules is a link to the main Totality repo's (same Expo SDK 58 set), so
+// Metro has to watch that folder too. On Expo's build machines node_modules is a normal install.
+const fs = require('fs')
+const nm = path.resolve(__dirname, 'node_modules')
+if (fs.existsSync(nm) && fs.lstatSync(nm).isSymbolicLink()) {
+  config.watchFolders = [fs.realpathSync(nm)]
+  config.resolver.nodeModulesPaths = [nm]
+}
 
 const variant = process.env.APP_VARIANT || 'review'
 const upstream = config.resolver.resolveRequest
