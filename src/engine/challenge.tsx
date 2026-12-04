@@ -1,6 +1,6 @@
 // src/engine/challenge.tsx: the four 30 day challenges (push-ups, plank, squats, abs).
 // Each builds a little every day with a rest day each week. All 30 days of the easier version are free
-// (Taj, 5 Dec 2026); the standard and harder versions and the finish badge come with the upgrade.
+// (Taj, 5 Dec 2026), and so is the day 30 badge; the standard and harder versions come with the upgrade.
 import React, { useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useExerciseMedia } from '../account'

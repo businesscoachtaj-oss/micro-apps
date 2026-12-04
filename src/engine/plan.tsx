@@ -183,7 +183,7 @@ export function Finished({ session, prs }: { session: Session; prs: string[] }) 
         <Text style={{ color: T.muted, fontSize: 15 }}>{session.title}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        {[[`${session.minutes}`, 'minutes'], [`${sets}`, 'sets'], [`${Math.round(kg).toLocaleString('en-AU')}`, 'kg lifted']].map(([v, l]) => (
+        {[[`${session.minutes}`, session.minutes === 1 ? 'minute' : 'minutes'], [`${sets}`, sets === 1 ? 'set' : 'sets'], [`${Math.round(kg).toLocaleString('en-AU')}`, 'kg lifted']].map(([v, l]) => (
           <Card key={l} style={{ flex: 1, alignItems: 'center' }}>
             <Text style={{ fontSize: 26, fontWeight: '800', color: C }}>{v}</Text>
             <Text style={{ color: T.muted, fontSize: 12.5 }}>{l}</Text>
