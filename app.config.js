@@ -5,7 +5,7 @@ const apps = require('./src/apps.json')
 
 const id = process.env.APP_VARIANT || 'review'
 // One Expo project for all 20 (one place for builds and phone updates); each app has its own channel.
-const EAS_PROJECT_ID = '' // set once the Expo project exists
+const EAS_PROJECT_ID = '46fecbef-d9ce-49e0-b56a-2da1fd7c037b' // Totality Micro Apps on Expo (account livewellpt)
 const app = apps.find((a) => a.id === id)
 
 // Native permissions only for the apps that need them.
@@ -23,6 +23,7 @@ const extraPlugins = {
 module.exports = () => ({
   name: app ? app.short : 'Micro apps review',
   slug: 'totality-micro-apps',
+  owner: 'livewellpt',
   scheme: app ? `totality${app.id}` : 'totalitymicro',
   version: '1.0.0',
   orientation: 'portrait',
