@@ -30,6 +30,9 @@ Totality Nutrition. Same Supabase project as the main apps (spqazfyxxhzizbtmxklr
   reminders in Water, local notifications, free) and `src/engine/voice.ts` (the voice coach in the routine player and
   challenge days, expo-speech, free, Settings switch). Builds before 5 Dec don't carry expo-speech, so the voice checks
   for it and stays quiet there. Challenge days have Training's quick warm-up before and a mobility routine after.
+- Challenge days log what you actually did (5 Dec 2026, free): Done saves the target, a done rep set can be changed
+  to the reps you got, a hold stopped early saves the seconds held. Saved per day (store key 'log'); tap a done day in
+  Your 30 days to see its sets. The day done numbers use what you did.
 - Permissions (checked 5 Dec 2026 with `expo prebuild` for all 20, Android and iPhone): every app has internet, vibrate
   and audio settings only, plus notifications in the 15 apps with a reminder (white symbol icons in
   `assets/icons/<id>-notif.png`), storage on Android 12 and older in Body, step reading in Steps, and background audio

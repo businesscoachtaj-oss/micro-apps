@@ -14,6 +14,9 @@ const def: ChallengeDef = {
       ? [{ move: MOVE[level], amount: secs, unit: 'secs' }, { move: 'Side Plank', amount: Math.round(secs / 2), unit: 'secs', each: true }, { move: MOVE[level], amount: secs, unit: 'secs' }]
       : [1, 2, 3].map(() => ({ move: MOVE[level], amount: secs, unit: 'secs' as const })) }
   },
-  headline: (p) => [String(p.sets[0]?.amount ?? 0), `second holds, ${p.sets.length} of them`],
+  // CHANGED (5 Dec 2026): when the holds differ (a side plank day, or a hold stopped early), the seconds held in all.
+  headline: (p) => (p.sets.every((x) => x.amount === p.sets[0]?.amount && !x.each)
+    ? [String(p.sets[0]?.amount ?? 0), `second holds, ${p.sets.length} of them`]
+    : [String(p.sets.reduce((s, x) => s + x.amount * (x.each ? 2 : 1), 0)), `seconds held over ${p.sets.length} holds`]),
 }
 export default function App() { return <ChallengeApp def={def} /> }

@@ -5,10 +5,10 @@
 import React, { useEffect, useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useExerciseMedia } from '../account'
-import { dayKey } from '../day'
+import { dayKey, niceDay } from '../day'
 import { useStore } from '../store'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Back, BigLink, Button, C, Card, H, Header, Icon, MenuRow, ON, P, Screen, T, TINT, Tabs, Tali, UpgradeCard, lift, useNav } from '../kit'
+import { Back, BigLink, Button, C, Card, H, Header, Icon, MenuRow, ON, P, Screen, Stepper, T, TINT, Tabs, Tali, UpgradeCard, lift, useNav } from '../kit'
 import { Settings, useUpgrade } from '../common'
 import { usePro } from '../pro'
 import { clock, useCountdown } from './countdown'
@@ -63,6 +63,9 @@ export const isRest = (d: number) => d % 7 === 0 && d < 30
 export const scale = (n: number, level: Level) => Math.max(1, Math.round(n * (level === 'easier' ? 0.6 : level === 'harder' ? 1.35 : 1)))
 
 type Progress = { level: Level; done: number[]; started: string; dates?: string[] } // dates: the days a challenge day was ticked off (for the streak)
+// ADDED (5 Dec 2026, Taj): what you actually did on each set of a day (reps, or seconds held), saved when you
+// finish the day. Store key 'log', by day number. Free, like the rest of the easier version.
+type DayLog = { date: string; level: Level; got: number[] }
 
 export function ChallengeApp({ def }: { def: ChallengeDef }) {
   const nav = useNav()
@@ -78,12 +81,15 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
   const [big, small] = plan.rest ? ['', ''] : def.headline(plan)
   // ADDED (5 Dec 2026, Taj): Nutrition's streak and badges. A day counts when you tick off a challenge day.
   const { streak, card: streakCard, modals } = useStreak(p.dates ?? [], { title: 'Challenge Streak', nudge: (n) => `Do today's to keep your ${n} day streak`, lines: { 30: 'A whole month. This is just part of your day now.' } })
+  const [log, setLog] = useStore<Record<string, DayLog>>('log', {})
   const tick = (d: number) => setP((x) => ({ ...x, done: [...new Set([...x.done, d])], dates: [...new Set([...(x.dates ?? []), dayKey()])] }))
-  const start = () => nav.push(<DayScreen def={def} day={day} level={level} onDone={() => {
+  const start = () => nav.push(<DayScreen def={def} day={day} level={level} onDone={(got) => {
     tick(day)
+    setLog((l) => ({ ...l, [day]: { date: dayKey(), level, got } }))
     nav.pop()
-    nav.push(day === 30 ? <Badge title={def.title} /> : <DayDone def={def} day={day} plan={plan} streak={streak.alive ? streak.current : streak.current + 1} />)
+    nav.push(day === 30 ? <Badge title={def.title} /> : <DayDone def={def} day={day} plan={plan} got={got} streak={streak.alive ? streak.current : streak.current + 1} />)
   }} />)
+  const logged = p.done.some((d) => log[d])
   return (
     <Screen>
       <Header title={`30 Day ${def.title}`} sub={finished ? 'All 30 days done' : `Day ${day} of 30`} onSettings={() => nav.push(
@@ -125,15 +131,19 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
         locked={(l) => l !== FREE_LEVEL && !pro} onChange={(l) => (l !== FREE_LEVEL && !pro ? upgrade(`The ${l} version`) : setP({ ...p, level: l }))} />
       <Card>
         <H>Your 30 days</H>
+        {logged ? <Text style={{ fontSize: 12.5, color: T.muted, marginTop: -4, marginBottom: 8 }}>Tap a day you've done to see your sets.</Text> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
           {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => {
             const done = p.done.includes(d), now = d === day && !finished
+            const entry = done ? log[d] : undefined
             return (
-              <View key={d} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+              <TouchableOpacity key={d} disabled={!entry} onPress={() => entry && nav.push(<DayLogScreen def={def} day={d} entry={entry} />)}
+                accessibilityRole={entry ? 'button' : undefined} accessibilityLabel={entry ? `Day ${d}, see your sets` : undefined} activeOpacity={0.8}
+                style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
                 backgroundColor: done ? C : now ? TINT : T.soft, borderWidth: now ? 2 : 0, borderColor: C }}>
                 {done ? <Icon name="Check" size={16} colour={ON} />
                   : <Text style={{ fontWeight: '800', color: now ? C : isRest(d) ? T.muted : T.ink, fontSize: isRest(d) ? 11 : 14 }}>{isRest(d) ? 'Rest' : d}</Text>}
-              </View>
+              </TouchableOpacity>
             )
           })}
         </View>
@@ -159,6 +169,9 @@ function Pill({ text, colour = C, bg = TINT }: { text: string; colour?: string; 
 
 const amountText = (x: Part) => (x.unit === 'secs' ? `${x.amount} s` : `${x.amount}`) + (x.each ? ' each side' : '')
 const amountLong = (x: Part) => (x.unit === 'secs' ? `${x.amount} seconds` : `${x.amount} reps`) + (x.each ? ' each side' : '')
+/** What was done on a set: "5 reps", or "40 of 60 seconds" for a hold stopped early. */
+const didText = (x: Part, got: number) => (got === x.amount ? amountLong(x)
+  : x.unit === 'secs' ? `${got} of ${x.amount} seconds${x.each ? ' each side' : ''}` : `${got} reps${x.each ? ' each side' : ''}`)
 export function describe(p: DayPlan) {
   const same = p.sets.every((x) => x.move === p.sets[0].move)
   return same ? `${p.sets.length} sets: ${p.sets.map(amountText).join(', ')}` : p.sets.map((x) => `${x.move} ${amountText(x)}`).join(', ')
@@ -167,12 +180,17 @@ export function describe(p: DayPlan) {
 /** CHANGED (5 Dec 2026, Taj): a challenge day runs like the main app's routine player (livewell
  * components/offday/RoutinePlayer.tsx): the coloured card with the set you are on and a Done (or Start)
  * button, the sets ticking off below, Finish at the bottom. Between sets, Training's rest timer. */
-function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number; level: Level; onDone: () => void }) {
+// CHANGED (5 Dec 2026, Taj): logs what you actually did. Done saves the target; on a rep set you've done you can
+// tap the number and change it to the reps you got. Stopping a hold early saves the seconds you held.
+function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number; level: Level; onDone: (got: number[]) => void }) {
   const plan = def.day(day, level)
   const media = useExerciseMedia([...new Set(plan.sets.map((x) => demoName(x.move)))])
   const insets = useSafeAreaInsets()
   const [at, setAt] = useState(0)
   const [done, setDone] = useState<boolean[]>(plan.sets.map(() => false))
+  const [got, setGot] = useState<number[]>(plan.sets.map((s) => s.amount))
+  const [editing, setEditing] = useState<number | null>(null)
+  const setGotAt = (i: number, v: number) => setGot((g) => g.map((n, j) => (j === i ? v : n)))
   const timer = useRestTimer()
   const hold = useCountdown(() => next())
   const x = plan.sets[at]
@@ -183,6 +201,11 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
   useEffect(() => { if (x) say(`${x.move}. Set 1. ${amountLong(x)}`); return () => quiet() }, [])
   function next() {
     tap()
+    if (x.unit === 'secs') {
+      const side = x.each ? 2 : 1
+      const held = hold.active && hold.left > 1 ? x.amount * side - hold.left : x.amount * side // the last second counts as done
+      setGotAt(at, Math.max(0, Math.min(x.amount, Math.round(held / side))))
+    }
     hold.stop()
     const marked = done.map((v, i) => (i === at ? true : v))
     setDone(marked)
@@ -212,19 +235,33 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
         </View>
         <View style={{ borderRadius: 14, overflow: 'hidden', backgroundColor: T.card, ...lift.card }}>
           {plan.sets.map((m, i) => (
-            <TouchableOpacity key={i} onPress={() => { if (!done[i]) { setAt(i); hold.stop() } }} activeOpacity={0.8}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: i === plan.sets.length - 1 ? 0 : 1, borderBottomColor: '#F2F1EF', backgroundColor: i === at && !all ? '#FBFAF8' : T.card }}
-              accessibilityLabel={`${m.move}, ${amountLong(m)}${done[i] ? ', done' : ''}`}>
-              <View style={[{ width: 26, height: 26, borderRadius: 13, backgroundColor: T.bg, alignItems: 'center', justifyContent: 'center' },
-                done[i] ? { backgroundColor: C } : i === at ? { borderWidth: 2, borderColor: C, backgroundColor: '#fff' } : null]}>
-                {done[i] ? <Icon name="Check" size={14} colour="#fff" /> : <Text style={{ fontSize: 13, fontWeight: '800', color: i === at ? C : T.ink }}>{i + 1}</Text>}
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>{m.move}</Text>
-                <Text style={{ fontSize: 12, fontWeight: '600', color: T.muted, marginTop: 2 }}>Set {i + 1}</Text>
-              </View>
-              <Text style={{ fontSize: 13, fontWeight: '800', color: T.ink }}>{amountLong(m)}</Text>
-            </TouchableOpacity>
+            <View key={i} style={{ borderBottomWidth: i === plan.sets.length - 1 ? 0 : 1, borderBottomColor: '#F2F1EF', backgroundColor: (i === at && !all) || editing === i ? '#FBFAF8' : T.card }}>
+              <TouchableOpacity onPress={() => { if (!done[i]) { setAt(i); hold.stop(); setEditing(null) } }} activeOpacity={0.8}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 }}
+                accessibilityLabel={`${m.move}, ${done[i] ? `${didText(m, got[i])}, done` : amountLong(m)}`}>
+                <View style={[{ width: 26, height: 26, borderRadius: 13, backgroundColor: T.bg, alignItems: 'center', justifyContent: 'center' },
+                  done[i] ? { backgroundColor: C } : i === at ? { borderWidth: 2, borderColor: C, backgroundColor: '#fff' } : null]}>
+                  {done[i] ? <Icon name="Check" size={14} colour="#fff" /> : <Text style={{ fontSize: 13, fontWeight: '800', color: i === at ? C : T.ink }}>{i + 1}</Text>}
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>{m.move}</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: T.muted, marginTop: 2 }}>Set {i + 1}{done[i] && got[i] !== m.amount ? `, target ${m.amount}` : ''}</Text>
+                </View>
+                {done[i] && m.unit === 'reps' ? (
+                  <TouchableOpacity onPress={() => setEditing(editing === i ? null : i)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Change the reps for set ${i + 1}`}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 5, paddingHorizontal: 9, borderRadius: 8, backgroundColor: TINT }}>
+                    <Text style={{ fontSize: 13, fontWeight: '800', color: C }}>{didText(m, got[i])}</Text>
+                    <Icon name="Pencil" size={12} colour={C} />
+                  </TouchableOpacity>
+                ) : <Text style={{ fontSize: 13, fontWeight: '800', color: T.ink }}>{done[i] ? didText(m, got[i]) : amountLong(m)}</Text>}
+              </TouchableOpacity>
+              {editing === i ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 14, paddingBottom: 12 }}>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: T.muted, flexShrink: 1 }}>Reps you did{m.each ? ' each side' : ''}</Text>
+                  <Stepper value={got[i]} onChange={(v) => setGotAt(i, v)} />
+                </View>
+              ) : null}
+            </View>
           ))}
         </View>
         {x ? (
@@ -238,7 +275,7 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
         <View style={{ height: 90 }} />
       </Screen>
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, paddingBottom: insets.bottom + 16, backgroundColor: T.card, borderTopWidth: 1, borderTopColor: '#EDEDED' }}>
-        <TouchableOpacity onPress={() => { if (all) { timer.skip(); onDone() } }} disabled={!all} activeOpacity={0.85}
+        <TouchableOpacity onPress={() => { if (all) { timer.skip(); onDone(got) } }} disabled={!all} activeOpacity={0.85}
           style={[{ borderRadius: 12, paddingVertical: 15, alignItems: 'center', backgroundColor: all ? C : T.muted }, all ? lift.button(C) : null]}>
           <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>{all ? 'Finish and save' : `Finish, ${count} of ${plan.sets.length} done`}</Text>
         </TouchableOpacity>
@@ -260,9 +297,10 @@ function PillButton({ icon, text, onPress }: { icon: 'Play' | 'Check'; text: str
 
 /** CHANGED (5 Dec 2026, Taj): the end of a day, laid out like Training's Session Complete: Tali's card,
  * then the numbers, then Done. */
-function DayDone({ def, day, plan, streak }: { def: ChallengeDef; day: number; plan: DayPlan; streak: number }) {
+function DayDone({ def, day, plan, got, streak }: { def: ChallengeDef; day: number; plan: DayPlan; got: number[]; streak: number }) {
   const nav = useNav()
-  const [big, small] = def.headline(plan)
+  // the numbers are what you did, not the plan (5 Dec 2026)
+  const [big, small] = def.headline({ ...plan, sets: plan.sets.map((s, i) => ({ ...s, amount: got[i] ?? s.amount })) })
   const left = 30 - day
   return (
     <Screen>
@@ -299,6 +337,33 @@ function DayDone({ def, day, plan, streak }: { def: ChallengeDef; day: number; p
       <TouchableOpacity onPress={nav.pop} activeOpacity={0.85} style={[{ backgroundColor: C, borderRadius: 14, paddingVertical: 18, alignItems: 'center' }, lift.button(C)]}>
         <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: 0.3 }}>Done</Text>
       </TouchableOpacity>
+    </Screen>
+  )
+}
+
+/** ADDED (5 Dec 2026, Taj): a day you've done, from the 30 days grid. Each set, with what you did against the target. */
+function DayLogScreen({ def, day, entry }: { def: ChallengeDef; day: number; entry: DayLog }) {
+  const plan = def.day(day, entry.level)
+  return (
+    <Screen>
+      <Back title={`Day ${day}`} sub={`${niceDay(entry.date, { weekday: 'long', day: 'numeric', month: 'short' })}, ${entry.level} version`} />
+      <View style={{ borderRadius: 14, overflow: 'hidden', backgroundColor: T.card, ...lift.card }}>
+        {plan.sets.map((m, i) => {
+          const g = entry.got[i] ?? m.amount
+          return (
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: i === plan.sets.length - 1 ? 0 : 1, borderBottomColor: '#F2F1EF' }}>
+              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#fff' }}>{i + 1}</Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>{m.move}</Text>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: T.muted, marginTop: 2 }}>Set {i + 1}{g !== m.amount ? `, target ${m.amount}` : ''}</Text>
+              </View>
+              <Text style={{ fontSize: 13, fontWeight: '800', color: T.ink }}>{didText(m, g)}</Text>
+            </View>
+          )
+        })}
+      </View>
     </Screen>
   )
 }
