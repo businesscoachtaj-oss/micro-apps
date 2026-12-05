@@ -21,6 +21,8 @@ Totality Nutrition. Same Supabase project as the main apps (spqazfyxxhzizbtmxklr
   (`src/engine/workout.tsx`) and Session Complete (`src/engine/plan.tsx`), Stretch and 7 Minute use Training's
   RoutinePlayer (`src/engine/player.tsx`), Workout Log uses Training's history and rep max calculator
   (`src/engine/repmax.tsx`), Body, Protein, Meals and Water copy Nutrition, Habits copies Totality's Daily
-  habits. Every tracker has Nutrition's streak card, badges and celebration (`src/engine/streak.tsx`).
+  habits. Every daily tracker has Nutrition's streak card, badges, celebration and 7:30pm streak reminder (with its
+  Settings switch); the workout apps (plans, Workout Log, Learn to Lift) use Training's week streak instead, since
+  workouts aren't daily (`src/engine/streak.tsx`).
 - Free and Plus for each app are in `src/apps.json` (`free` and `paid`); a feature that is free in the main
   apps is free here too. Water, Learn to Lift, Sleep and Stretch are all free (`paid: null`).

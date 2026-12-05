@@ -99,6 +99,10 @@ export function useStreak(days: string[], opts: { title: string; nudge: (n: numb
     if (top > 0 && streak.alive && top > saved.celebrated) { setCelebrate(top); setSaved((s) => ({ ...s, celebrated: top })) }
     if (streak.current === 0 && saved.celebrated) setSaved((s) => ({ ...s, celebrated: 0 })) // a new streak can earn the moments again
   }, [streak.current, streak.best, streak.alive])
+  // Nutrition's 7:30pm streak reminder (lib/streakReminder.ts): only when today isn't done yet and the
+  // streak is 2 days or more, switched off in Settings. Logging today cancels it.
+  const [remind] = useStore<boolean>('streakReminder', true)
+  useEffect(() => { syncStreakReminder({ streak: streak.current, loggedToday: streak.alive, enabled: remind, body: opts.nudge(streak.current) }) }, [streak.current, streak.alive, remind])
   const card = <StreakCard streak={streak} logged={logged} title={opts.title} nudge={opts.nudge} onPress={() => setShowBadges(true)} />
   const modals = (
     <>
@@ -110,6 +114,82 @@ export function useStreak(days: string[], opts: { title: string; nudge: (n: numb
 }
 
 const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+// ---------------------------------------------------------------------------------------------------------
+// The streak reminder, copied from Nutrition's lib/streakReminder.ts. A local notification on the phone
+// (no push server), asked for softly: only once there is a streak worth keeping, and never again after no.
+const REMINDER_ID = 'micro-streak-reminder'
+let channelReady = false
+if (useNative) {
+  try {
+    const N = require('expo-notifications') as typeof import('expo-notifications')
+    // SDK 58 shows notifications while the app is open unless told not to (as Nutrition does).
+    N.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false }) })
+  } catch {}
+}
+export async function syncStreakReminder(o: { streak: number; loggedToday: boolean; enabled: boolean; body: string }) {
+  if (!useNative) return
+  try {
+    const N = require('expo-notifications') as typeof import('expo-notifications')
+    await N.cancelScheduledNotificationAsync(REMINDER_ID).catch(() => {})
+    if (!o.enabled || o.loggedToday || o.streak < 2) return
+    const at = new Date(); at.setHours(19, 30, 0, 0)
+    if (at.getTime() <= Date.now()) return
+    if (Platform.OS === 'android' && !channelReady) { await N.setNotificationChannelAsync('streak-reminders', { name: 'Streak reminders', importance: N.AndroidImportance.DEFAULT }); channelReady = true }
+    let perm = await N.getPermissionsAsync()
+    if (perm.status !== 'granted') { if (!perm.canAskAgain) return; perm = await N.requestPermissionsAsync(); if (perm.status !== 'granted') return }
+    await N.scheduleNotificationAsync({ identifier: REMINDER_ID, content: { title: 'Keep your streak going', body: `${o.body}. It ends at 11:59pm.` }, trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'streak-reminders' } as any })
+  } catch {}
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Training's week streak (livewell lib/training.ts loadWeekStats, components/training/TodayTrainingCard.tsx):
+// weeks in a row with at least one workout, counting from this week, or last week if nothing yet this week.
+// Workouts aren't daily, so the workout apps use this rather than a daily streak.
+export function weekStreak(days: string[], today = dayKey()): number {
+  const weeks = new Set(days.map(weekKey))
+  let cursor = weeks.has(weekKey(today)) ? weekKey(today) : addDays(weekKey(today), -7)
+  let n = 0
+  while (weeks.has(cursor)) { n++; cursor = addDays(cursor, -7) }
+  return n
+}
+const AMBER = '#F59E0B'
+/** Training's This week row (Monday to Sunday, ticked when trained) and its week streak row. */
+export function WeekStreak({ days, flat }: { days: string[]; flat?: boolean }) {
+  const today = dayKey()
+  const mon = weekKey(today)
+  const set = new Set(days)
+  const n = weekStreak(days, today)
+  const done = Array.from({ length: 7 }, (_, i) => addDays(mon, i)).filter((d) => set.has(d)).length
+  return (
+    <View style={flat ? null : { backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>This week</Text>
+        <Text style={{ fontSize: 12.5, color: T.muted, fontWeight: '600' }}>{done} workout{done === 1 ? '' : 's'}</Text>
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => {
+          const d = addDays(mon, i), isDone = set.has(d), isToday = d === today
+          return (
+            <View key={i} style={{ alignItems: 'center', gap: 4 }}>
+              <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: isToday ? 2 : 1.5, borderColor: isDone || isToday ? C : '#E6E4E1', backgroundColor: isDone ? C : '#fff', alignItems: 'center', justifyContent: 'center' }}>
+                {isDone ? <Icon name="Check" size={14} colour="#fff" /> : null}
+              </View>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: isToday ? C : T.muted }}>{l}</Text>
+            </View>
+          )
+        })}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: T.bg, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, marginTop: 12 }} accessibilityLabel={`${n} week streak`}>
+        <Icon name="Flame" size={16} colour={AMBER} />
+        <Text style={{ fontSize: 13, fontWeight: '700', color: T.ink, flexShrink: 1 }}>{n} week streak</Text>
+        <View style={{ flexDirection: 'row', gap: 4, marginLeft: 'auto' }}>
+          {Array.from({ length: 7 }, (_, i) => <View key={i} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i < Math.min(7, n) ? AMBER : '#E6E4E1' }} />)}
+        </View>
+      </View>
+    </View>
+  )
+}
 
 /** Nutrition's Logging Streak card. Tap it for the badges. */
 function StreakCard({ streak, logged, title, nudge, onPress }: { streak: StreakResult; logged: Set<string>; title: string; nudge: (n: number) => string; onPress: () => void }) {

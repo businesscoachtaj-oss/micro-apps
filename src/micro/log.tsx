@@ -14,7 +14,7 @@ import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-sv
 import NAMES from '../data/programme_exercises.json'
 import { blendFactor } from '../lib/repMax'
 import { useStore } from '../store'
-import { useStreak } from '../engine/streak'
+import { WeekStreak } from '../engine/streak'
 import { Finished } from '../engine/plan'
 import { RepMaxScreen } from '../engine/repmax'
 import { WorkoutScreen, type Session } from '../engine/workout'
@@ -38,7 +38,6 @@ export default function Log() {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<Set<string>>(new Set())
   const q = query.trim().toLowerCase()
-  const { card: streakCard, modals } = useStreak([...new Set(sessions.map((s) => s.day))], { title: 'Workout Streak', nudge: (n) => `Train today to keep your ${n} day streak` })
 
   const start = () => nav.push(<WorkoutScreen title="Workout" items={[]} onAdd={() => pickExercise(nav)}
     onFinish={(s, prs) => { nav.pop(); nav.push(<Finished session={s} prs={prs} />) }} />)
@@ -66,7 +65,7 @@ export default function Log() {
           <Icon name="Plus" size={18} colour="#fff" />
           <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Log a workout</Text>
         </TouchableOpacity>
-        {hasAny ? streakCard : null}
+        {hasAny ? <WeekStreak days={sessions.map((x) => x.day)} /> : null}
         {/* Training's rep max calculator row */}
         <TouchableOpacity onPress={() => nav.push(<RepMaxScreen />)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open the rep max calculator"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: T.card, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, minHeight: 60, ...lift.card }}>
@@ -120,7 +119,7 @@ export default function Log() {
         {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
         <BigLink />
       </Screen>
-      {modals}
+      
     </View>
   )
 }

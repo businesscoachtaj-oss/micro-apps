@@ -1,10 +1,11 @@
 // src/common.tsx: the screens every app shares. Upgrade, settings and saving your history.
 import React, { useState } from 'react'
-import { Linking, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Linking, Platform, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { ACCOUNTS_ON, forgotPassword, logIn, signOut, signUp, useSession } from './account'
 import { BIG } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
+import { useStore } from './store'
 import { AppIcon, Back, BigLink, Button, C, Card, Field, H, Icon, MenuRow, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
 
 const PRIVACY = 'https://totality360.com.au/privacy'
@@ -195,6 +196,16 @@ export function SignIn() {
 
 /** Settings, laid out like Training's (livewell app/training/me.tsx): your account, your plan, this app's
  * own settings, the big app, and About. */
+// Apps with Nutrition's daily streak, so they get its 7:30pm streak reminder (src/engine/streak.tsx).
+const DAILY_STREAK = new Set(['water', 'protein', 'habits', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs'])
+/** Nutrition's Settings switch: "Streak reminder at 7:30pm". */
+function StreakReminderRow() {
+  const [on, setOn] = useStore<boolean>('streakReminder', true)
+  return (
+    <MenuRow icon="Bell" title="Streak reminder at 7:30pm" sub="A phone reminder when today isn't done yet and your streak is about to end"
+      right={<Switch value={on} onValueChange={setOn} trackColor={{ true: C, false: '#D6D3D1' }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />} />
+  )
+}
 export function Settings({ children }: { children?: React.ReactNode }) {
   const nav = useNav()
   const session = useSession()
@@ -228,6 +239,12 @@ export function Settings({ children }: { children?: React.ReactNode }) {
             onPress={() => nav.push(<Paywall />)} />
           {pro && STRIPE_PAY ? <MenuRow icon="CreditCard" title="Change card or cancel" sub="Stripe's secure billing page" onPress={() => managePro()} /> : null}
           {!pro ? <MenuRow icon="RotateCcw" title={STRIPE_PAY ? 'Already paid? Check again' : 'Restore a purchase'} onPress={() => restorePro()} /> : null}
+        </>
+      ) : null}
+      {DAILY_STREAK.has(APP.id) ? (
+        <>
+          <Section>Reminders</Section>
+          <StreakReminderRow />
         </>
       ) : null}
       {children ? <><Section>{APP.short}</Section>{children}</> : null}

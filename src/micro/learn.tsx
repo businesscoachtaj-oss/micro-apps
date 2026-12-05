@@ -7,7 +7,8 @@
 // Free (Taj): the notes, the demos, the gym words, the beginner version of each lift (bodyweight squat,
 // dumbbell deadlift, dumbbell bench press, lat pulldown) and the 4 week plan with those versions.
 // Plus: every version of each lift (the plan moves up to them in weeks 3 and 4), new weights worked out after
-// every workout, and how hard to push each set, the same as the plan apps.
+// every workout, and how hard to push each set, the same as the plan apps. Workouts here are three a week, so
+// the streak is Training's week streak (weeks in a row with a workout), not a daily one.
 import React from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import R from '../data/routines.json'
@@ -16,7 +17,7 @@ import { useStore } from '../store'
 import { Demo, WorkoutScreen, type Item, type Session } from '../engine/workout'
 import { Finished } from '../engine/plan'
 import { RoutinePlayer } from '../engine/player'
-import { useStreak } from '../engine/streak'
+import { WeekStreak } from '../engine/streak'
 import { Back, BigLink, C, Card, H, Header, Icon, ON, P, Row, Screen, Settings, T, TINT, UpgradeCard, lift, tint, usePro, useNav, useUpgrade } from './shared'
 
 type Lesson = { title: string; mins: number; demos?: string[]; body: string[]; tips?: string[]; task: string; practice?: string[]; warmup?: boolean; first?: boolean }
@@ -150,7 +151,6 @@ export default function Learn() {
   const next = LESSONS.findIndex((_, i) => !done.includes(i))
   const open = (i: number) => nav.push(<LessonScreen i={i} />)
   const s = planSession(plan.week, plan.done, pro)
-  const { card: streakCard, modals } = useStreak([...new Set(sessions.map((x) => x.day))], { title: 'Workout Streak', nudge: (n) => `Train today to keep your ${n} day streak` })
   const finishPlanSession = () => setPlan((p) => (p.done + 1 >= 3 ? (p.week >= 4 ? { week: 4, done: 3, finished: true } : { week: p.week + 1, done: 0 }) : { ...p, done: p.done + 1 }))
   return (
     <View style={{ flex: 1, backgroundColor: T.bg }}>
@@ -202,7 +202,7 @@ export default function Learn() {
             </>
           )}
         </View>
-        {sessions.length ? streakCard : null}
+        {sessions.length ? <WeekStreak days={sessions.map((x) => x.day)} /> : null}
 
         <Card pad={6}>
           {LESSONS.map((l, i) => {
@@ -231,7 +231,6 @@ export default function Learn() {
         {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
         <BigLink />
       </Screen>
-      {modals}
     </View>
   )
 }
