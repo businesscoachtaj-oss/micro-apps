@@ -94,7 +94,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
 
   const start = () => {
     if (locked) return upgrade()
-    nav.push(<WorkoutScreen title={s.name} items={adjusted(s.items)} rir={rir} warmup={warmupFor(s)} swaps={SWAPS as Record<string, string[]>}
+    nav.push(<WorkoutScreen title={s.name} items={pro ? adjusted(s.items) : s.items} rir={rir} warmup={warmupFor(s)} swaps={SWAPS as Record<string, string[]>}
       onFinish={(session, prs) => {
         nav.pop()
         setProgress((p) => {

@@ -14,6 +14,7 @@ import { dayKey, niceDay, uuid } from '../day'
 import { getValue, setValue, useStore } from '../store'
 import { Back, C, DARK, Icon, Screen, T, TINT, Tali, lift, tint, useNav } from '../kit'
 import { useUpgrade } from '../common'
+import { usePro } from '../pro'
 import { tap } from './beep'
 import { RestSheet, formatRest, useRestTimer } from './rest'
 import { bestsOf, pbRows, type Best, type PbRow } from './celebrate'
@@ -58,7 +59,7 @@ export function saveSession(s: Session, media: Record<string, Media>): Session {
   setValue('last', last, {})
   const review = reviewSession(s, getValue<Session[]>('sessions', []))
   const saved: Session = { ...s, pbs, review }
-  setValue<Session[]>('sessions', (all) => [saved, ...all].slice(0, 400), [])
+  setValue<Session[]>('sessions', (all) => [saved, ...all].slice(0, 2000), [])
   return saved
 }
 
@@ -89,11 +90,12 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, on
   const [list, setList] = useState<Item[]>(items)
   const [swapped, setSwapped] = useState<Record<number, string>>({})
   const media = useExerciseMedia(list.map((i, n) => swapped[n] ?? i.name))
+  const { pro } = usePro()
   const [started] = useState(Date.now())
   const [log, setLog] = useState<Record<number, Row[]>>(() =>
     Object.fromEntries(items.map((it, i) => {
       const prev = lastFor(it.name)?.sets
-      const next = takeNextKg(it.name) // Training: the new weight is filled in for you
+      const next = pro ? takeNextKg(it.name) : null // Training: the new weight is filled in for you (Plus, as in Training)
       return [i, Array.from({ length: it.sets }, (_, s) => blank(next ? String(next) : prev?.[s]?.kg ? String(prev[s].kg) : prev?.[0]?.kg ? String(prev[0].kg) : ''))]
     })))
   const timer = useRestTimer()

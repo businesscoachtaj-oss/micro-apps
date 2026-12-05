@@ -1,16 +1,19 @@
-// Stretching. Totality Training's warm-ups, mobility routines and correctives, played move by move.
-// Free: the quick warm-up and two mobility routines. Everything with the upgrade.
+// Stretching. Totality Training's warm-ups, mobility routines and corrective days (src/data/routines.json,
+// from livewell lib/offDay.ts). CHANGED (5 Dec 2026, Taj: the micro apps keep the main apps' standards,
+// and Stretch is all free): a copy of Training's Off day screen (the Warm-ups / Mobility / Correctives
+// switch, the group labels, and a card for each routine with its minutes), played with Training's
+// RoutinePlayer (src/engine/player.tsx). Plus Nutrition's streak card, badges and celebration.
 import React, { useState } from 'react'
-import { Text, View } from 'react-native'
+import { Text, TouchableOpacity, View } from 'react-native'
 import R from '../data/routines.json'
-import { dayKey } from '../day'
+import { dayKey, niceDay } from '../day'
 import { useStore } from '../store'
-import { clock, useCountdown } from '../engine/countdown'
-import { Back, BigLink, Button, C, Card, Header, Icon, Label, Locked, P, Ring, Screen, Settings, T, Tabs, Tali, UpgradeCard, lift, tint, usePro, useNav, useUpgrade } from './shared'
+import { useStreak } from '../engine/streak'
+import { RoutinePlayer, type PlayMove } from '../engine/player'
+import { BigLink, Header, Label, Screen, Settings, T, Tabs, lift, useNav } from './shared'
 
-type Move = { name: string; amount: string; how: string; secs?: number; sides?: boolean }
-type Routine = { key: string; kind: string; group?: string; name: string; minutes: number; blurb: string; moves: Move[] }
-const FREE = [...(R as any).warmups, ...(R as any).mobility].map((r: any) => r.key) as string[] // correctives are the upgrade
+type Routine = { key: string; kind: string; group?: string; name: string; minutes: number; blurb: string; moves: PlayMove[] }
+type Done = { day: string; key: string; name: string; moves: number; of: number }
 const TABS: [string, string, Routine[]][] = [
   ['before', 'Warm-ups', (R as any).warmups],
   ['mobility', 'Mobility', (R as any).mobility],
@@ -19,86 +22,69 @@ const TABS: [string, string, Routine[]][] = [
 
 export default function Stretch() {
   const nav = useNav()
-  const upgrade = useUpgrade()
-  const { pro } = usePro()
   const [tab, setTab] = useState('before')
-  const [done] = useStore<string[]>('daysDone', [])
+  const [history] = useStore<Done[]>('history', [])
+  const [days] = useStore<string[]>('daysDone', [])
   const list = TABS.find((t) => t[0] === tab)![2]
-  const open = (r: Routine) => (FREE.includes(r.key) || pro ? nav.push(<Player routine={r} />) : upgrade('Corrective days'))
   const groups = [...new Set(list.map((r) => r.group ?? ''))]
+  const { card: streakCard, modals } = useStreak(days, { title: 'Stretch Streak', nudge: (n) => `Stretch today to keep your ${n} day streak` })
   return (
-    <Screen>
-      <Header title="Stretch" sub={done.includes(dayKey()) ? 'Done today. Nice work.' : 'Warm-ups before training, mobility after'} onSettings={() => nav.push(<Settings />)} />
-      <Tabs items={TABS.map(([k, label]) => [k, label] as [string, string])} value={tab} onChange={setTab} />
-      {groups.map((g) => (
-        <React.Fragment key={g}>
-          {g ? <Label>{g}</Label> : null}
-          {list.filter((r) => (r.group ?? '') === g).map((r) => {
-            const lock = !FREE.includes(r.key) && !pro
-            return (
-              <Card key={r.key} pad={14} onPress={() => open(r)}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 15.5, fontWeight: '700', color: lock ? T.muted : T.ink }}>{r.name}</Text>
-                    <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 2 }} numberOfLines={2}>{r.blurb}</Text>
-                  </View>
-                  {lock ? <Icon name="Lock" size={14} colour={T.muted} /> : (
-                    <View style={{ backgroundColor: T.soft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, ...lift.tile }}>
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: T.ink }}>{r.minutes} min</Text>
-                    </View>
-                  )}
+    <View style={{ flex: 1, backgroundColor: T.bg }}>
+      <Screen>
+        <Header title="Stretch" sub={days.includes(dayKey()) ? 'Done today. Nice work.' : 'Warm-ups before training, mobility after'} onSettings={() => nav.push(<Settings />)} />
+        {streakCard}
+        <Tabs items={TABS.map(([k, label]) => [k, label] as [string, string])} value={tab} onChange={setTab} />
+        {groups.map((g) => (
+          <React.Fragment key={g}>
+            {g ? <Label>{g}</Label> : null}
+            {list.filter((r) => (r.group ?? '') === g).map((r) => (
+              <TouchableOpacity key={r.key} onPress={() => nav.push(<Play routine={r} />)} activeOpacity={0.85} accessibilityRole="button"
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 16, fontWeight: '800', color: T.ink }}>{r.name}</Text>
+                  <Text style={{ fontSize: 13, color: T.muted, fontWeight: '500', marginTop: 2, lineHeight: 18 }}>{r.blurb}</Text>
                 </View>
-              </Card>
-            )
-          })}
-        </React.Fragment>
-      ))}
-      {!pro ? <><Locked text="Warm-ups and mobility are free. Corrective days for sore spots with the upgrade." /><UpgradeCard onPress={() => upgrade()} /></> : null}
-      <BigLink />
-    </Screen>
+                <View style={{ backgroundColor: T.bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}>
+                  <Text style={{ fontSize: 12.5, fontWeight: '800', color: T.ink }}>{r.minutes} min</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </React.Fragment>
+        ))}
+        {history.length ? (
+          <>
+            <Label>Your history</Label>
+            <View style={{ backgroundColor: T.card, borderRadius: 14, overflow: 'hidden', ...lift.card }}>
+              {history.slice(0, 10).map((h, i, a) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: i === a.length - 1 ? 0 : 1, borderBottomColor: '#F2F1EF' }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink }}>{h.name}</Text>
+                    <Text style={{ fontSize: 12, color: T.muted, marginTop: 1 }}>{h.moves} of {h.of} moves</Text>
+                  </View>
+                  <Text style={{ fontSize: 12.5, color: T.muted }}>{niceDay(h.day, { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
+                </View>
+              ))}
+            </View>
+          </>
+        ) : null}
+        <BigLink />
+      </Screen>
+      {modals}
+    </View>
   )
 }
 
-function Player({ routine }: { routine: Routine }) {
+function Play({ routine }: { routine: Routine }) {
   const nav = useNav()
-  const [, setDone] = useStore<string[]>('daysDone', [])
-  const [i, setI] = useState(0)
-  const t = useCountdown(() => next())
-  const m = routine.moves[i]
-  const finish = () => { setDone((d) => [...new Set([...d, dayKey()])].slice(-120)); nav.pop() }
-  function next() { t.stop(); if (i + 1 >= routine.moves.length) setI(routine.moves.length); else setI(i + 1) }
-  if (i >= routine.moves.length) {
-    return (
-      <Screen>
-        <View style={{ alignItems: 'center', gap: 10, paddingTop: 40 }}>
-          <Tali pose="celebrate" h={120} />
-          <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink }}>{routine.name}, done</Text>
-          <P muted>{routine.moves.length} moves</P>
-        </View>
-        <Button title="Done" onPress={finish} />
-      </Screen>
-    )
-  }
+  const [, setDays] = useStore<string[]>('daysDone', [])
+  const [, setHistory] = useStore<Done[]>('history', [])
   return (
-    <Screen>
-      <Back title={routine.name} sub={`Move ${i + 1} of ${routine.moves.length}`} />
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: tint(C, 0.15) }}>
-        <View style={{ width: `${(i / routine.moves.length) * 100}%`, height: 6, borderRadius: 3, backgroundColor: C }} />
-      </View>
-      <Card style={{ gap: 10 }}>
-        <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink }}>{m.name}</Text>
-        <Text style={{ fontSize: 17, fontWeight: '800', color: C }}>{m.amount}</Text>
-        <P style={{ fontSize: 16, lineHeight: 24 }}>{m.how}</P>
-      </Card>
-      {m.secs ? (
-        <View style={{ alignItems: 'center', justifyContent: 'center', height: 230 }}>
-          <View style={{ position: 'absolute' }}><Ring size={210} stroke={12} value={t.active ? t.left / t.total : 1} /></View>
-          <Text style={{ fontSize: 60, fontWeight: '800', color: T.ink, fontVariant: ['tabular-nums'] }}>{clock(t.active ? t.left : m.secs)}</Text>
-        </View>
-      ) : null}
-      {m.secs && !t.active ? <Button title="Start" icon="Play" onPress={() => t.start(m.secs!)} /> : null}
-      <Button title={i + 1 === routine.moves.length ? 'Finish' : 'Next move'} ghost={!!m.secs && !t.active} onPress={next} />
-      {i + 1 < routine.moves.length ? <P muted style={{ textAlign: 'center' }}>Next: {routine.moves[i + 1].name}</P> : null}
-    </Screen>
+    <RoutinePlayer title={routine.name} moves={routine.moves} onFinish={(count) => {
+      if (count > 0) {
+        setDays((d) => [...new Set([...d, dayKey()])].slice(-400))
+        setHistory((h) => [{ day: dayKey(), key: routine.key, name: routine.name, moves: count, of: routine.moves.length }, ...h].slice(0, 300))
+      }
+      nav.pop()
+    }} />
   )
 }

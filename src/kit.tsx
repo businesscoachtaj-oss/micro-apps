@@ -49,6 +49,7 @@ const TALI = {
   point: require('../assets/tali/tali_point.png'),
   cook: require('../assets/tali/tali_cook.png'),
   head: require('../assets/tali/tali_head.png'), // Tali's head, for her tips (as in the main apps)
+  sleep: require('../assets/tali/tali_sleep.png'), // eyes closed, on the sleep sounds player (Training's TaliAvatar pose sleep)
 }
 export type TaliPose = keyof typeof TALI
 export function Tali({ pose = 'idle', h = 64 }: { pose?: TaliPose; h?: number }) {

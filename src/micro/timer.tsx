@@ -7,7 +7,8 @@ import { dayKey, niceDay, uuid } from '../day'
 import { clock, useCountdown } from '../engine/countdown'
 import { beep } from '../engine/beep'
 import { TIMER_SOUNDS } from '../lib/timerSound'
-import { Back, BigLink, Button, C, Card, Chip, H, Header, Icon, Locked, ON, P, Ring, Row, Screen, Settings, Stepper, T, TINT, UpgradeCard, tint, usePro, useNav, useUpgrade } from './shared'
+import { TIMER_PRESETS, formatPreset } from '../engine/rest'
+import { Back, BigLink, Button, C, Card, Chip, H, Header, Icon, Locked, ON, P, Ring, Row, Screen, Settings, Stepper, T, TINT, Tabs, UpgradeCard, lift, tint, usePro, useNav, useUpgrade } from './shared'
 
 type Mode = 'rest' | 'intervals' | 'heat'
 type Interval = { id: string; name: string; work: number; rest: number; rounds: number }
@@ -27,11 +28,8 @@ export default function Timer() {
   return (
     <Screen>
       <Header title="Gym Timer" onSettings={() => nav.push(<Settings />)} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        <Chip text="Rest" on={mode === 'rest'} onPress={() => go('rest')} />
-        <Chip text="Intervals" on={mode === 'intervals'} onPress={() => go('intervals')} />
-        <Chip text="Plunge and sauna" on={mode === 'heat'} locked={!pro} onPress={() => go('heat')} />
-      </View>
+      {/* Training's switch (Warm-ups / Mobility / Correctives on Off day) */}
+      <Tabs items={[['rest', 'Rest'], ['intervals', 'Intervals'], ['heat', 'Plunge and sauna']] as [Mode, string][]} value={mode} onChange={go} locked={(k) => k === 'heat' && !pro} />
       {mode === 'rest' ? <Rest /> : mode === 'intervals' ? <Intervals /> : <Heat />}
       <SoundRow />
       {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
@@ -103,21 +101,52 @@ function Controls({ t }: { t: ReturnType<typeof useCountdown> }) {
   )
 }
 
+/** Training's rest timer (src/engine/rest.tsx RestSheet): the bar, REST, the time in the app's colour,
+ * 1m 1.5m 2m 3m 4m, then Start, Pause and Skip. */
 function Rest() {
   const [secs, setSecs] = useStore<number>('restSecs', 120)
   const t = useCountdown()
+  const shown = t.active ? t.left : secs
+  const pct = t.active && t.total ? (t.left / t.total) * 100 : 100
   return (
     <>
-      <Dial left={t.active ? t.left : secs} total={t.active ? t.total : secs} sub={t.active ? `of ${clock(t.total)}` : 'Tap start after your set'} />
-      {t.active ? <Controls t={t} /> : <Button title={`Start ${clock(secs)}`} icon="Play" onPress={() => t.start(secs)} />}
-      {t.active ? <Button title="Stop" ghost onPress={t.stop} /> : null}
-      <Card>
-        <H>Rest for</H>
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {[60, 90, 120, 180, 300].map((s) => <Chip key={s} text={clock(s)} on={secs === s} onPress={() => { setSecs(s); if (t.active) t.start(s) }} />)}
+      <View style={{ backgroundColor: T.card, borderRadius: 24, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 24, alignItems: 'center', ...lift.card }}>
+        <View style={{ width: '100%', height: 4, backgroundColor: '#E5E5E5', borderRadius: 2, overflow: 'hidden', marginBottom: 20 }}>
+          <View style={{ height: 4, backgroundColor: C, borderRadius: 2, width: `${pct}%` }} />
         </View>
-        <P muted style={{ marginTop: 10 }}>About 1 to 2 minutes for smaller exercises, 2 to 3 for big lifts.</P>
-      </Card>
+        <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 3, marginBottom: 8 }}>REST</Text>
+        <Text style={{ fontSize: 72, fontWeight: '800', color: C, marginBottom: 24, fontVariant: ['tabular-nums'] }}>{clock(shown)}</Text>
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 20, flexWrap: 'wrap', justifyContent: 'center' }}>
+          {TIMER_PRESETS.map((p) => {
+            const on = (t.active ? t.total : secs) === p
+            return (
+              <TouchableOpacity key={p} onPress={() => { setSecs(p); if (t.active) t.start(p) }} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`Rest ${formatPreset(p)}`}
+                style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: on ? C : '#E5E5E5', backgroundColor: on ? TINT : 'transparent' }}>
+                <Text style={{ fontSize: 13, fontWeight: '600', color: on ? C : T.muted }}>{formatPreset(p)}</Text>
+              </TouchableOpacity>
+            )
+          })}
+        </View>
+        {t.active ? (
+          <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
+            <TouchableOpacity onPress={() => t.add(-15)} style={{ flex: 1, paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, borderColor: C, alignItems: 'center' }}><Text style={{ color: C, fontWeight: '700', fontSize: 15 }}>-15 s</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => (t.paused ? t.resume() : t.pause())} accessibilityLabel={t.paused ? 'Resume' : 'Pause'} style={{ flex: 1, paddingVertical: 14, borderRadius: 12, backgroundColor: C, alignItems: 'center', ...lift.button(C) }}>
+              <Icon name={t.paused ? 'Play' : 'Pause'} size={20} colour={ON} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => t.add(15)} style={{ flex: 1, paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, borderColor: C, alignItems: 'center' }}><Text style={{ color: C, fontWeight: '700', fontSize: 15 }}>+15 s</Text></TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity onPress={() => t.start(secs)} activeOpacity={0.85} accessibilityRole="button" style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, paddingVertical: 15, borderRadius: 12, backgroundColor: C, ...lift.button(C) }}>
+            <Icon name="Play" size={18} colour={ON} /><Text style={{ color: ON, fontSize: 16, fontWeight: '800' }}>Start rest</Text>
+          </TouchableOpacity>
+        )}
+        {t.active ? (
+          <TouchableOpacity onPress={t.stop} activeOpacity={0.7} style={{ paddingVertical: 8, paddingHorizontal: 24, marginTop: 8 }} accessibilityRole="button" accessibilityLabel="Skip rest">
+            <Text style={{ fontSize: 14, fontWeight: '600', color: T.muted }}>Skip</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+      <P muted style={{ textAlign: 'center', fontSize: 13 }}>About 1 to 2 minutes for smaller exercises, 2 to 3 for big lifts.</P>
     </>
   )
 }

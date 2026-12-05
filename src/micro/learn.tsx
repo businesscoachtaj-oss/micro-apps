@@ -1,14 +1,13 @@
 // Learn to Lift. 12 short lessons for people new to the gym, with Totality's 3D exercise demos.
 // All free (Taj, 5 Dec 2026): every lesson, every demo and the gym words. The button to Training is the upsell.
 import React from 'react'
-import { Text, View } from 'react-native'
+import { Text, TouchableOpacity, View } from 'react-native'
 import { useExerciseMedia } from '../account'
 import { useStore } from '../store'
 import { Demo } from '../engine/workout'
-import { Back, BigLink, Button, C, Card, H, Header, Icon, Locked, ON, P, Row, Screen, Settings, T, Tali, UpgradeCard, tint, usePro, useNav, useUpgrade } from './shared'
+import { Back, BigLink, Button, C, Card, H, Header, Icon, ON, P, Row, Screen, Settings, T, lift, tint, useNav } from './shared'
 
 type Lesson = { title: string; mins: number; demos?: string[]; body: string[]; tips?: string[]; task: string }
-const FREE = 99 // everything is free
 const LESSONS: Lesson[] = [
   { title: 'Your first session', mins: 4, body: [
     'A good first session is short. Warm up for 5 to 10 minutes, do 4 or 5 exercises, and finish in under an hour.',
@@ -87,30 +86,41 @@ const WORDS: [string, string][] = [
 
 export default function Learn() {
   const nav = useNav()
-  const upgrade = useUpgrade()
-  const { pro } = usePro()
   const [done] = useStore<number[]>('done', [])
   const next = LESSONS.findIndex((_, i) => !done.includes(i))
-  const open = (i: number) => (i < FREE || pro ? nav.push(<LessonScreen i={i} />) : upgrade())
+  const open = (i: number) => nav.push(<LessonScreen i={i} />)
   return (
     <Screen>
       <Header title="Learn to Lift" sub={`${done.length} of ${LESSONS.length} lessons done`} onSettings={() => nav.push(<Settings />)} />
+      {/* Training's today card (Pill, title, minutes and the start button) */}
       {next >= 0 ? (
-        <Card onPress={() => open(next)} style={{ backgroundColor: C, borderColor: C }}>
-          <Text style={{ color: ON, opacity: 0.85, fontWeight: '700' }}>Lesson {next + 1}{next >= FREE && !pro ? ', with the upgrade' : ''}</Text>
-          <Text style={{ color: ON, fontSize: 28, fontWeight: '800' }}>{LESSONS[next].title}</Text>
-          <Text style={{ color: ON, opacity: 0.9 }}>About {LESSONS[next].mins} minutes</Text>
-        </Card>
+        <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ backgroundColor: tint(C, 0.12), borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: C, letterSpacing: 0.4 }}>LESSON {next + 1} OF {LESSONS.length}</Text>
+            </View>
+            <Text style={{ fontSize: 12.5, color: T.muted, fontWeight: '600' }}>About {LESSONS[next].mins} min</Text>
+          </View>
+          <Text style={{ fontSize: 24, fontWeight: '800', color: T.ink, marginTop: 10 }}>{LESSONS[next].title}</Text>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: tint(C, 0.15), marginTop: 12 }}>
+            <View style={{ width: `${(done.length / LESSONS.length) * 100}%`, height: 6, borderRadius: 3, backgroundColor: C }} />
+          </View>
+          <TouchableOpacity onPress={() => open(next)} activeOpacity={0.85} accessibilityRole="button"
+            style={{ marginTop: 14, backgroundColor: C, borderRadius: 12, paddingVertical: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, ...lift.button(C) }}>
+            <Icon name="Play" size={18} colour={ON} />
+            <Text style={{ color: ON, fontSize: 16, fontWeight: '800' }}>{done.length ? 'Next lesson' : 'Start the first lesson'}</Text>
+          </TouchableOpacity>
+        </View>
       ) : <Card><H>Every lesson done</H><P>Nice work. Totality Training puts it all into a plan for you.</P></Card>}
       <Card pad={6}>
         {LESSONS.map((l, i) => {
-          const isDone = done.includes(i), lock = i >= FREE && !pro
+          const isDone = done.includes(i)
           return (
             <Row key={l.title} last={i === LESSONS.length - 1} onPress={() => open(i)} style={{ paddingHorizontal: 10 }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: isDone ? C : lock ? T.line : tint(C, 0.15), alignItems: 'center', justifyContent: 'center' }}>
-                {isDone ? <Icon name="Check" size={14} colour={ON} /> : lock ? <Icon name="Lock" size={12} colour={T.muted} /> : <Text style={{ color: C, fontWeight: '800', fontSize: 12 }}>{i + 1}</Text>}
+              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: isDone ? C : i === next ? '#fff' : T.bg, borderWidth: i === next && !isDone ? 2 : 0, borderColor: C, alignItems: 'center', justifyContent: 'center' }}>
+                {isDone ? <Icon name="Check" size={14} colour={ON} /> : <Text style={{ color: i === next ? C : T.ink, fontWeight: '800', fontSize: 12 }}>{i + 1}</Text>}
               </View>
-              <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: lock ? T.muted : T.ink }}>{l.title}</Text>
+              <Text style={{ flex: 1, fontSize: 15, fontWeight: '700', color: T.ink }}>{l.title}</Text>
               <Text style={{ fontSize: 12.5, color: T.muted }}>{l.mins} min</Text>
             </Row>
           )
