@@ -32,8 +32,6 @@ export default function Timer() {
       <Tabs items={[['rest', 'Rest'], ['intervals', 'Intervals'], ['heat', 'Plunge and sauna']] as [Mode, string][]} value={mode} onChange={go} locked={(k) => k === 'heat' && !pro} />
       {mode === 'rest' ? <Rest /> : mode === 'intervals' ? <Intervals /> : <Heat />}
       <SoundRow />
-      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-      <BigLink />
     </Screen>
   )
 }

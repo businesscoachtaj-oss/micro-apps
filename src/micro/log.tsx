@@ -116,8 +116,6 @@ export default function Log() {
           ))
         ) : view === 'pbs' ? <Bests sessions={sessions} q={q} /> : <Strength sessions={sessions} />}
 
-        {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-        <BigLink />
       </Screen>
       
     </View>

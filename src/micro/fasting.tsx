@@ -141,8 +141,6 @@ export default function Fasting() {
             )
           }) : <Text style={{ fontSize: 13, color: T.muted, marginTop: 4 }}>Your finished fasts show here.</Text>}
         </View>
-        {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-        <BigLink />
       </Screen>
       {modals}
     </View>

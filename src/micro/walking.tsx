@@ -135,8 +135,6 @@ export default function Walking() {
           ))}
         </View>
       ) : null}
-      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-      <BigLink />
     </Screen>
   )
 }

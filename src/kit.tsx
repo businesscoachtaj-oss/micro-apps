@@ -114,6 +114,22 @@ export function RingMark({ size = 32 }: { size?: number }) {
   )
 }
 
+/** The app's mark, as on its store icon: a ring in the app's colour with the app's icon inside, glowing like
+ * Training's icon_glow on its welcome. */
+export function BrandMark({ size }: { size: number }) {
+  const sw = size * 0.085, r = size / 2 - sw / 2 - 2
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
+      shadowColor: C, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 18, elevation: 8 }}>
+      <View style={{ position: 'absolute' }}>
+        <Svg width={size} height={size}><Circle cx={size / 2} cy={size / 2} r={r} stroke={C} strokeWidth={sw} fill="#fff" /></Svg>
+      </View>
+      <View style={{ zIndex: 1 }}><Icon name={APP.icon as any} size={size * 0.4} colour={C} /></View>
+    </View>
+  )
+}
+
+
 /** The white bar across the top, like the main apps' header. */
 function TopBar({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets()

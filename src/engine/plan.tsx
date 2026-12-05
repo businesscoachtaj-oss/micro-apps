@@ -228,8 +228,6 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
         })}
       </Card>
       {prog.progression && pro ? <Card><H>How to progress</H><P>{prog.progression}</P></Card> : null}
-      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-      <BigLink />
     </Screen>
   )
 }
@@ -279,7 +277,6 @@ function Choose({ programmes, title, onPick }: { programmes: Prog[]; title: stri
         </TouchableOpacity>
       ))}
       {list.length === 0 ? <Text style={{ color: T.muted }}>Nothing fits both of those yet. Try a different number of days.</Text> : null}
-      <BigLink />
     </Screen>
   )
 }

@@ -157,7 +157,6 @@ export default function Water() {
             </View>
           ))}
         </View>
-        <BigLink />
       </Screen>
       <TargetModal visible={showTarget} onClose={() => setShowTarget(false)} />
       {modals}

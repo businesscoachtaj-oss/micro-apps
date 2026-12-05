@@ -196,8 +196,6 @@ export default function Protein() {
         </View>
 
         <Trend entries={entries} goal={goal} pro={pro} onLocked={() => upgrade('Your protein trend')} />
-        {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-        <BigLink />
       </Screen>
       {modals}
     </View>

@@ -272,7 +272,6 @@ export default function Sleep() {
         <Text style={{ fontSize: 13, color: MUTED, fontWeight: '500' }}>{s.timerMinutes ? 'Gets quieter for the last 5 minutes' : 'Plays until you stop it'}</Text>
         {s.timerMinutes ? <Switch value={s.fade} onValueChange={setFade} trackColor={{ true: C, false: '#D1D5DB' }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} /> : null}
       </View>
-      <BigLink />
     </Screen>
   )
 }

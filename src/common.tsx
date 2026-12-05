@@ -8,7 +8,7 @@ import { APP } from './variant'
 import { useStore } from './store'
 import { DrinkRemindersCard, WORKOUT_REMINDER_APPS, WorkoutReminderCard, canNotify } from './engine/reminders'
 import { hasVoice } from './engine/voice'
-import { AppIcon, Back, BigLink, Button, C, Card, Field, H, Icon, MenuRow, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
+import { AppIcon, Back, BigLink, BrandMark, Button, C, Card, Field, H, Icon, MenuRow, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
 
 const PRIVACY = 'https://totality360.com.au/privacy'
 const TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
@@ -31,8 +31,9 @@ export function PaidGate({ feature }: { feature: string }) {
     <Screen>
       <Back title="" />
       <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingTop: 60, gap: 10 }}>
-        <Tali pose="head" h={72} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+        {/* CHANGED (6 Dec 2026, Taj): the app's own mark, not Tali's head. */}
+        <BrandMark size={84} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 }}>
           <Icon name="Lock" size={14} colour="#6B7280" />
           <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 0.8, color: '#6B7280' }}>PART OF {APP.short.toUpperCase()} PLUS</Text>
         </View>
@@ -248,7 +249,7 @@ export function Settings({ children }: { children?: React.ReactNode }) {
       {APP.paid ? (
         <>
           <Section>Your plan</Section>
-          <MenuRow icon="CreditCard" title={pro ? `${APP.short} Plus` : 'Free'} sub={pro ? 'Everything in this app' : `${APP.short} Plus is A$1.99 a month`}
+          <MenuRow icon="CreditCard" title={pro ? `${APP.short} Plus` : 'Free'} sub={pro ? 'Everything in this app' : `See what ${APP.short} Plus adds`}
             right={pro ? <View style={{ backgroundColor: '#E8F8F0', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text style={{ fontSize: 11, fontWeight: '800', color: '#2ECC71' }}>ACTIVE</Text></View> : undefined}
             onPress={() => nav.push(<Paywall />)} />
           {pro && STRIPE_PAY ? <MenuRow icon="CreditCard" title="Change card or cancel" sub="Stripe's secure billing page" onPress={() => managePro()} /> : null}

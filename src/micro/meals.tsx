@@ -98,8 +98,6 @@ export default function Meals() {
         <Text style={{ fontSize: 12, color: T.muted, marginBottom: -6 }}>{list.length} {list.length === 1 ? 'meal' : 'meals'}</Text>
         {list.length === 0 ? <Text style={{ fontSize: 14, color: T.muted, textAlign: 'center', paddingVertical: 32 }}>No meals match that. Try another word or category.</Text> : null}
         {list.map((r) => <RecipeCard key={r.id} r={r} lite={lite} fav={favs.includes(r.id)} onPress={() => setOpen(r)} />)}
-        {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-        <BigLink />
       </Screen>
       {open ? <RecipeSheet recipe={open} startLite={lite} onClose={() => setOpen(null)} /> : null}
     </View>

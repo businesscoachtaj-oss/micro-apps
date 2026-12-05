@@ -154,8 +154,6 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
         <Text style={{ color: C, fontWeight: '800', marginTop: 6 }}>{def.demo[level]}</Text>
         {demoNote(def.demo[level]) ? <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 2 }}>{demoNote(def.demo[level])}</Text> : null}
       </Card>
-      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-      <BigLink />
       {modals}
     </Screen>
   )

@@ -176,8 +176,6 @@ export default function Habits() {
           </View>
         </>) : null}
         {habits.length ? <History ticks={ticks} habits={habits} /> : null}
-        {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-        <BigLink />
       </Screen>
       {edit ? <EditSheet habit={edit.habit} kind={edit.kind} onClose={() => setEdit(null)} /> : null}
       {modals}

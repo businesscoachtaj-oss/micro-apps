@@ -20,8 +20,8 @@ export const APPS = LIST as MicroApp[]
 export const appById = (id: string) => APPS.find((a) => a.id === id)
 
 export const BIG: Record<BigApp, { name: string; line: string; colour: string; url: string }> = {
-  training: { name: 'Totality Training', line: 'Every plan, your full history and progress. A$8.99 a month.', colour: '#D92B2B', url: 'https://totality360.com.au/training' },
-  nutrition: { name: 'Totality Nutrition', line: 'Track every meal, not just one number. A$8.99 a month.', colour: '#1565A0', url: 'https://totality360.com.au/nutrition' },
+  training: { name: 'Totality Training', line: 'Every plan, your full history and progress.', colour: '#D92B2B', url: 'https://totality360.com.au/training' },
+  nutrition: { name: 'Totality Nutrition', line: 'Track every meal, not just one number.', colour: '#1565A0', url: 'https://totality360.com.au/nutrition' },
 }
 
 /** A$1.99 a month, one product per app. */

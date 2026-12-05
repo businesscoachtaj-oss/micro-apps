@@ -142,8 +142,6 @@ export default function Steps() {
             <Icon name="ChevronRight" size={18} colour={T.muted} />
           </TouchableOpacity>
         )}
-        {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-        <BigLink />
       </Screen>
       {modals}
     </View>

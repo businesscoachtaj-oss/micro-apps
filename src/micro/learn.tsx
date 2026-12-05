@@ -228,8 +228,6 @@ export default function Learn() {
             <Icon name="ChevronRight" size={16} colour={T.muted} />
           </View>
         </Card>
-        {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-        <BigLink />
       </Screen>
     </View>
   )

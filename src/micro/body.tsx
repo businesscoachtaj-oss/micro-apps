@@ -59,8 +59,6 @@ export default function Body() {
       {tab === 'photos' ? <Photos pro={pro} onLocked={() => upgrade('Photos side by side')} />
         : tab === 'measurements' ? <Measurements />
         : <WeightTab pro={pro} onLocked={() => upgrade('Weight trend insights')} />}
-      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
-      <BigLink />
     </Screen>
   )
 }

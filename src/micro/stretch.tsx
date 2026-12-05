@@ -67,7 +67,6 @@ export default function Stretch() {
             </View>
           </>
         ) : null}
-        <BigLink />
       </Screen>
       {modals}
     </View>

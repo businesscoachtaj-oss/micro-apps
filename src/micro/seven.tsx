@@ -98,9 +98,7 @@ export default function Seven() {
             </View>
           </>
         ) : null}
-        {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
         <Text style={{ fontSize: 13, color: T.muted, textAlign: 'center' }}>Go at your own pace. Stop if anything hurts.</Text>
-        <BigLink />
       </Screen>
       {modals}
     </View>

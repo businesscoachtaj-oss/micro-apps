@@ -4,14 +4,15 @@
 // phone; 'onboarded' is kept on the phone like everything else (src/store.ts).
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import React, { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { Animated, Easing, Platform, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ACCOUNTS_ON } from './account'
 import { BIG } from './apps'
 import { SignIn } from './common'
-import { AppIcon, Button, C, Field, Icon, ON, Stepper, T, TINT, Tali, type TaliPose, lift, tint, useNav } from './kit'
+import { AppIcon, BrandMark, Button, C, Field, Icon, ON, Stepper, T, TINT, Tali, type TaliPose, lift, tint, useNav } from './kit'
 import { setValue } from './store'
 import { APP, APP_ID, IS_REVIEW } from './variant'
+import { WELCOME } from './welcome'
 
 const KEY = 'onboarded'
 
@@ -82,6 +83,7 @@ function MovingTali({ pose, h }: { pose: TaliPose; h: number }) {
   return <Animated.View style={{ transform: [{ translateY: y }], alignItems: 'center' }}><Tali pose={pose} h={h} /></Animated.View>
 }
 
+
 function Dots({ count, at }: { count: number; at: number }) {
   return (
     <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center' }} accessibilityLabel={`Step ${at + 1} of ${count}`}>
@@ -128,33 +130,44 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const [choice, setChoice] = useState<unknown>(setup && setup.kind !== 'protein' ? setup.initial : null)
   const [weight, setWeight] = useState('')
   const [proteinGoal, setProteinGoal] = useState(150)
+  const short = useWindowDimensions().height < 700
   const finish = () => onDone()
   const next = () => (step + 1 >= steps ? finish() : setStep(step + 1))
   const freeList = (APP as any).free as string[] | null | undefined
 
-  // 1. Welcome
+  // 1. Welcome, laid out like Training's (livewell app/training/welcome.tsx): the mark, TOTALITY, the app's
+  // name and one line, four points, then Tali by the button.
+  // CHANGED (6 Dec 2026, Taj): was Tali and one sentence ("lazy" next to the main apps).
   if (step === 0) {
+    const w = WELCOME[APP.id]
+    const points = w?.points ?? (freeList ?? []).slice(0, 4).map((f) => ['Check', f, ''] as const)
     return (
-      <Page step={0} steps={steps} footer={<Button title="Get started" onPress={next} />}>
-        <View style={{ alignItems: 'center', gap: 14, marginTop: 18 }}>
-          <MovingTali pose="wave" h={150} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <AppIcon size={34} />
-            <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink }} accessibilityRole="header">{APP.short}</Text>
-          </View>
-          <Text style={{ fontSize: 16, color: T.muted, textAlign: 'center', lineHeight: 22 }}>{APP.sub}. I'm Tali, and I'll keep you on track.</Text>
+      <Page step={0} steps={steps} footer={
+        <View>
+          <View style={{ position: 'absolute', right: 6, top: -92 }}><MovingTali pose="wave" h={90} /></View>
+          <Button title="Get started" onPress={next} />
+          <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600', textAlign: 'center', marginTop: 12 }}>Free to use. No account needed.</Text>
         </View>
-        {freeList?.length ? (
-          <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 16, gap: 10, ...lift.card }}>
-            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 1.2, color: C }}>FREE IN THIS APP</Text>
-            {freeList.slice(0, 4).map((f) => (
-              <View key={f} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-                <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: C, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}><Icon name="Check" size={13} colour={ON} /></View>
-                <Text style={{ flex: 1, fontSize: 15, color: T.ink, lineHeight: 21 }}>{f}</Text>
+      }>
+        <View style={{ alignItems: 'center', marginTop: short ? 0 : 8 }}>
+          <BrandMark size={short ? 64 : 84} />
+          <Text style={{ fontSize: 13, fontWeight: '800', letterSpacing: 4, color: C, marginTop: 12 }}>TOTALITY</Text>
+          <Text style={{ fontSize: short ? 30 : 36, fontWeight: '800', color: T.ink, marginTop: 2, textAlign: 'center' }} accessibilityRole="header">{APP.short}</Text>
+          <Text style={{ fontSize: short ? 14 : 16, fontWeight: '600', color: T.muted, textAlign: 'center', marginTop: 8, lineHeight: 22, paddingHorizontal: 8 }}>{w?.tag ?? `${APP.sub}.`}</Text>
+        </View>
+        <View style={{ marginTop: short ? 6 : 14, gap: short ? 10 : 16 }}>
+          {points.map(([icon, title, line]) => (
+            <View key={title} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+              <View style={{ width: short ? 38 : 44, height: short ? 38 : 44, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={icon as any} size={22} colour={C} />
               </View>
-            ))}
-          </View>
-        ) : null}
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 16, fontWeight: '800', color: T.ink }}>{title}</Text>
+                {line && !short ? <Text style={{ fontSize: 13, fontWeight: '500', color: T.muted, lineHeight: 18, marginTop: 1 }}>{line}</Text> : null}
+              </View>
+            </View>
+          ))}
+        </View>
       </Page>
     )
   }
