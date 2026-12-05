@@ -11,7 +11,9 @@ import { hasVoice } from './engine/voice'
 import { AppIcon, Back, BigLink, BrandMark, Button, C, Card, Field, H, Icon, MenuRow, ON, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
 
 const PRIVACY = 'https://totality360.com.au/privacy'
-const TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
+// CHANGED (6 Dec 2026, Taj): Apple's licence only on iPhone, where Plus is paid through Apple. Android pays us
+// through Stripe, so it links to our own terms (totality360.com.au/terms, section 5a).
+const TERMS = Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : 'https://totality360.com.au/terms#micro-apps'
 const SUPPORT = 'https://totality360.com.au/support'
 const TERMS_TOTALITY = 'https://totality360.com.au/terms.html'
 
