@@ -1,0 +1,56 @@
+# Phone updates (OTA) for the micro apps, run on GitHub with the EXPO_TOKEN secret.
+# ADDED (5 Dec 2026, Taj): sends the latest code on main to each app's own channel (one per app, eas.json),
+# Android only. Builds pick it up on the next open. Only code and pictures change this way; anything native
+# needs a new build.
+name: Phone updates
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Which apps: "all" or a comma list (water,habits)'
+        required: true
+        default: all
+      message:
+        description: 'What changed'
+        required: true
+        default: 'Update'
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.pick.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        run: |
+          if [ "${{ inputs.apps }}" = "all" ]; then
+            APPS=$(node -e "const a=require('./src/apps.json');console.log(JSON.stringify((Array.isArray(a)?a:a.apps).map(x=>x.id)))")
+          else
+            APPS=$(node -e "console.log(JSON.stringify(process.argv[1].split(',').map(s=>s.trim()).filter(Boolean)))" "${{ inputs.apps }}")
+          fi
+          echo "apps=$APPS" >> "$GITHUB_OUTPUT"
+
+  update:
+    needs: list
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        app: ${{ fromJson(needs.list.outputs.apps) }}
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      APP_VARIANT: ${{ matrix.app }}
+      EXPO_PUBLIC_SUPABASE_URL: https://spqazfyxxhzizbtmxklr.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwcWF6Znl4eGh6aXpidG14a2xyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNzI5ODUsImV4cCI6MjA5MDg0ODk4NX0.bLs_lAFartO_agM036XPlNj0sNh0pcKZtsm2VEN8tvY
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Send the update to ${{ matrix.app }}
+        run: npx --yes eas-cli@latest update --channel ${{ matrix.app }} --platform android --environment production --message "${{ inputs.message }}" --non-interactive
