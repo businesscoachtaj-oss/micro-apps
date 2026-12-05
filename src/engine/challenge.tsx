@@ -27,6 +27,13 @@ export type DayPlan = { rest: boolean; sets: Part[]; note?: string }
 export type ChallengeDef = { title: string; unit: string; demo: Record<Level, string>; day: (d: number, level: Level) => DayPlan; headline: (p: DayPlan) => [string, string] }
 
 const FREE_LEVEL: Level = 'easier'
+// ADDED (5 Dec 2026): moves with no 3D demo in the library yet show the closest one, with a line saying so.
+const DEMO_OF: Record<string, [string, string]> = {
+  'Kneeling Push-Up': ['Push-Up', 'Shown as a full push-up. Do yours with your knees down.'],
+  'Plank on your knees': ['Plank', 'Shown as a full plank. Do yours with your knees down.'],
+}
+export const demoName = (move: string) => DEMO_OF[move]?.[0] ?? move
+export const demoNote = (move: string) => DEMO_OF[move]?.[1]
 
 // ADDED (5 Dec 2026, Taj said yes to the Leap Fitness comparison: Leap's challenge apps have a warm-up and a
 // cool-down every day). Both free, from Training's routines (src/data/routines.json): the quick 5 minute
@@ -35,7 +42,7 @@ const FREE_LEVEL: Level = 'easier'
 const noKit = (moves: any[]) => moves.filter((m) => !/band|dead hang/i.test(m.name))
 const routine = (group: 'warmups' | 'mobility', key: string) => (R as any)[group].find((r: any) => r.key === key)
 const WARM_UP = routine('warmups', 'wu-quick')
-const COOL_DOWN = routine('mobility', ({ pushups: 'mob-upper', squats: 'mob-hips' } as Record<string, string>)[APP.id] ?? 'mob-low')
+const COOL_DOWN = routine('mobility', ({ pushups: 'mob-upper', arms: 'mob-upper', squats: 'mob-hips', splits: 'mob-hips' } as Record<string, string>)[APP.id] ?? 'mob-low')
 function playRoutine(nav: ReturnType<typeof useNav>, r: any, title: string) {
   nav.push(<RoutinePlayer title={title} moves={noKit(r.moves)} onFinish={() => nav.pop()} />)
 }
@@ -66,7 +73,7 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
   const day = Math.min(30, (p.done.length ? Math.max(...p.done) : 0) + 1)
   const finished = p.done.includes(30)
   const plan = def.day(day, level)
-  const media = useExerciseMedia([def.demo[level]])
+  const media = useExerciseMedia([demoName(def.demo[level])])
   const [big, small] = def.headline(plan)
   // ADDED (5 Dec 2026, Taj): Nutrition's streak and badges. A day counts when you tick off a challenge day.
   const { streak, card: streakCard, modals } = useStreak(p.dates ?? [], { title: 'Challenge Streak', nudge: (n) => `Do today's to keep your ${n} day streak`, lines: { 30: 'A whole month. This is just part of your day now.' } })
@@ -132,8 +139,9 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
       </Card>
       <Card>
         <H>How to do it</H>
-        <Demo media={media[def.demo[level]]} h={200} />
+        <Demo media={media[demoName(def.demo[level])]} h={200} />
         <Text style={{ color: C, fontWeight: '800', marginTop: 6 }}>{def.demo[level]}</Text>
+        {demoNote(def.demo[level]) ? <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 2 }}>{demoNote(def.demo[level])}</Text> : null}
       </Card>
       {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
@@ -160,7 +168,7 @@ export function describe(p: DayPlan) {
  * button, the sets ticking off below, Finish at the bottom. Between sets, Training's rest timer. */
 function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number; level: Level; onDone: () => void }) {
   const plan = def.day(day, level)
-  const media = useExerciseMedia([...new Set(plan.sets.map((x) => x.move))])
+  const media = useExerciseMedia([...new Set(plan.sets.map((x) => demoName(x.move)))])
   const insets = useSafeAreaInsets()
   const [at, setAt] = useState(0)
   const [done, setDone] = useState<boolean[]>(plan.sets.map(() => false))
@@ -221,8 +229,9 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
         {x ? (
           <Card>
             <H>How to do it</H>
-            <Demo media={media[x.move]} h={200} />
+            <Demo media={media[demoName(x.move)]} h={200} />
             <Text style={{ color: C, fontWeight: '800', marginTop: 6 }}>{x.move}</Text>
+            {demoNote(x.move) ? <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 2 }}>{demoNote(x.move)}</Text> : null}
           </Card>
         ) : null}
         <View style={{ height: 90 }} />

@@ -200,7 +200,7 @@ export function SignIn() {
  * own settings, the big app, and About. */
 // The voice coach (src/engine/voice.ts) talks through timed workouts in these apps. Only builds that carry
 // expo-speech show the switch.
-const VOICE_APPS = new Set(['seven', 'stretch', 'pushups', 'plank', 'squats', 'abs', 'learn'])
+const VOICE_APPS = new Set(['seven', 'stretch', 'pushups', 'plank', 'squats', 'abs', 'arms', 'splits', 'learn', 'walking'])
 function VoiceRow() {
   const [on, setOn] = useStore<boolean>('voice', true)
   return (
@@ -209,7 +209,7 @@ function VoiceRow() {
   )
 }
 // Apps with Nutrition's daily streak, so they get its 7:30pm streak reminder (src/engine/streak.tsx).
-const DAILY_STREAK = new Set(['water', 'protein', 'habits', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs'])
+const DAILY_STREAK = new Set(['water', 'protein', 'habits', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs', 'arms', 'splits'])
 /** Nutrition's Settings switch: "Streak reminder at 7:30pm". */
 function StreakReminderRow() {
   const [on, setOn] = useStore<boolean>('streakReminder', true)

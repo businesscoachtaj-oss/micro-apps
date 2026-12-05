@@ -370,5 +370,149 @@
    "Your history",
    "A voice coach that talks you through it"
   ]
+ },
+ {
+  "id": "homeworkout",
+  "short": "Home Workout",
+  "store": "Home Workout by Totality",
+  "sub": "Bodyweight plans, no gym needed",
+  "colour": "#D92B2B",
+  "icon": "House",
+  "big": "training",
+  "paid": [
+   "How hard to push each set",
+   "New weights worked out after every workout",
+   "Sets that change with how you recover"
+  ],
+  "family": "training",
+  "free": [
+   "The whole plan, every week",
+   "Warm-ups and exercise swaps",
+   "How to, history and rest timer for every exercise",
+   "Tali's celebration and your new bests"
+  ]
+ },
+ {
+  "id": "dumbbell",
+  "short": "Dumbbell",
+  "store": "Dumbbell Workout by Totality",
+  "sub": "Plans for dumbbells and a bench",
+  "colour": "#D92B2B",
+  "icon": "Weight",
+  "big": "training",
+  "paid": [
+   "How hard to push each set",
+   "New weights worked out after every workout",
+   "Sets that change with how you recover"
+  ],
+  "family": "training",
+  "free": [
+   "The whole plan, every week",
+   "Warm-ups and exercise swaps",
+   "How to, history and rest timer for every exercise",
+   "Tali's celebration and your new bests"
+  ]
+ },
+ {
+  "id": "glutes",
+  "short": "Glutes",
+  "store": "Glutes Plan by Totality",
+  "sub": "Glute focused gym and dumbbell plans",
+  "colour": "#D92B2B",
+  "icon": "Mountain",
+  "big": "training",
+  "paid": [
+   "How hard to push each set",
+   "New weights worked out after every workout",
+   "Sets that change with how you recover"
+  ],
+  "family": "training",
+  "free": [
+   "The whole plan, every week",
+   "Warm-ups and exercise swaps",
+   "How to, history and rest timer for every exercise",
+   "Tali's celebration and your new bests"
+  ]
+ },
+ {
+  "id": "fasting",
+  "short": "Fasting",
+  "store": "Fasting Tracker by Totality",
+  "sub": "Track your fasting window",
+  "colour": "#1565A0",
+  "icon": "Hourglass",
+  "big": "nutrition",
+  "family": "nutrition",
+  "paid": [
+   "18:6 and 20:4",
+   "Your own fasting window",
+   "Your fasting trends"
+  ],
+  "free": [
+   "The fasting timer",
+   "13:11, 14:10 and 16:8",
+   "Every past fast and your streak",
+   "A reminder when your fast is done"
+  ]
+ },
+ {
+  "id": "arms",
+  "short": "Arms",
+  "store": "Arms Challenge by Totality",
+  "sub": "30 days of arm training at home",
+  "colour": "#D92B2B",
+  "icon": "BicepsFlexed",
+  "big": "training",
+  "family": "training",
+  "paid": [
+   "The standard version",
+   "The harder version"
+  ],
+  "free": [
+   "All 30 days of the easier version",
+   "Streaks, badges and the day 30 badge",
+   "A warm-up and a stretch every day",
+   "A voice coach that talks you through it"
+  ]
+ },
+ {
+  "id": "walking",
+  "short": "Walking Plan",
+  "store": "Walking Plan by Totality",
+  "sub": "12 weeks of interval walks",
+  "colour": "#D92B2B",
+  "icon": "Route",
+  "big": "training",
+  "family": "training",
+  "paid": [
+   "The power walking plan",
+   "The walk to jog plan"
+  ],
+  "free": [
+   "The 12 week walking plan",
+   "A voice coach that calls each change of pace",
+   "Your history and week streak",
+   "A daily walk reminder"
+  ]
+ },
+ {
+  "id": "splits",
+  "short": "Splits",
+  "store": "Splits Challenge by Totality",
+  "sub": "30 days of stretching for the splits",
+  "colour": "#D92B2B",
+  "icon": "MoveHorizontal",
+  "big": "training",
+  "family": "training",
+  "paid": [
+   "The standard version",
+   "The harder version"
+  ],
+  "free": [
+   "All 30 days of the easier version",
+   "Streaks, badges and the day 30 badge",
+   "A warm-up and a stretch every day",
+   "A voice coach that talks you through it"
+  ]
  }
 ]

@@ -153,6 +153,55 @@
       "env": {
         "APP_VARIANT": "seven"
       }
+    },
+    "homeworkout": {
+      "extends": "base",
+      "channel": "homeworkout",
+      "env": {
+        "APP_VARIANT": "homeworkout"
+      }
+    },
+    "dumbbell": {
+      "extends": "base",
+      "channel": "dumbbell",
+      "env": {
+        "APP_VARIANT": "dumbbell"
+      }
+    },
+    "glutes": {
+      "extends": "base",
+      "channel": "glutes",
+      "env": {
+        "APP_VARIANT": "glutes"
+      }
+    },
+    "fasting": {
+      "extends": "base",
+      "channel": "fasting",
+      "env": {
+        "APP_VARIANT": "fasting"
+      }
+    },
+    "arms": {
+      "extends": "base",
+      "channel": "arms",
+      "env": {
+        "APP_VARIANT": "arms"
+      }
+    },
+    "walking": {
+      "extends": "base",
+      "channel": "walking",
+      "env": {
+        "APP_VARIANT": "walking"
+      }
+    },
+    "splits": {
+      "extends": "base",
+      "channel": "splits",
+      "env": {
+        "APP_VARIANT": "splits"
+      }
     }
   },
   "submit": {}

@@ -52,11 +52,12 @@ const label = (h: number) => `${h % 12 || 12}:00 ${h < 12 ? 'am' : 'pm'}`
 // ---------------------------------------------------------------------------------------------------------
 // Workout reminder
 
-export const WORKOUT_REMINDER_APPS = new Set(['ppl', 'upperlower', 'fullbody', 'strength', 'homeworkout', 'dumbbell', 'glutes', 'pushups', 'plank', 'squats', 'abs', 'seven', 'stretch', 'learn'])
+export const WORKOUT_REMINDER_APPS = new Set(['ppl', 'upperlower', 'fullbody', 'strength', 'homeworkout', 'dumbbell', 'glutes', 'pushups', 'plank', 'squats', 'abs', 'arms', 'splits', 'seven', 'stretch', 'learn', 'walking'])
 const TIMES = ['6:00 am', '7:00 am', '8:00 am', '12:00 pm', '5:00 pm', '6:00 pm', '7:00 pm']
 const WORKOUT_BODY: Record<string, string> = {
   pushups: "Today's challenge day is ready.", plank: "Today's challenge day is ready.", squats: "Today's challenge day is ready.", abs: "Today's challenge day is ready.",
-  seven: 'Time for your 7 minutes.', stretch: 'Time to stretch.', learn: 'Time for your next lesson or session.',
+  arms: "Today's challenge day is ready.", splits: "Today's stretches are ready.",
+  seven: 'Time for your 7 minutes.', stretch: 'Time to stretch.', learn: 'Time for your next lesson or session.', walking: "Time for today's walk.",
 }
 
 async function setWorkoutReminder(at: string | null): Promise<boolean> {
@@ -151,4 +152,14 @@ export function DrinkRemindersCard() {
       {denied ? <Text style={{ fontSize: 12.5, color: '#B91C1C' }}>Notifications are off for this app. Turn them on in your phone's settings.</Text> : null}
     </View>
   )
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// One reminder at a set moment (Fasting: when the fast reaches its goal).
+export async function remindAt(id: string, at: Date | null, title: string, body: string): Promise<void> {
+  if (!native) return
+  await cancel([id])
+  if (!at || at.getTime() <= Date.now() + 5000 || !canNotify()) return
+  if (!(await ready())) return
+  await N().scheduleNotificationAsync({ identifier: id, content: { title, body }, trigger: { type: N().SchedulableTriggerInputTypes.DATE, date: at, channelId: 'reminders' } as any }).catch(() => {})
 }

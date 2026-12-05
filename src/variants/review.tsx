@@ -1,6 +1,6 @@
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg'
 import React from 'react'
-// The review build: all 20, picked with ?app=<id>. Never released.
+// The review build: all 27, picked with ?app=<id>. Never released.
 import { Text, View } from 'react-native'
 import { APP, APP_ID } from '../variant'
 import { C, Icon, T } from '../kit'
@@ -24,7 +24,14 @@ import Plank from '../micro/plank'
 import Squats from '../micro/squats'
 import Abs from '../micro/abs'
 import Seven from '../micro/seven'
-const ALL: Record<string, () => React.ReactElement | null> = {habits: Habits, steps: Steps, water: Water, protein: Protein, body: Body, ppl: Ppl, upperlower: Upperlower, fullbody: Fullbody, strength: Strength, log: Log, timer: Timer, learn: Learn, stretch: Stretch, sleep: Sleep, meals: Meals, pushups: Pushups, plank: Plank, squats: Squats, abs: Abs, seven: Seven}
+import Homeworkout from '../micro/homeworkout'
+import Dumbbell from '../micro/dumbbell'
+import Glutes from '../micro/glutes'
+import Fasting from '../micro/fasting'
+import Arms from '../micro/arms'
+import Walking from '../micro/walking'
+import Splits from '../micro/splits'
+const ALL: Record<string, () => React.ReactElement | null> = {habits: Habits, steps: Steps, water: Water, protein: Protein, body: Body, ppl: Ppl, upperlower: Upperlower, fullbody: Fullbody, strength: Strength, log: Log, timer: Timer, learn: Learn, stretch: Stretch, sleep: Sleep, meals: Meals, pushups: Pushups, plank: Plank, squats: Squats, abs: Abs, seven: Seven, homeworkout: Homeworkout, dumbbell: Dumbbell, glutes: Glutes, fasting: Fasting, arms: Arms, walking: Walking, splits: Splits}
 // ?icon=full|fg|splash draws the app icon for the store files (scripts/icons.js).
 const ICON = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('icon') : null
 

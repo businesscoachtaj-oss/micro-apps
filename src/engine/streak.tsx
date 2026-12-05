@@ -86,7 +86,7 @@ export const MILESTONE_LINES: Record<number, string> = {
 type Saved = { badges: Record<string, string>; celebrated: number }
 
 /** The streak for a set of days, its badges (kept on the phone) and the celebration and badges sheet. */
-export function useStreak(days: string[], opts: { title: string; nudge: (n: number) => string; lines?: Partial<Record<number, string>> }) {
+export function useStreak(days: string[], opts: { title: string; nudge: (n: number) => string; lines?: Partial<Record<number, string>>; reminder?: boolean }) {
   const logged = useMemo(() => new Set(days), [days.join(',')])
   const streak = useMemo(() => computeStreak(logged), [logged])
   const [saved, setSaved] = useStore<Saved>('streak', { badges: {}, celebrated: 0 })
@@ -102,7 +102,7 @@ export function useStreak(days: string[], opts: { title: string; nudge: (n: numb
   // Nutrition's 7:30pm streak reminder (lib/streakReminder.ts): only when today isn't done yet and the
   // streak is 2 days or more, switched off in Settings. Logging today cancels it.
   const [remind] = useStore<boolean>('streakReminder', true)
-  useEffect(() => { syncStreakReminder({ streak: streak.current, loggedToday: streak.alive, enabled: remind, body: opts.nudge(streak.current) }) }, [streak.current, streak.alive, remind])
+  useEffect(() => { syncStreakReminder({ streak: streak.current, loggedToday: streak.alive, enabled: remind && opts.reminder !== false, body: opts.nudge(streak.current) }) }, [streak.current, streak.alive, remind])
   const card = <StreakCard streak={streak} logged={logged} title={opts.title} nudge={opts.nudge} onPress={() => setShowBadges(true)} />
   const modals = (
     <>

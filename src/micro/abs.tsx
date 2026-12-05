@@ -1,15 +1,16 @@
 // 30 Day Abs Challenge. Four core moves a day that build over 30 days, with a new mix each week.
+// CHANGED (5 Dec 2026): flutter and scissor kicks in place of lying leg raises, which have no 3D demo yet.
 import React from 'react'
 import { ChallengeApp, isRest, scale, type ChallengeDef, type Part } from '../engine/challenge'
 
 const WEEKS: [string, string, string, string][] = [
-  ['Crunch', 'Lying Leg Raise', 'Plank', 'Bicycle Crunch'],
+  ['Crunch', 'Flutter Kicks', 'Plank', 'Bicycle Crunch'],
   ['Reverse Crunch', 'Dead Bug', 'Side Plank', 'Bicycle Crunch'],
   ['Crunch', 'Hollow Hold', 'Plank', 'Mountain Climbers'],
-  ['V-Up', 'Lying Leg Raise', 'Side Plank', 'Bicycle Crunch'],
+  ['V-Up', 'Scissor Kicks', 'Side Plank', 'Bicycle Crunch'],
   ['V-Up', 'Hollow Hold', 'Plank', 'Mountain Climbers'],
 ]
-const TIMED = ['Plank', 'Side Plank', 'Hollow Hold', 'Mountain Climbers']
+const TIMED = ['Plank', 'Side Plank', 'Hollow Hold', 'Mountain Climbers', 'Flutter Kicks', 'Scissor Kicks']
 const def: ChallengeDef = {
   title: 'Abs', unit: 'moves',
   demo: { easier: 'Crunch', standard: 'Crunch', harder: 'V-Up' },

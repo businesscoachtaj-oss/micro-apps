@@ -1,5 +1,6 @@
-// src/apps.ts: the 20 Totality micro apps (5 Dec 2026, Taj): one thing each, really good and cheap.
-// Free to try, then A$1.99 a month (Water and Workout Log are free, with a button to the big app).
+// src/apps.ts: the Totality micro apps (5 Dec 2026, Taj): one thing each, really good and cheap. 20 at first,
+// 27 with the apps from the Leap Fitness comparison. Each is useful free, with Plus at A$1.99 a month for the
+// extras (Water, Stretch and Sleep have no Plus). The list and each app's free and Plus features: apps.json.
 // Same Supabase and the same tables as Totality, Training and Nutrition, so history carries over.
 import LIST from './apps.json'
 

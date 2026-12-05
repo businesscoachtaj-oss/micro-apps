@@ -1,1 +1,1464 @@
-{"Chest Press Machine":["Iso-Lateral Chest Press Machine","Dumbbell Bench Press","Push-Up"],"Dumbbell Shoulder Press":["Machine Shoulder Press","Seated Dumbbell Shoulder Press","Arnold Press"],"Dumbbell Incline Press":["Incline Bench Press","Incline Chest Press Machine","Dumbbell Bench Press"],"Dumbbell Lateral Raise":["Cable Lateral Raise","Machine Lateral Raise","Single-Arm Dumbbell Lateral Raise"],"Rope Tricep Pushdown":["Straight-Bar Tricep Pushdown","Dumbbell Tricep Kickback","Diamond Push Up"],"Seated Calf Raise":["Leg Press Calf Raise","Eccentric Heel Drop Bent Knee","Single-Leg Calf Raise"],"Eccentric Lat Pulldown":["Lat Pulldown","Negative Pull-Up","Assisted Pull-Up"],"Seated Cable Row":["Machine Row","Chest-Supported Row","One-Arm Dumbbell Row"],"Chest-Supported Row":["Machine Row","Seated Cable Row","Chest Supported Dumbbell Row"],"Face Pulls":["Reverse Pec Deck Machine","Bent-Over Dumbbell Raise","Band Pull-Aparts"],"Bicep Curl":["Cable Curl","EZ-Bar Curl","Hammer Curl"],"Cable Lateral Raise":["Machine Lateral Raise","Dumbbell Lateral Raise","Banded Lateral Raise"],"Goblet Squat":["Dumbbell Squat","Leg Press","Heel Raise Goblet Squat"],"Dumbbell RDL":["Romanian Deadlift","B-Stance RDL","Single-Leg Romanian Deadlift"],"Dumbbell Reverse Lunge":["Smith Machine Reverse Lunge","Dumbbell Walking Lunge","Reverse Lunge"],"Eccentric Lying Leg Curl":["Lying Leg Curl Machine","Nordic Curl","Seated Leg Curl Machine"],"Leg Extension Machine":["Single-Leg Leg Extension","Spanish Squat","Sissy Squat"],"Machine Calf Raise":["Standing Calf Raise","Leg Press Calf Raise","Single-Leg Calf Raise"],"Side Plank":["Copenhagen Plank Bent Knee","Suitcase Carry","Plank Hip Dip"],"Landmine Press":["Single-Arm Landmine Press","Dumbbell Shoulder Press","Pike Push-Up"],"Chest Supported Lateral Raise":["Machine Lateral Raise","Dumbbell Lateral Raise","Dumbbell Super ROM Lateral Raise"],"Cable Overhead Tricep Extension":["Overhead Tricep Extension","Rope Tricep Pushdown","Diamond Push Up"],"Lat Pulldown":["Machine Pulldown","Assisted Pull-Up","Banded Lat Pulldown"],"T-Bar Row":["Chest-Supported Row","Bent-Over Barbell Row","One-Arm Dumbbell Row"],"Reverse Pec Deck Machine":["Face Pulls","Bent-Over Dumbbell Raise","Incline Dumbbell Rear Delt Raise"],"Incline Dumbbell Curl":["Bayesian Cable Curl","Bicep Curl","Spider Curl"],"Dumbbell Bulgarian Split Squat":["Smith Machine Bulgarian Split Squat","Dumbbell Split Squat","Bodyweight Bulgarian Split Squat"],"Lying Leg Curl Machine":["Seated Leg Curl Machine","Nordic Curl","Banded Leg Curl"],"Suitcase Carry":["Kettlebell Suitcase Carry","Offset Carry","Side Plank"],"Barbell Bench Press":["Dumbbell Bench Press","Chest Press Machine","Push-Up"],"Barbell Overhead Press":["Dumbbell Shoulder Press","Machine Shoulder Press","Pike Push-Up"],"Cable Fly Mid":["Pec Deck Machine","Dumbbell Fly","Push-Up"],"Pull-Up":["Lat Pulldown","Assisted Pull-Up","Negative Pull-Up"],"Bent-Over Barbell Row":["Pendlay Row","Chest-Supported Row","One-Arm Dumbbell Row"],"Single-arm Dumbbell Row":["One-Arm Cable Row","One-Arm Dumbbell Row","Lawnmower Row"],"EZ-Bar Curl":["Barbell Curl","Cable Curl","Bicep Curl"],"Hammer Curl":["Cable Hammer Curl","Cross Body Hammer Curl","Zottman Curl"],"Seated Leg Curl Machine":["Lying Leg Curl Machine","Nordic Curl","Banded Leg Curl"],"Back Squat":["Safety Bar Squat","Leg Press","Goblet Squat"],"Romanian Deadlift":["Dumbbell RDL","Good Morning","Stiff-Leg Deadlift"],"Dumbbell Walking Lunge":["Dumbbell Reverse Lunge","Dumbbell Split Squat","Walking Lunge"],"Pallof Press":["Cable Anti-Rotation Press","Banded Pallof Press","Side Plank"],"Incline Dumbbell Fly":["Cable Fly Low to High","Dumbbell Fly","Push-Up"],"Chin-Up":["Close-Grip Pulldown","Assisted Pull-Up","Negative Chin-Up"],"Chest Supported Dumbbell Row":["Chest-Supported Row","Seal Row","Incline Dumbbell Row"],"Barbell Reverse Curl":["Reverse Cable Curl","Dumbbell Reverse Curl","Hammer Curl"],"Front Squat":["Safety Bar Squat","Goblet Squat","Hack Squat"],"Good Morning":["Romanian Deadlift","Seated Good Morning","Dumbbell RDL"],"Cable Woodchop":["Landmine Rotation","Dumbbell Russian Twist","Banded Woodchop"],"Pendlay Row":["Bent-Over Barbell Row","Seal Row","One-Arm Dumbbell Row"],"Kroc Row":["One-Arm Dumbbell Row","Meadows Row","Single-arm Dumbbell Row"],"Barbell Curl":["EZ-Bar Curl","Cable Curl","Bicep Curl"],"Skull Crushers":["Dumbbell Skull Crusher","Cable Overhead Tricep Extension","Diamond Push Up"],"JM Press":["Barbell Close-Grip Bench Press","Dumbbell Skull Crusher","Diamond Push Up"],"Rear Delt Row":["Face Pulls","Bent-Over Dumbbell Raise","Incline Dumbbell Rear Delt Raise"],"Band Pull-Aparts":["Face Pulls","Bent-Over Dumbbell Raise","Prone T-Raise"],"Step-Up":["Dumbbell Reverse Lunge","Lateral Step-Down","Reverse Lunge"],"Leg Press Calf Raise":["Machine Calf Raise","Seated Calf Raise","Standing Calf Raise"],"Single-Arm Lat Pulldown":["Lat Pulldown","One-Arm Dumbbell Row","Banded Lat Pulldown"],"Machine Shoulder Press":["Seated Dumbbell Shoulder Press","Dumbbell Shoulder Press","Pike Push-Up"],"Arnold Press":["Seated Dumbbell Shoulder Press","Machine Shoulder Press","Dumbbell Shoulder Press"],"Neutral Grip Pull-Up":["Lat Pulldown","Assisted Pull-Up","Chin-Up"],"Dumbbell Z Press":["Z Press","Seated Dumbbell Shoulder Press","Dumbbell Shoulder Press"],"Incline Bench Press":["Dumbbell Incline Press","Smith Machine Incline Bench Press","Incline Chest Press Machine"],"Seated Dumbbell Shoulder Press":["Machine Shoulder Press","Dumbbell Shoulder Press","Arnold Press"],"Preacher Curl":["Machine Preacher Curl","Dumbbell Preacher Curl","Spider Curl"],"Trap Bar Deadlift":["Conventional Deadlift","Sumo Deadlift","Dumbbell Deadlift"],"Smith Machine Squat":["Hack Squat","Leg Press","Goblet Squat"],"Dead Bug":["Banded Deadbug Hold","Hollow Hold","Bird Dog"],"Bird Dog":["Dead Bug","Plank","Superman Hold"],"Conventional Deadlift":["Trap Bar Deadlift","Sumo Deadlift","Dumbbell Deadlift"],"Cable Crunch":["Machine Ab Crunch","Weighted Ab Crunch","Crunch"],"Safety Bar Squat":["Back Squat","Hack Squat","Goblet Squat"],"Ab Wheel Rollout":["Barbell Ab Rollout","Stability Ball Rollout","RKC Plank"],"Barbell Bulgarian Split Squat":["Dumbbell Bulgarian Split Squat","Smith Machine Bulgarian Split Squat","Dumbbell Split Squat"],"Hip Thrust":["Smith Machine Hip Thrust","Barbell Glute Bridge","Single-Leg Hip Thrust"],"Single-Leg Hip Thrust":["Hip Thrust","Single-Leg Glute Bridge","Rear Foot Elevated Hip Thrust"],"Assisted Dip Machine":["Seated Dip Machine","Bench Dips","Close Grip Push Up"],"Pec Deck Machine":["Cable Fly Mid","Dumbbell Fly","Push-Up"],"Machine Row":["Seated Cable Row","Chest-Supported Row","One-Arm Dumbbell Row"],"Straight-Arm Pulldown":["Cable Pullover","Dumbbell Pullover","Banded Lat Pulldown"],"Barbell Glute Bridge":["Hip Thrust","Glute Bridge Machine","Single-Leg Glute Bridge"],"Hack Squat":["Pendulum Squat","Leg Press","Goblet Squat"],"Hip Abduction Machine":["Lever Hip Abduction","Banded Lateral Walk","Side-Lying Hip Abduction"],"Barbell Close-Grip Bench Press":["JM Press","Dumbbell Bench Press","Diamond Push Up"],"Lawnmower Row":["One-Arm Cable Row","One-Arm Dumbbell Row","Single-arm Dumbbell Row"],"Banded Lateral Walk":["Banded Monster Walk","Hip Abduction Machine","Side-Lying Hip Abduction"],"Tricep Dips":["Assisted Dip Machine","Bench Dips","Negative Dip"],"Cable Fly Low to High":["Incline Cable Fly","Incline Dumbbell Fly","Push-Up"],"Cable Hammer Curl":["Hammer Curl","Cross Body Hammer Curl","Banded Hammer Curl"],"Paused Hip Thrust":["Hip Thrust","Glute Drive Machine","Single-Leg Hip Thrust"],"Leg Press":["Hack Squat","Smith Machine Squat","Goblet Squat"],"Push Press":["Dumbbell Push Press","Barbell Overhead Press","Kettlebell Clean and Press"],"Machine Lateral Raise":["Cable Lateral Raise","Dumbbell Lateral Raise","Banded Lateral Raise"],"Wide Grip Pull-Up":["Wide-Grip Pulldown","Pull-Up","Assisted Pull-Up"],"Meadows Row":["Single-Arm Machine Row","One-Arm Dumbbell Row","Kroc Row"],"Barbell Shrug":["Dumbbell Shrug","Farmer's Carry","Trap Bar Carry"],"Dumbbell Super ROM Lateral Raise":["Cable Lateral Raise","Dumbbell Lateral Raise","Chest Supported Lateral Raise"],"Eccentric Leg Press":["Leg Press","Eccentric Goblet Squat","Hack Squat"],"Incline Chest Press Machine":["Dumbbell Incline Press","Incline Bench Press","Push-Up"],"Overhead Tricep Extension":["Cable Overhead Tricep Extension","Dumbbell Skull Crusher","Diamond Push Up"],"Iso-Lateral Chest Press Machine":["Chest Press Machine","Dumbbell Bench Press","Push-Up"],"Iso-Lateral Row Machine":["Single-Arm Machine Row","Seated Cable Row","One-Arm Dumbbell Row"],"Bayesian Cable Curl":["Incline Dumbbell Curl","Cable Curl","Bicep Curl"],"Dumbbell Bench Press":["Barbell Bench Press","Chest Press Machine","Push-Up"],"Pendulum Squat":["Hack Squat","Leg Press","Goblet Squat"],"Deficit Reverse Lunge":["Dumbbell Reverse Lunge","Dumbbell Bulgarian Split Squat","Reverse Lunge"],"Back Extension":["Reverse Hyper","Good Morning","Dumbbell RDL"],"Reverse Hyper":["Back Extension","Cable Pull-Through","Prone Hip Extension"],"Eccentric Dumbbell RDL":["Dumbbell RDL","B-Stance RDL","Single-Leg Romanian Deadlift"],"Hanging Knee Raise":["Hanging Leg Raise","Reverse Crunch","V-Up"],"Cable Pull-Through":["Back Extension","Kettlebell Swing","Dumbbell RDL"],"Farmer's Carry":["Trap Bar Carry","Kettlebell Suitcase Carry","Single-Arm Dumbbell Farmer Hold"],"Plank":["Weighted Plank","RKC Plank","Dead Bug"],"Trap Bar Carry":["Farmer's Carry","Suitcase Carry","Kettlebell Suitcase Carry"],"Hollow Hold":["Dead Bug","V-Up","Plank"],"Kettlebell Suitcase Carry":["Suitcase Carry","Offset Carry","Side Plank"],"Reverse Crunch":["Hanging Knee Raise","V-Up","Flutter Kicks"],"Front Rack Carry":["Zercher Carry","Kettlebell Single-Arm Front Rack Carry","Front Rack Hold"],"Hanging Leg Raise":["Hanging Knee Raise","Toes-to-Bar","Reverse Crunch"],"Toes-to-Bar":["Hanging Leg Raise","Hanging Knee Raise","V-Up"],"Zottman Curl":["Hammer Curl","Barbell Reverse Curl","Dumbbell Reverse Curl"],"Eccentric Romanian Deadlift":["Romanian Deadlift","Eccentric Dumbbell RDL","Good Morning"],"Landmine Rotation":["Cable Woodchop","Russian Twist","Pallof Press"],"RKC Plank":["Weighted Plank","Plank","Hollow Hold"],"Nordic Curl":["Nordic Hamstring Eccentric Lower","Lying Leg Curl Machine","Single-Leg Glute Bridge"],"Stiff-Leg Deadlift":["Romanian Deadlift","Dumbbell RDL","Good Morning"],"V-Up":["Hanging Knee Raise","Reverse Crunch","Hollow Hold"],"Standing Calf Raise":["Machine Calf Raise","Dumbbell Single-Leg Calf Raise","Single-Leg Calf Raise"],"Single-Leg Calf Raise":["Dumbbell Single-Leg Calf Raise","Machine Calf Raise","Standing Calf Raise"]}
+{
+"90/90 Hip IR/ER": [
+"90/90 Hip Stretch",
+"Hip 90 90 Transition",
+"Pigeon Pose"
+],
+"90/90 Hip Stretch": [
+"90/90 Hip IR/ER",
+"Pigeon Pose",
+"Hip 90 90 Transition"
+],
+"ATG Split Squat": [
+"Dumbbell Bulgarian Split Squat",
+"Dumbbell Split Squat",
+"Split Squat"
+],
+"Ab Wheel Rollout": [
+"Barbell Ab Rollout",
+"Stability Ball Rollout",
+"RKC Plank",
+"Hanging Leg Raise"
+],
+"Archer Push-Up": [
+"Pseudo Planche Push-Up",
+"Deficit Push-Up",
+"Ring Push-Up",
+"Push-Up"
+],
+"Arm Circles": [
+"Shoulder Dislocates",
+"Scapular Wall Slides",
+"Wall Slide"
+],
+"Arnold Press": [
+"Seated Dumbbell Shoulder Press",
+"Machine Shoulder Press",
+"Dumbbell Shoulder Press",
+"Pike Push-Up"
+],
+"Assisted Dip Machine": [
+"Seated Dip Machine",
+"Bench Dips",
+"Close Grip Push Up"
+],
+"B-Stance RDL": [
+"Barbell B-Stance RDL",
+"Single-Leg Romanian Deadlift",
+"Dumbbell RDL",
+"Single-Leg Glute Bridge"
+],
+"Back Extension": [
+"Reverse Hyper",
+"Good Morning",
+"Dumbbell RDL"
+],
+"Back Squat": [
+"Safety Bar Squat",
+"Leg Press",
+"Goblet Squat"
+],
+"Band Pull-Aparts": [
+"Face Pulls",
+"Bent-Over Dumbbell Raise",
+"Prone T-Raise",
+"Prone Y-Raise"
+],
+"Banded Lateral Walk": [
+"Banded Monster Walk",
+"Hip Abduction Machine",
+"Side-Lying Hip Abduction"
+],
+"Barbell Bench Press": [
+"Dumbbell Bench Press",
+"Chest Press Machine",
+"Push-Up"
+],
+"Barbell Bulgarian Split Squat": [
+"Dumbbell Bulgarian Split Squat",
+"Smith Machine Bulgarian Split Squat",
+"Dumbbell Split Squat"
+],
+"Barbell Close-Grip Bench Press": [
+"JM Press",
+"Dumbbell Bench Press",
+"Diamond Push Up"
+],
+"Barbell Curl": [
+"EZ-Bar Curl",
+"Cable Curl",
+"Bicep Curl"
+],
+"Barbell Glute Bridge": [
+"Hip Thrust",
+"Glute Bridge Machine",
+"Single-Leg Glute Bridge"
+],
+"Barbell Overhead Press": [
+"Dumbbell Shoulder Press",
+"Machine Shoulder Press",
+"Pike Push-Up"
+],
+"Barbell Reverse Curl": [
+"Reverse Cable Curl",
+"Dumbbell Reverse Curl",
+"Hammer Curl"
+],
+"Barbell Shrug": [
+"Dumbbell Shrug",
+"Farmer's Carry",
+"Trap Bar Carry"
+],
+"Bayesian Cable Curl": [
+"Incline Dumbbell Curl",
+"Cable Curl",
+"Bicep Curl"
+],
+"Bear Crawl": [
+"Leopard Crawl",
+"Mountain Climbers",
+"Plank"
+],
+"Bent-Over Barbell Row": [
+"Pendlay Row",
+"Chest-Supported Row",
+"One-Arm Dumbbell Row"
+],
+"Bent-Over Dumbbell Raise": [
+"Reverse Pec Deck Machine",
+"Incline Dumbbell Rear Delt Raise",
+"Prone T-Raise"
+],
+"Bicep Curl": [
+"Cable Curl",
+"EZ-Bar Curl",
+"Hammer Curl",
+"Incline Dumbbell Curl",
+"Chin-Up"
+],
+"Bicycle Crunch": [
+"Russian Twist",
+"Crunch",
+"Dead Bug"
+],
+"Bird Dog": [
+"Dead Bug",
+"Plank",
+"Superman Hold"
+],
+"Bodyweight Bulgarian Split Squat": [
+"Dumbbell Bulgarian Split Squat",
+"Split Squat",
+"Reverse Lunge",
+"Skater Squat"
+],
+"Bodyweight Lateral Raise": [
+"Dumbbell Lateral Raise",
+"Banded Lateral Raise",
+"Prone T-Raise",
+"Prone Y-Raise"
+],
+"Bodyweight Squat": [
+"Goblet Squat",
+"Dumbbell Squat",
+"Sumo Squat",
+"Wall Sit",
+"Split Squat"
+],
+"Box Pistol Squat": [
+"Assisted Pistol Squat",
+"Skater Squat",
+"Bodyweight Bulgarian Split Squat",
+"Split Squat"
+],
+"Box Squat": [
+"Back Squat",
+"Single Leg Box Squat",
+"Goblet Squat"
+],
+"Broad Jumps": [
+"Box Jump",
+"Reactive Broad Jump",
+"Jump Squat",
+"Tuck Jumps"
+],
+"Burpees": [
+"Dumbbell Man Makers",
+"Mountain Climbers",
+"Jump Squat",
+"Jumping Jacks"
+],
+"Cable Crunch": [
+"Machine Ab Crunch",
+"Weighted Ab Crunch",
+"Crunch"
+],
+"Cable Curl": [
+"EZ-Bar Curl",
+"Bicep Curl",
+"Banded Bicep Curl"
+],
+"Cable Fly Low to High": [
+"Incline Cable Fly",
+"Incline Dumbbell Fly",
+"Push-Up"
+],
+"Cable Fly Mid": [
+"Pec Deck Machine",
+"Dumbbell Fly",
+"Push-Up"
+],
+"Cable Glute Kickback": [
+"Glute Kickback Machine",
+"Donkey Kick",
+"Prone Hip Extension"
+],
+"Cable Hammer Curl": [
+"Hammer Curl",
+"Cross Body Hammer Curl",
+"Banded Hammer Curl"
+],
+"Cable Lateral Raise": [
+"Machine Lateral Raise",
+"Dumbbell Lateral Raise",
+"Banded Lateral Raise"
+],
+"Cable Overhead Tricep Extension": [
+"Overhead Tricep Extension",
+"Rope Tricep Pushdown",
+"Diamond Push Up"
+],
+"Cable Pull-Through": [
+"Back Extension",
+"Kettlebell Swing",
+"Dumbbell RDL"
+],
+"Cable Woodchop": [
+"Landmine Rotation",
+"Dumbbell Russian Twist",
+"Banded Woodchop"
+],
+"Cat-Cow Stretch": [
+"Quadruped Thoracic Rotation",
+"Child's Pose",
+"Thoracic Bridge"
+],
+"Chest Press Machine": [
+"Iso-Lateral Chest Press Machine",
+"Dumbbell Bench Press",
+"Push-Up"
+],
+"Chest Supported Dumbbell Row": [
+"Chest-Supported Row",
+"Seal Row",
+"Incline Dumbbell Row",
+"Inverted Row"
+],
+"Chest Supported Lateral Raise": [
+"Machine Lateral Raise",
+"Dumbbell Lateral Raise",
+"Dumbbell Super ROM Lateral Raise"
+],
+"Chest-Supported Row": [
+"Machine Row",
+"Seated Cable Row",
+"Chest Supported Dumbbell Row"
+],
+"Chin-Up": [
+"Close-Grip Pulldown",
+"Assisted Pull-Up",
+"Negative Chin-Up",
+"Inverted Row"
+],
+"Clap Push-Up": [
+"Plyo Push-Up",
+"Medicine Ball Chest Pass",
+"Push-Up"
+],
+"Close Grip Push Up": [
+"Diamond Push Up",
+"Bench Dips",
+"Push-Up"
+],
+"Concentration Curl": [
+"Machine Preacher Curl",
+"Spider Curl",
+"Bicep Curl"
+],
+"Conventional Deadlift": [
+"Trap Bar Deadlift",
+"Sumo Deadlift",
+"Dumbbell Deadlift"
+],
+"Copenhagen Plank": [
+"Copenhagen Plank Bent Knee",
+"Hip Adduction Machine",
+"Side Plank"
+],
+"Cossack Lunge": [
+"Cossack Squat",
+"Lateral Lunge",
+"Curtsy Lunge"
+],
+"Cossack Squat": [
+"Dumbbell Cossack Squat",
+"Lateral Lunge",
+"Cossack Lunge"
+],
+"Couch Stretch": [
+"Hip Flexor Stretch Kneeling",
+"Seated Hip Flexor Stretch",
+"World's Greatest Stretch"
+],
+"Cross Body Hammer Curl": [
+"Hammer Curl",
+"Cable Hammer Curl",
+"Zottman Curl"
+],
+"Crunch": [
+"Cable Crunch",
+"Reverse Crunch",
+"Sit-Up"
+],
+"Curtsy Lunge": [
+"Dumbbell Curtsy Lunge",
+"Lateral Lunge",
+"Reverse Lunge"
+],
+"DB Decline Press": [
+"Decline Bench Press",
+"Dumbbell Bench Press",
+"Push-Up"
+],
+"Dead Bug": [
+"Banded Deadbug Hold",
+"Hollow Hold",
+"Bird Dog",
+"Plank"
+],
+"Deficit Bulgarian Split Squat": [
+"Dumbbell Bulgarian Split Squat",
+"ATG Split Squat",
+"Bodyweight Bulgarian Split Squat"
+],
+"Deficit Push-Up": [
+"Ring Push-Up",
+"Push-Up",
+"Archer Push-Up"
+],
+"Deficit Reverse Lunge": [
+"Dumbbell Reverse Lunge",
+"Dumbbell Bulgarian Split Squat",
+"Reverse Lunge"
+],
+"Diamond Push Up": [
+"Close Grip Push Up",
+"Bench Dips",
+"Tricep Dips",
+"Push-Up"
+],
+"Donkey Kick": [
+"Cable Glute Kickback",
+"Fire Hydrants",
+"Prone Hip Extension"
+],
+"Drag Curl": [
+"Barbell Curl",
+"EZ-Bar Curl",
+"Bicep Curl"
+],
+"Dumbbell Bench Press": [
+"Barbell Bench Press",
+"Chest Press Machine",
+"Push-Up",
+"Dumbbell Fly"
+],
+"Dumbbell Bulgarian Split Squat": [
+"Smith Machine Bulgarian Split Squat",
+"Dumbbell Split Squat",
+"Bodyweight Bulgarian Split Squat",
+"Dumbbell Reverse Lunge"
+],
+"Dumbbell Clean": [
+"Kettlebell Clean",
+"Hang Clean",
+"Dumbbell High Pull",
+"Dumbbell Snatch",
+"Kettlebell Swing"
+],
+"Dumbbell Cossack Squat": [
+"Dumbbell Lateral Lunge",
+"Dumbbell Cossack Lunge",
+"Cossack Squat"
+],
+"Dumbbell Curtsy Lunge": [
+"Dumbbell Lateral Lunge",
+"Dumbbell Reverse Lunge",
+"Curtsy Lunge"
+],
+"Dumbbell Deadlift": [
+"Trap Bar Deadlift",
+"Dumbbell RDL",
+"Kettlebell Suitcase Deadlift",
+"Glute Bridge"
+],
+"Dumbbell Fly": [
+"Cable Fly Mid",
+"Pec Deck Machine",
+"Incline Dumbbell Fly",
+"Push-Up"
+],
+"Dumbbell Front Raise": [
+"Cable Front Raise",
+"Plate Front Raise",
+"Arnold Press",
+"Dumbbell Shoulder Press"
+],
+"Dumbbell High Pull": [
+"Kettlebell High Pull",
+"Dumbbell Upright Row",
+"Dumbbell Snatch"
+],
+"Dumbbell Incline Press": [
+"Incline Bench Press",
+"Incline Chest Press Machine",
+"Dumbbell Bench Press",
+"Push-Up"
+],
+"Dumbbell Lateral Lunge": [
+"Cable Lateral Lunge",
+"Dumbbell Cossack Squat",
+"Lateral Lunge"
+],
+"Dumbbell Lateral Raise": [
+"Cable Lateral Raise",
+"Machine Lateral Raise",
+"Single-Arm Dumbbell Lateral Raise",
+"Chest Supported Lateral Raise"
+],
+"Dumbbell Man Makers": [
+"Burpees",
+"Renegade Row",
+"Dumbbell Thruster"
+],
+"Dumbbell Pullover": [
+"Cable Pullover",
+"Straight-Arm Pulldown",
+"One-Arm Dumbbell Row",
+"Dumbbell Fly"
+],
+"Dumbbell Push Press": [
+"Push Press",
+"Dumbbell Shoulder Press",
+"Kettlebell Clean and Press",
+"Pike Push-Up"
+],
+"Dumbbell RDL": [
+"Romanian Deadlift",
+"B-Stance RDL",
+"Single-Leg Romanian Deadlift",
+"Single-Leg Glute Bridge"
+],
+"Dumbbell Reverse Curl": [
+"Reverse Cable Curl",
+"Hammer Curl",
+"Barbell Reverse Curl"
+],
+"Dumbbell Reverse Lunge": [
+"Smith Machine Reverse Lunge",
+"Dumbbell Walking Lunge",
+"Reverse Lunge",
+"Dumbbell Split Squat"
+],
+"Dumbbell Russian Twist": [
+"Cable Woodchop",
+"Russian Twist",
+"Bicycle Crunch"
+],
+"Dumbbell Shoulder Press": [
+"Machine Shoulder Press",
+"Seated Dumbbell Shoulder Press",
+"Arnold Press",
+"Pike Push-Up",
+"Elevated Pike Push-Up"
+],
+"Dumbbell Shrug": [
+"Barbell Shrug",
+"Farmer's Carry",
+"Dumbbell High Pull"
+],
+"Dumbbell Single-Leg Calf Raise": [
+"Single-Leg Calf Raise Machine",
+"Single-Leg Calf Raise",
+"Standing Calf Raise"
+],
+"Dumbbell Skull Crusher": [
+"Skull Crushers",
+"Overhead Tricep Extension",
+"Close Grip Push Up"
+],
+"Dumbbell Snatch": [
+"Kettlebell Snatch",
+"Dumbbell Clean",
+"Kettlebell Swing",
+"Dumbbell High Pull"
+],
+"Dumbbell Split Squat": [
+"Dumbbell Bulgarian Split Squat",
+"Dumbbell Reverse Lunge",
+"Split Squat"
+],
+"Dumbbell Squat": [
+"Goblet Squat",
+"Dumbbell Sumo Squat",
+"Bodyweight Squat",
+"Jump Squat"
+],
+"Dumbbell Sumo Squat": [
+"Goblet Squat",
+"Barbell Sumo Squat",
+"Dumbbell Squat",
+"Sumo Squat"
+],
+"Dumbbell Super ROM Lateral Raise": [
+"Cable Lateral Raise",
+"Dumbbell Lateral Raise",
+"Chest Supported Lateral Raise"
+],
+"Dumbbell Thruster": [
+"Kettlebell Thruster",
+"Thruster",
+"Dumbbell Squat",
+"Jump Squat"
+],
+"Dumbbell Tricep Kickback": [
+"Cable Tricep Kickback",
+"Overhead Tricep Extension",
+"Close Grip Push Up"
+],
+"Dumbbell Upright Row": [
+"Dumbbell Lateral Raise",
+"Face Pulls",
+"Barbell Shrug"
+],
+"Dumbbell Walking Lunge": [
+"Dumbbell Reverse Lunge",
+"Dumbbell Split Squat",
+"Walking Lunge"
+],
+"Dumbbell Z Press": [
+"Z Press",
+"Seated Dumbbell Shoulder Press",
+"Dumbbell Shoulder Press",
+"Pike Push-Up"
+],
+"EZ-Bar Curl": [
+"Barbell Curl",
+"Cable Curl",
+"Bicep Curl"
+],
+"Eccentric Bulgarian Split Squat": [
+"Dumbbell Bulgarian Split Squat",
+"Dumbbell Split Squat",
+"Bodyweight Bulgarian Split Squat"
+],
+"Eccentric Dumbbell Bench Press": [
+"Dumbbell Bench Press",
+"Barbell Bench Press",
+"Eccentric Push-Up"
+],
+"Eccentric Dumbbell RDL": [
+"Dumbbell RDL",
+"B-Stance RDL",
+"Single-Leg Romanian Deadlift"
+],
+"Eccentric Goblet Squat": [
+"Paused Goblet Squat",
+"Goblet Squat",
+"Dumbbell Squat",
+"Bodyweight Squat"
+],
+"Eccentric Heel Drop": [
+"Eccentric Heel Drop Bent Knee",
+"Single-Leg Calf Raise",
+"Standing Calf Raise"
+],
+"Eccentric Lat Pulldown": [
+"Lat Pulldown",
+"Negative Pull-Up",
+"Assisted Pull-Up"
+],
+"Eccentric Leg Press": [
+"Leg Press",
+"Eccentric Goblet Squat",
+"Hack Squat"
+],
+"Eccentric Lying Leg Curl": [
+"Lying Leg Curl Machine",
+"Nordic Curl",
+"Seated Leg Curl Machine"
+],
+"Eccentric Pistol Squat": [
+"Box Pistol Squat",
+"Assisted Pistol Squat",
+"Skater Squat",
+"Bodyweight Bulgarian Split Squat"
+],
+"Eccentric Push-Up": [
+"Push-Up",
+"Paused Push-Up",
+"Scapular Push-Ups"
+],
+"Eccentric Romanian Deadlift": [
+"Romanian Deadlift",
+"Eccentric Dumbbell RDL",
+"Good Morning"
+],
+"Elevated Pike Push-Up": [
+"Pike Push-Up",
+"Negative Wall Handstand Push-Up",
+"Wall Handstand Hold",
+"Dumbbell Shoulder Press"
+],
+"Face Pulls": [
+"Reverse Pec Deck Machine",
+"Bent-Over Dumbbell Raise",
+"Band Pull-Aparts"
+],
+"Farmer's Carry": [
+"Trap Bar Carry",
+"Kettlebell Suitcase Carry",
+"Single-Arm Dumbbell Farmer Hold"
+],
+"Fire Hydrants": [
+"Side-Lying Hip Abduction",
+"Banded Clam Shells",
+"Glute Sidekick"
+],
+"Flutter Kicks": [
+"Scissor Kicks",
+"Reverse Crunch",
+"Hollow Hold"
+],
+"Frog Pump": [
+"Barbell Glute Bridge",
+"Glute Bridge",
+"Glute Bridge Hold"
+],
+"Front Rack Carry": [
+"Zercher Carry",
+"Kettlebell Single-Arm Front Rack Carry",
+"Front Rack Hold"
+],
+"Front Squat": [
+"Safety Bar Squat",
+"Goblet Squat",
+"Hack Squat"
+],
+"Glute Bridge": [
+"Barbell Glute Bridge",
+"Frog Pump",
+"Single-Leg Glute Bridge",
+"Glute Bridge March"
+],
+"Glute Bridge Hold": [
+"Glute Bridge",
+"Glute Bridge March",
+"Single-Leg Glute Bridge"
+],
+"Glute Bridge March": [
+"Single-Leg Glute Bridge",
+"Glute Bridge Hold",
+"Glute Bridge"
+],
+"Glute Sidekick": [
+"Side-Lying Hip Abduction",
+"Fire Hydrants",
+"Banded Lateral Walk"
+],
+"Glute-Focused Leg Press": [
+"Smith Machine Glute-Focused Squat",
+"Hip Thrust",
+"Dumbbell Bulgarian Split Squat"
+],
+"Goblet Squat": [
+"Dumbbell Squat",
+"Leg Press",
+"Heel Raise Goblet Squat",
+"Bodyweight Squat",
+"Eccentric Goblet Squat",
+"Sumo Squat"
+],
+"Good Morning": [
+"Romanian Deadlift",
+"Seated Good Morning",
+"Dumbbell RDL"
+],
+"Hack Squat": [
+"Pendulum Squat",
+"Leg Press",
+"Goblet Squat"
+],
+"Half Kneeling Thoracic Rotation": [
+"Open Book Stretch",
+"Quadruped Thoracic Rotation",
+"Side Lying Thoracic Rotation"
+],
+"Hammer Curl": [
+"Cable Hammer Curl",
+"Cross Body Hammer Curl",
+"Zottman Curl"
+],
+"Hanging Knee Raise": [
+"Hanging Leg Raise",
+"Reverse Crunch",
+"V-Up"
+],
+"Hanging Leg Raise": [
+"Hanging Knee Raise",
+"Toes-to-Bar",
+"Reverse Crunch",
+"V-Up"
+],
+"Hex Press": [
+"Dumbbell Bench Press",
+"Close Grip Push Up",
+"Diamond Push Up"
+],
+"High Knees": [
+"Jump Rope",
+"Mountain Climbers",
+"Jumping Jacks"
+],
+"Hip Abduction Machine": [
+"Lever Hip Abduction",
+"Banded Lateral Walk",
+"Side-Lying Hip Abduction"
+],
+"Hip CARs": [
+"Hip 90 90 Transition",
+"Leg Swings",
+"90/90 Hip Stretch"
+],
+"Hip Flexor Stretch Kneeling": [
+"Couch Stretch",
+"Seated Hip Flexor Stretch",
+"World's Greatest Stretch"
+],
+"Hip Thrust": [
+"Smith Machine Hip Thrust",
+"Barbell Glute Bridge",
+"Single-Leg Hip Thrust"
+],
+"Hollow Hold": [
+"Dead Bug",
+"V-Up",
+"Plank",
+"Tuck L-Sit"
+],
+"Inchworms": [
+"World's Greatest Stretch",
+"Bear Crawl",
+"Leg Swings"
+],
+"Incline Bench Press": [
+"Dumbbell Incline Press",
+"Smith Machine Incline Bench Press",
+"Incline Chest Press Machine"
+],
+"Incline Chest Press Machine": [
+"Dumbbell Incline Press",
+"Incline Bench Press",
+"Push-Up"
+],
+"Incline Dumbbell Curl": [
+"Bayesian Cable Curl",
+"Bicep Curl",
+"Spider Curl"
+],
+"Incline Dumbbell Fly": [
+"Cable Fly Low to High",
+"Dumbbell Fly",
+"Push-Up"
+],
+"Incline Dumbbell Rear Delt Raise": [
+"Reverse Pec Deck Machine",
+"Bent-Over Dumbbell Raise",
+"Prone T-Raise"
+],
+"Incline Dumbbell Row": [
+"Chest Supported Dumbbell Row",
+"One-Arm Dumbbell Row",
+"Seal Row"
+],
+"Inverted Row": [
+"Ring Row",
+"Seated Cable Row",
+"One-Arm Dumbbell Row",
+"TRX Row"
+],
+"Iso-Lateral Chest Press Machine": [
+"Chest Press Machine",
+"Dumbbell Bench Press",
+"Push-Up"
+],
+"Iso-Lateral Row Machine": [
+"Single-Arm Machine Row",
+"Seated Cable Row",
+"One-Arm Dumbbell Row"
+],
+"JM Press": [
+"Barbell Close-Grip Bench Press",
+"Dumbbell Skull Crusher",
+"Diamond Push Up"
+],
+"Jump Squat": [
+"Barbell Jump Squat",
+"Box Jump",
+"Broad Jumps",
+"Tuck Jumps",
+"Bodyweight Squat"
+],
+"Jumping Jacks": [
+"Jump Rope",
+"High Knees",
+"Mountain Climbers"
+],
+"Kettlebell Suitcase Carry": [
+"Suitcase Carry",
+"Offset Carry",
+"Side Plank"
+],
+"Kroc Row": [
+"One-Arm Dumbbell Row",
+"Meadows Row",
+"Single-arm Dumbbell Row"
+],
+"Landmine Press": [
+"Single-Arm Landmine Press",
+"Dumbbell Shoulder Press",
+"Pike Push-Up"
+],
+"Landmine Rotation": [
+"Cable Woodchop",
+"Russian Twist",
+"Pallof Press"
+],
+"Lat Pulldown": [
+"Machine Pulldown",
+"Assisted Pull-Up",
+"Banded Lat Pulldown"
+],
+"Lateral Bounds": [
+"Lateral Shuffles",
+"Single-Leg Broad Jump",
+"Skater Squat"
+],
+"Lateral Lunge": [
+"Dumbbell Lateral Lunge",
+"Cossack Squat",
+"Curtsy Lunge"
+],
+"Lateral Shuffles": [
+"Shuttle Run 5-10-5",
+"Lateral Bounds",
+"Jumping Jacks"
+],
+"Lawnmower Row": [
+"One-Arm Cable Row",
+"One-Arm Dumbbell Row",
+"Single-arm Dumbbell Row"
+],
+"Leg Extension Machine": [
+"Single-Leg Leg Extension",
+"Spanish Squat",
+"Sissy Squat"
+],
+"Leg Press": [
+"Hack Squat",
+"Smith Machine Squat",
+"Goblet Squat"
+],
+"Leg Press Calf Raise": [
+"Machine Calf Raise",
+"Seated Calf Raise",
+"Standing Calf Raise"
+],
+"Leg Swings": [
+"Hip CARs",
+"Walking Lunge",
+"Standing Hip Flexor March"
+],
+"Leopard Crawl": [
+"Bear Crawl",
+"Mountain Climbers",
+"Plank"
+],
+"Long Slow Distance Run": [
+"Run / Jog",
+"Rowing Machine (Ergometer)",
+"Walking",
+"Hiking"
+],
+"Lunge with Rotation": [
+"World's Greatest Stretch",
+"Walking Lunge",
+"Half Kneeling Thoracic Rotation"
+],
+"Lying Leg Curl Machine": [
+"Seated Leg Curl Machine",
+"Nordic Curl",
+"Banded Leg Curl"
+],
+"Machine Calf Raise": [
+"Standing Calf Raise",
+"Leg Press Calf Raise",
+"Single-Leg Calf Raise"
+],
+"Machine Lateral Raise": [
+"Cable Lateral Raise",
+"Dumbbell Lateral Raise",
+"Banded Lateral Raise"
+],
+"Machine Row": [
+"Seated Cable Row",
+"Chest-Supported Row",
+"One-Arm Dumbbell Row"
+],
+"Machine Shoulder Press": [
+"Seated Dumbbell Shoulder Press",
+"Dumbbell Shoulder Press",
+"Pike Push-Up"
+],
+"Meadows Row": [
+"Single-Arm Machine Row",
+"One-Arm Dumbbell Row",
+"Kroc Row"
+],
+"Mountain Climbers": [
+"High Knees",
+"Bear Crawl",
+"Plank",
+"Burpees"
+],
+"Negative Wall Handstand Push-Up": [
+"Elevated Pike Push-Up",
+"Wall Handstand Hold",
+"Pike Push-Up"
+],
+"Neutral Grip Pull-Up": [
+"Lat Pulldown",
+"Assisted Pull-Up",
+"Chin-Up",
+"Negative Pull-Up"
+],
+"Nordic Curl": [
+"Nordic Hamstring Eccentric Lower",
+"Lying Leg Curl Machine",
+"Single-Leg Glute Bridge",
+"Glute Bridge March"
+],
+"One-Arm Dumbbell Row": [
+"Single-Arm Machine Row",
+"Single-arm Dumbbell Row",
+"Kroc Row",
+"Inverted Row"
+],
+"Open Book Stretch": [
+"Half Kneeling Thoracic Rotation",
+"Side Lying Thoracic Rotation",
+"Quadruped Thoracic Rotation"
+],
+"Overhead Tricep Extension": [
+"Cable Overhead Tricep Extension",
+"Dumbbell Skull Crusher",
+"Diamond Push Up",
+"Close Grip Push Up"
+],
+"Pallof Press": [
+"Cable Anti-Rotation Press",
+"Banded Pallof Press",
+"Side Plank",
+"Dead Bug"
+],
+"Paused Goblet Squat": [
+"Goblet Squat",
+"Eccentric Goblet Squat",
+"Dumbbell Squat",
+"Bodyweight Squat"
+],
+"Paused Hip Thrust": [
+"Hip Thrust",
+"Glute Drive Machine",
+"Single-Leg Hip Thrust"
+],
+"Paused Push-Up": [
+"Push-Up",
+"Eccentric Push-Up",
+"Deficit Push-Up"
+],
+"Pec Deck Machine": [
+"Cable Fly Mid",
+"Dumbbell Fly",
+"Push-Up"
+],
+"Pendlay Row": [
+"Bent-Over Barbell Row",
+"Seal Row",
+"One-Arm Dumbbell Row"
+],
+"Pendulum Squat": [
+"Hack Squat",
+"Leg Press",
+"Goblet Squat"
+],
+"Pike Push-Up": [
+"Dumbbell Shoulder Press",
+"Elevated Pike Push-Up",
+"Wall Handstand Hold",
+"Push-Up"
+],
+"Pistol Squat": [
+"Box Pistol Squat",
+"Assisted Pistol Squat",
+"Shrimp Squat",
+"Skater Squat",
+"Bodyweight Bulgarian Split Squat"
+],
+"Plank": [
+"Weighted Plank",
+"RKC Plank",
+"Dead Bug",
+"Bear Crawl"
+],
+"Plank Hip Dip": [
+"Side Plank",
+"Russian Twist",
+"Bicycle Crunch"
+],
+"Plyo Push-Up": [
+"Clap Push-Up",
+"Medicine Ball Chest Pass",
+"Push-Up"
+],
+"Preacher Curl": [
+"Machine Preacher Curl",
+"Dumbbell Preacher Curl",
+"Spider Curl"
+],
+"Prone Cobra": [
+"Superman Hold",
+"Prone Y-Raise",
+"Prone T-Raise"
+],
+"Prone T-Raise": [
+"Bent-Over Dumbbell Raise",
+"Prone Y-Raise",
+"Prone W-Raise",
+"Band Pull-Aparts"
+],
+"Prone W-Raise": [
+"Prone T-Raise",
+"Prone Y-Raise",
+"Scapular Retraction Hold"
+],
+"Prone Y-Raise": [
+"Prone T-Raise",
+"Prone W-Raise",
+"Prone Swimmers"
+],
+"Pseudo Planche Push-Up": [
+"Archer Push-Up",
+"Planche Lean",
+"Deficit Push-Up"
+],
+"Pull-Up": [
+"Lat Pulldown",
+"Assisted Pull-Up",
+"Negative Pull-Up",
+"Inverted Row"
+],
+"Push Press": [
+"Dumbbell Push Press",
+"Barbell Overhead Press",
+"Kettlebell Clean and Press"
+],
+"Push-Up": [
+"Dumbbell Bench Press",
+"Chest Press Machine",
+"Deficit Push-Up",
+"Ring Push-Up",
+"Paused Push-Up",
+"Eccentric Push-Up"
+],
+"Quadruped Thoracic Rotation": [
+"Open Book Stretch",
+"Half Kneeling Thoracic Rotation",
+"Cat-Cow Stretch"
+],
+"RKC Plank": [
+"Weighted Plank",
+"Plank",
+"Hollow Hold"
+],
+"Reactive Broad Jump": [
+"Broad Jumps",
+"Depth Jump",
+"Tuck Jumps"
+],
+"Rear Delt Row": [
+"Face Pulls",
+"Bent-Over Dumbbell Raise",
+"Incline Dumbbell Rear Delt Raise"
+],
+"Rear Foot Elevated Hip Thrust": [
+"Single-Leg Hip Thrust",
+"Single-Leg Glute Bridge",
+"Glute Bridge"
+],
+"Renegade Row": [
+"Kettlebell Renegade Row",
+"One-Arm Dumbbell Row",
+"Plank"
+],
+"Reverse Crunch": [
+"Hanging Knee Raise",
+"V-Up",
+"Flutter Kicks"
+],
+"Reverse Hyper": [
+"Back Extension",
+"Cable Pull-Through",
+"Prone Hip Extension"
+],
+"Reverse Lunge": [
+"Dumbbell Reverse Lunge",
+"Walking Lunge",
+"Split Squat",
+"Front Rack Lunge"
+],
+"Reverse Pec Deck Machine": [
+"Face Pulls",
+"Bent-Over Dumbbell Raise",
+"Incline Dumbbell Rear Delt Raise"
+],
+"Romanian Deadlift": [
+"Dumbbell RDL",
+"Good Morning",
+"Stiff-Leg Deadlift"
+],
+"Rope Tricep Pushdown": [
+"Straight-Bar Tricep Pushdown",
+"Dumbbell Tricep Kickback",
+"Diamond Push Up"
+],
+"Run / Jog": [
+"Treadmill Running",
+"Rowing Machine (Ergometer)",
+"Walking",
+"Jumping Jacks"
+],
+"Russian Twist": [
+"Dumbbell Russian Twist",
+"Bicycle Crunch",
+"Plank Hip Dip"
+],
+"Safety Bar Squat": [
+"Back Squat",
+"Hack Squat",
+"Goblet Squat"
+],
+"Scapular Push-Ups": [
+"Serratus Punch",
+"Push-Up",
+"Plank"
+],
+"Scapular Wall Slides": [
+"Wall Slide",
+"Shoulder Dislocates",
+"Arm Circles"
+],
+"Seal Row": [
+"Chest-Supported Row",
+"Chest Supported Dumbbell Row",
+"Incline Dumbbell Row"
+],
+"Seated Cable Row": [
+"Machine Row",
+"Chest-Supported Row",
+"One-Arm Dumbbell Row"
+],
+"Seated Calf Raise": [
+"Leg Press Calf Raise",
+"Eccentric Heel Drop Bent Knee",
+"Single-Leg Calf Raise"
+],
+"Seated Dumbbell Shoulder Press": [
+"Machine Shoulder Press",
+"Dumbbell Shoulder Press",
+"Arnold Press",
+"Pike Push-Up"
+],
+"Seated Leg Curl Machine": [
+"Lying Leg Curl Machine",
+"Nordic Curl",
+"Banded Leg Curl"
+],
+"Shrimp Squat": [
+"Skater Squat",
+"Pistol Squat",
+"Bodyweight Bulgarian Split Squat",
+"Box Pistol Squat"
+],
+"Side Plank": [
+"Copenhagen Plank Bent Knee",
+"Suitcase Carry",
+"Plank Hip Dip",
+"Side Plank Progression Hip Abduction"
+],
+"Side-Lying Hip Abduction": [
+"Hip Abduction Machine",
+"Fire Hydrants",
+"Glute Sidekick"
+],
+"Single-Arm Dumbbell Lateral Raise": [
+"Cable Lateral Raise",
+"Dumbbell Lateral Raise",
+"Chest Supported Lateral Raise"
+],
+"Single-Arm Lat Pulldown": [
+"Lat Pulldown",
+"One-Arm Dumbbell Row",
+"Banded Lat Pulldown"
+],
+"Single-Leg Balance Hold": [
+"Single-Leg Balance Reach",
+"Standing Balance on Foam Pad",
+"Single-Leg Romanian Deadlift",
+"Standing Hip Flexor March"
+],
+"Single-Leg Balance Reach": [
+"Single-Leg Balance Hold",
+"Single-Leg Romanian Deadlift",
+"Lateral Step-Down",
+"Standing Hip Flexor March"
+],
+"Single-Leg Calf Raise": [
+"Dumbbell Single-Leg Calf Raise",
+"Machine Calf Raise",
+"Standing Calf Raise",
+"Eccentric Heel Drop"
+],
+"Single-Leg Glute Bridge": [
+"Single-Leg Hip Thrust",
+"Glute Bridge March",
+"Glute Bridge"
+],
+"Single-Leg Hip Thrust": [
+"Hip Thrust",
+"Single-Leg Glute Bridge",
+"Rear Foot Elevated Hip Thrust"
+],
+"Single-Leg Romanian Deadlift": [
+"B-Stance RDL",
+"Cable Single-Leg RDL",
+"Single-Leg Deadlift",
+"Single-Leg Glute Bridge"
+],
+"Single-arm Dumbbell Row": [
+"One-Arm Cable Row",
+"One-Arm Dumbbell Row",
+"Lawnmower Row",
+"Inverted Row"
+],
+"Sissy Squat": [
+"Leg Extension Machine",
+"Spanish Squat",
+"Split Squat",
+"Bodyweight Squat"
+],
+"Sit-Up": [
+"Decline Sit-Up",
+"Crunch",
+"V-Up"
+],
+"Skater Squat": [
+"Shrimp Squat",
+"Box Pistol Squat",
+"Bodyweight Bulgarian Split Squat",
+"Reverse Lunge"
+],
+"Skull Crushers": [
+"Dumbbell Skull Crusher",
+"Cable Overhead Tricep Extension",
+"Diamond Push Up"
+],
+"Smith Machine Glute-Focused Squat": [
+"Glute-Focused Leg Press",
+"Hip Thrust",
+"Dumbbell Bulgarian Split Squat"
+],
+"Smith Machine Squat": [
+"Hack Squat",
+"Leg Press",
+"Goblet Squat"
+],
+"Spider Curl": [
+"Machine Preacher Curl",
+"Concentration Curl",
+"Incline Dumbbell Curl"
+],
+"Split Squat": [
+"Dumbbell Split Squat",
+"Reverse Lunge",
+"Bodyweight Bulgarian Split Squat",
+"Split Squat Hold"
+],
+"Split Squat Hold": [
+"Split Squat",
+"Wall Sit",
+"Dumbbell Split Squat"
+],
+"Squat to Stand": [
+"Deep Squat Hold",
+"Inchworms",
+"Bodyweight Squat"
+],
+"Standing Calf Raise": [
+"Machine Calf Raise",
+"Dumbbell Single-Leg Calf Raise",
+"Single-Leg Calf Raise",
+"Eccentric Heel Drop"
+],
+"Standing Hip Flexor March": [
+"Hip Flexor Stretch Kneeling",
+"Leg Swings",
+"Dead Bug"
+],
+"Step-Up": [
+"Dumbbell Reverse Lunge",
+"Lateral Step-Down",
+"Reverse Lunge",
+"Split Squat"
+],
+"Stiff-Leg Deadlift": [
+"Romanian Deadlift",
+"Dumbbell RDL",
+"Good Morning"
+],
+"Straight-Arm Pulldown": [
+"Cable Pullover",
+"Dumbbell Pullover",
+"Banded Lat Pulldown"
+],
+"Suitcase Carry": [
+"Kettlebell Suitcase Carry",
+"Offset Carry",
+"Side Plank"
+],
+"Sumo Deadlift": [
+"Trap Bar Deadlift",
+"Conventional Deadlift",
+"Dumbbell Sumo Squat"
+],
+"Sumo Squat": [
+"Bodyweight Squat",
+"Wall Sit",
+"Cossack Squat"
+],
+"Superman Hold": [
+"Back Extension",
+"Prone Cobra",
+"Prone Hip Extension",
+"Bird Dog"
+],
+"T-Bar Row": [
+"Chest-Supported Row",
+"Bent-Over Barbell Row",
+"One-Arm Dumbbell Row"
+],
+"Tate Press": [
+"Dumbbell Skull Crusher",
+"Overhead Tricep Extension",
+"Diamond Push Up"
+],
+"Tib Raises": [
+"Heel to Toe Rocking",
+"Ankle Alphabet",
+"Wall Ankle Mobility Drill"
+],
+"Toes-to-Bar": [
+"Hanging Leg Raise",
+"Hanging Knee Raise",
+"V-Up"
+],
+"Trap Bar Carry": [
+"Farmer's Carry",
+"Suitcase Carry",
+"Kettlebell Suitcase Carry"
+],
+"Trap Bar Deadlift": [
+"Conventional Deadlift",
+"Sumo Deadlift",
+"Dumbbell Deadlift"
+],
+"Tricep Dips": [
+"Assisted Dip Machine",
+"Bench Dips",
+"Negative Dip",
+"Diamond Push Up"
+],
+"Tuck Jumps": [
+"Box Jump",
+"Jump Squat",
+"Broad Jumps"
+],
+"V-Up": [
+"Hanging Knee Raise",
+"Reverse Crunch",
+"Hollow Hold",
+"Sit-Up"
+],
+"Waiter Curl": [
+"Bicep Curl",
+"Spider Curl",
+"Plate Curl"
+],
+"Walking": [
+"Incline Treadmill Walk",
+"Run / Jog",
+"Hiking"
+],
+"Walking Lunge": [
+"Dumbbell Walking Lunge",
+"Reverse Lunge",
+"Split Squat",
+"Front Rack Lunge"
+],
+"Wall Handstand Push-Up": [
+"Negative Wall Handstand Push-Up",
+"Elevated Pike Push-Up",
+"Pike Push-Up"
+],
+"Wall Sit": [
+"Split Squat Hold",
+"Bodyweight Squat",
+"Sumo Squat"
+],
+"Wide Grip Pull-Up": [
+"Wide-Grip Pulldown",
+"Pull-Up",
+"Assisted Pull-Up",
+"Negative Pull-Up"
+],
+"World's Greatest Stretch": [
+"Lunge with Rotation",
+"Couch Stretch",
+"Inchworms"
+],
+"Zottman Curl": [
+"Hammer Curl",
+"Barbell Reverse Curl",
+"Dumbbell Reverse Curl"
+]
+}

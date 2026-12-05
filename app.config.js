@@ -22,7 +22,7 @@ const extraPlugins = {
 // Apps with a reminder: Nutrition's streak reminder (daily streak apps), the workout reminder or Water's drink
 // reminders (src/engine/reminders.tsx). They need notifications; the others don't ask for them.
 // CHANGED (5 Dec 2026): was Habits only, which blocked the new reminders on Android 13 and later.
-const NOTIFY = ['habits', 'water', 'protein', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs', 'ppl', 'upperlower', 'fullbody', 'strength', 'learn', 'homeworkout', 'dumbbell', 'glutes']
+const NOTIFY = ['habits', 'water', 'protein', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs', 'ppl', 'upperlower', 'fullbody', 'strength', 'learn', 'homeworkout', 'dumbbell', 'glutes', 'arms', 'splits', 'walking', 'fasting']
 const notify = NOTIFY.includes(id)
 if (app && notify) extraPlugins[app.id] = [...(extraPlugins[app.id] || []), ['expo-notifications', { color: app.colour || '#6C3483', icon: `./assets/icons/${app.id}-notif.png` }]]
 // Only Sleep plays sound with the screen off (Android's media playback service, iPhone's background audio).

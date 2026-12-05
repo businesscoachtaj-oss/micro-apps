@@ -5,6 +5,7 @@ import React, { useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import ROUTINES from '../data/routines.json'
 import SWAPS from '../data/swaps.json'
+import INFO from '../data/exercise_info.json'
 import { useStore } from '../store'
 import { Back, BigLink, Button, C, Card, Chip, H, Header, Icon, Label, MenuRow, ON, P, Row, Screen, T, TINT, Tali, UpgradeCard, lift, tint, useNav } from '../kit'
 import { addDays, dayKey, niceDay } from '../day'
@@ -18,11 +19,35 @@ export type Prog = {
   key: string; name: string; days: number; level: string; weeks: number; minutes: number; blurb: string; goal: string
   progression: string | null; weekly: { rir: Record<string, number> }[]
   sessions: { name: string; focus: string; items: Item[] }[]; blocks: { from: number; sessions: { name: string; focus: string; items: Item[] }[] }[]
+  kit?: string | null // Training's kit: gym, none, dumbbells (the home and dumbbell apps)
 }
 type Progress = { key: string; week: number; done: number[] } // done = session indexes finished this week
 
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
-const warmupFor = (s: { name: string; focus: string }) => {
+// ADDED (5 Dec 2026, Home Workout, Dumbbell Workout and Glutes): Training's kit rules (livewell lib/kitAllows.ts).
+// A home or dumbbell plan warms up with Training's quick 5 minute warm-up (no rower, bike or band), and only
+// suggests swaps that fit its kit, so a home plan never offers a barbell.
+const HOME = ['Bodyweight', 'Wall', 'Chair', 'Step', 'Towel', 'Doorframe']
+const KIT_ALLOWS: Record<string, string[] | null> = { gym: null, none: HOME, dumbbells: [...HOME, 'Dumbbell', 'Bench'] }
+const homeKit = (kit?: string | null) => !!kit && kit !== 'gym'
+function swapsFor(kit: string | null | undefined, programmes: Prog[]): Record<string, string[]> {
+  const all = SWAPS as Record<string, string[]>
+  const allow = kit ? KIT_ALLOWS[kit] : null
+  if (!allow) return all
+  const own = new Set(programmes.flatMap((p) => [...p.sessions, ...p.blocks.flatMap((b) => b.sessions)].flatMap((x) => x.items.map((i) => i.name))))
+  const fits = (n: string) => {
+    if (own.has(n)) return true
+    const eq: string[] = (INFO as any)[n]?.e ?? []
+    if (!eq.length) return false
+    return eq.every((e) => allow.includes(e)) || (kit === 'dumbbells' && eq.includes('Dumbbell') && eq.every((e) => allow.includes(e) || e === 'Kettlebell'))
+  }
+  return Object.fromEntries(Object.entries(all).map(([k, v]) => [k, v.filter(fits)]).filter(([, v]) => v.length))
+}
+const warmupFor = (s: { name: string; focus: string }, kit?: string | null) => {
+  if (homeKit(kit)) {
+    const q = (ROUTINES as any).warmups.find((r: any) => r.key === 'wu-quick')
+    return q ? { ...q, moves: q.moves.filter((m: any) => !/band/i.test(m.name)) } : null
+  }
   const t = `${s.name} ${s.focus}`
   const key = /legs|lower|squat|deadlift|glute|hamstring|quad/i.test(t) && !/upper|push|pull|press|chest|back/i.test(t) ? 'wu-lower'
     : /upper|push|pull|chest|back|shoulder|bench|press|row/i.test(t) && !/legs|lower|squat/i.test(t) ? 'wu-upper' : 'wu-full'
@@ -78,6 +103,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
   useStore<Record<string, unknown>>('last', {})
   useStore<Record<string, unknown>>('autoreg', {}) // Training's weight and set changes (engine/autoreg.ts)
   const prog = programmes.find((p) => p.key === progress?.key)
+  const swaps = React.useMemo(() => swapsFor(prog?.kit, programmes), [prog?.kit, programmes])
   if (!prog || !progress) return <Choose programmes={programmes} title={title} onPick={(key) => setProgress({ key, week: 1, done: [] })} />
 
   const sessions = sessionsFor(prog, progress.week)
@@ -94,7 +120,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
 
   const start = () => {
     if (locked) return upgrade()
-    nav.push(<WorkoutScreen title={s.name} items={pro ? adjusted(s.items) : s.items} rir={rir} warmup={warmupFor(s)} swaps={SWAPS as Record<string, string[]>}
+    nav.push(<WorkoutScreen title={s.name} items={pro ? adjusted(s.items) : s.items} rir={rir} warmup={warmupFor(s, prog.kit)} swaps={swaps}
       onFinish={(session, prs) => {
         nav.pop()
         setProgress((p) => {
@@ -210,7 +236,7 @@ function Choose({ programmes, title, onPick }: { programmes: Prog[]; title: stri
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {days.map((n) => <Choice key={n} title={String(n)} on={n === d} onPress={() => setD(n)} />)}
       </View>
-      <Text style={q}><Text style={{ color: C }}>2 </Text>How long have you been lifting?</Text>
+      <Text style={q}><Text style={{ color: C }}>2 </Text>How long have you been training?</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {LEVELS.map((l) => <Choice key={l} title={l} on={l === level} onPress={() => setLevel(l)} />)}
       </View>
