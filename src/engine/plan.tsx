@@ -6,7 +6,7 @@ import { Text, TouchableOpacity, View } from 'react-native'
 import ROUTINES from '../data/routines.json'
 import SWAPS from '../data/swaps.json'
 import { useStore } from '../store'
-import { Back, BigLink, Button, C, Card, Chip, H, Header, Icon, Label, ON, P, Row, Screen, T, TINT, Tali, UpgradeCard, lift, tint, useNav } from '../kit'
+import { Back, BigLink, Button, C, Card, Chip, H, Header, Icon, Label, MenuRow, ON, P, Row, Screen, T, TINT, Tali, UpgradeCard, lift, tint, useNav } from '../kit'
 import { addDays, dayKey, niceDay } from '../day'
 import { TaliWorkoutCelebration, type PbRow } from './celebrate'
 import { Settings, useUpgrade } from '../common'
@@ -83,7 +83,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
   const sessions = sessionsFor(prog, progress.week)
   const next = sessions.findIndex((_, i) => !progress.done.includes(i))
   const weekDone = next === -1
-  const locked = false // the whole plan is free (Taj, 5 Dec 2026); warm-ups, swaps and effort are the upgrade
+  const locked = false // the whole plan, warm-ups and swaps are free, as in Training's workout screen (Taj, 5 Dec 2026). Plus = how hard to push, new weights, set changes
   const s = sessions[weekDone ? 0 : next]
   const rir = pro ? prog.weekly[progress.week - 1]?.rir ?? null : null
 
@@ -94,7 +94,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
 
   const start = () => {
     if (locked) return upgrade()
-    nav.push(<WorkoutScreen title={s.name} items={adjusted(s.items)} rir={rir} warmup={pro ? warmupFor(s) : null} swaps={pro ? (SWAPS as Record<string, string[]>) : null} swapLocked={!pro}
+    nav.push(<WorkoutScreen title={s.name} items={adjusted(s.items)} rir={rir} warmup={warmupFor(s)} swaps={SWAPS as Record<string, string[]>}
       onFinish={(session, prs) => {
         nav.pop()
         setProgress((p) => {
@@ -110,12 +110,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
     <Screen>
       <Header title={prog.name} sub={`Week ${progress.week} of ${prog.weeks}, ${prog.days} days a week`} onSettings={() => nav.push(
         <Settings>
-          <Card>
-            <H>Your plan</H>
-            <P muted>{prog.level}, {prog.days} days a week. {prog.blurb}</P>
-            <View style={{ height: 10 }} />
-            <Button title="Change plan" ghost small onPress={() => { setProgress(null); nav.pop() }} />
-          </Card>
+          <MenuRow icon="Dumbbell" title={prog.name} sub={`${prog.level}, ${prog.days} days a week, week ${progress.week} of ${prog.weeks}. Tap to change plan.`} onPress={() => { setProgress(null); nav.pop() }} />
         </Settings>,
       )} />
       {/* CHANGED (5 Dec 2026, Taj): Training's today card (livewell components/training/TodayTrainingCard.tsx):
@@ -199,45 +194,69 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
   )
 }
 
+/** CHANGED (5 Dec 2026, Taj): Training's "Choose a template" (livewell app/training/templates.tsx):
+ * numbered questions with Training's choice tiles, then the plans that fit as Training's template cards. */
 function Choose({ programmes, title, onPick }: { programmes: Prog[]; title: string; onPick: (key: string) => void }) {
   const days = [...new Set(programmes.map((p) => p.days))].sort()
   const [d, setD] = useState(days.includes(4) ? 4 : days[Math.floor(days.length / 2)])
   const [level, setLevel] = useState('Beginner')
-  const p = programmes.find((x) => x.days === d && x.level === level)
+  const list = programmes.filter((x) => x.days === d && x.level === level)
+  const q = { fontSize: 16, fontWeight: '800', color: T.ink, marginTop: 6, marginBottom: -4 } as const
   return (
     <Screen>
-      <Header title={title} sub="Pick your plan" />
-      <Card>
-        <H>Days a week</H>
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {days.map((n) => <Chip key={n} text={`${n} days`} on={n === d} onPress={() => setD(n)} />)}
-        </View>
-        <View style={{ height: 14 }} />
-        <H>How long have you been lifting?</H>
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {LEVELS.map((l, i) => <Chip key={l} text={['Under 6 months', '6 months to 2 years', 'Over 2 years'][i]} on={l === level} onPress={() => setLevel(l)} />)}
-        </View>
-      </Card>
-      {p ? (
-        <Card>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 20, fontWeight: '700', color: T.ink }}>{p.name}</Text>
-              <Text style={{ color: T.muted, marginTop: 2 }}>{p.level}, {p.weeks} weeks, about {p.minutes} minutes a workout</Text>
-            </View>
-            <Tali pose="thumbs" h={64} />
+      <Header title={title} />
+      <Text style={{ fontSize: 14, lineHeight: 20, fontWeight: '500', color: T.muted }}>Answer two quick questions and pick the plan that fits. You can swap to another one any time, and your history is kept.</Text>
+      <Text style={q}><Text style={{ color: C }}>1 </Text>How many days a week?</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {days.map((n) => <Choice key={n} title={String(n)} on={n === d} onPress={() => setD(n)} />)}
+      </View>
+      <Text style={q}><Text style={{ color: C }}>2 </Text>How long have you been lifting?</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {LEVELS.map((l) => <Choice key={l} title={l} on={l === level} onPress={() => setLevel(l)} />)}
+      </View>
+      <Text style={{ fontSize: 13, fontWeight: '800', color: T.muted, marginTop: 10, letterSpacing: 0.3, marginBottom: -4 }}>{list.length === 1 ? '1 plan fits' : `${list.length} plans fit`}</Text>
+      {list.map((p) => (
+        <TouchableOpacity key={p.key} activeOpacity={0.9} onPress={() => onPick(p.key)} accessibilityRole="button" accessibilityLabel={`${p.name}. ${p.days} days a week for ${p.weeks} weeks.`}
+          style={{ backgroundColor: T.card, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: T.ink, flexShrink: 1 }}>{p.name}</Text>
+            <View style={{ backgroundColor: '#E8F8F0', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text style={{ fontSize: 11, fontWeight: '800', color: SUCCESS, letterSpacing: 0.4 }}>FREE</Text></View>
           </View>
-          <P style={{ marginTop: 10 }}>{p.blurb}</P>
-          <View style={{ marginTop: 10, gap: 4 }}>
-            {p.sessions.map((s) => <Text key={s.name} style={{ color: T.ink }}><Text style={{ fontWeight: '800' }}>{s.name}</Text><Text style={{ color: T.muted }}>  {s.focus}</Text></Text>)}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6, marginBottom: 8 }}>
+            <Meta icon="Calendar" text={`${p.days} days · ${p.weeks} weeks`} />
+            <Meta icon="Zap" text={p.level} />
+            <Meta icon="Clock" text={`about ${p.minutes} min`} />
           </View>
-        </Card>
-      ) : null}
-      <Button title="Start this plan" disabled={!p} onPress={() => p && onPick(p.key)} />
+          <Text style={{ fontSize: 13, color: T.ink, lineHeight: 19, fontWeight: '500' }}>{p.blurb}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+            {p.sessions.map((x, i) => (
+              <View key={`${x.name}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: TINT, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 9, maxWidth: '100%' }}>
+                <Icon name="Dumbbell" size={11} colour={C} /><Text style={{ fontSize: 11, fontWeight: '800', color: C }} numberOfLines={1}>{x.name}</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={{ fontSize: 13, fontWeight: '800', color: C, marginTop: 10 }}>Start this plan</Text>
+        </TouchableOpacity>
+      ))}
+      {list.length === 0 ? <Text style={{ color: T.muted }}>Nothing fits both of those yet. Try a different number of days.</Text> : null}
       <BigLink />
     </Screen>
   )
 }
+
+function Choice({ title, sub, on, onPress }: { title: string; sub?: string; on: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="radio" accessibilityState={{ checked: on }}
+      style={{ minWidth: 56, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1.5, borderColor: on ? C : '#EDEDED', backgroundColor: on ? C : T.card, alignItems: 'center' }}>
+      <Text style={{ fontSize: 15, fontWeight: '800', color: on ? '#fff' : T.ink }}>{title}</Text>
+      {sub ? <Text style={{ fontSize: 12, fontWeight: '500', color: on ? 'rgba(255,255,255,0.85)' : T.muted, marginTop: 2 }}>{sub}</Text> : null}
+    </TouchableOpacity>
+  )
+}
+function Meta({ icon, text }: { icon: 'Calendar' | 'Zap' | 'Clock'; text: string }) {
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name={icon} size={13} colour={T.muted} /><Text style={{ fontSize: 12, fontWeight: '700', color: T.muted }}>{text}</Text></View>
+}
+
 
 const fmtNum = (n: number) => (Math.round(n * 10) / 10).toLocaleString('en-AU')
 const liftVolume = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}t` : `${Math.round(n)}kg`)

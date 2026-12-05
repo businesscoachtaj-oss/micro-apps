@@ -365,6 +365,26 @@ export function UpgradeCard({ onPress, price = 'A$1.99' }: { onPress: () => void
   )
 }
 
+/** Training's settings row (livewell components/training/kit.tsx Row): icon, title, sub, chevron. */
+export function MenuRow({ icon, colour = C, title, sub, eyebrow, right, onPress, tint: bg }: { icon: keyof typeof I; colour?: string; title: string; sub?: string; eyebrow?: string; right?: React.ReactNode; onPress?: () => void; tint?: string }) {
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="button"
+      style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: bg ?? T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', gap: 14, ...lift.card }}>
+      <Icon name={icon} size={24} colour={colour} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        {eyebrow ? <Text style={{ fontSize: 10, fontWeight: '800', color: colour, letterSpacing: 1, marginBottom: 2 }}>{eyebrow}</Text> : null}
+        <Text style={{ fontSize: 16, fontWeight: '800', color: T.ink, marginBottom: sub ? 2 : 0 }}>{title}</Text>
+        {sub ? <Text style={{ fontSize: 13, color: T.muted, fontWeight: '500', lineHeight: 18 }}>{sub}</Text> : null}
+      </View>
+      {right ?? <Icon name="ChevronRight" size={20} colour={T.muted} />}
+    </TouchableOpacity>
+  )
+}
+/** Training's section label (YOUR PLAN, ABOUT). */
+export function Section({ children }: { children: string }) {
+  return <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 1, marginTop: 6, marginBottom: -4 }}>{children.toUpperCase()}</Text>
+}
+
 /** The one button to Training or Nutrition. */
 export function BigLink() {
   const b = BIG[APP.big]

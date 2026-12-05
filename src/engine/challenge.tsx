@@ -8,7 +8,7 @@ import { useExerciseMedia } from '../account'
 import { dayKey } from '../day'
 import { useStore } from '../store'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Back, BigLink, Button, C, Card, H, Header, Icon, ON, P, Screen, T, TINT, Tabs, Tali, UpgradeCard, lift, useNav } from '../kit'
+import { Back, BigLink, Button, C, Card, H, Header, Icon, MenuRow, ON, P, Screen, T, TINT, Tabs, Tali, UpgradeCard, lift, useNav } from '../kit'
 import { Settings, useUpgrade } from '../common'
 import { usePro } from '../pro'
 import { clock, useCountdown } from './countdown'
@@ -51,12 +51,7 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
     <Screen>
       <Header title={`30 Day ${def.title}`} sub={finished ? 'All 30 days done' : `Day ${day} of 30`} onSettings={() => nav.push(
         <Settings>
-          <Card>
-            <H>Start again</H>
-            <P muted>Back to day 1 at the same level.</P>
-            <View style={{ height: 10 }} />
-            <Button title="Start again" ghost small onPress={() => { setP({ ...p, done: [], started: dayKey() }); nav.pop() }} />
-          </Card>
+          <MenuRow icon="RotateCcw" title="Start again" sub="Back to day 1 at the same level." onPress={() => { setP({ ...p, done: [], started: dayKey() }); nav.pop() }} />
         </Settings>,
       )} />
       {/* CHANGED (5 Dec 2026, Taj): laid out like Training's today card. */}

@@ -4,5 +4,5 @@ export {
   CloudLightning, CloudRain, Dumbbell, Fan, Flame, Footprints, HeartPulse, Info, Lock, Minus, Moon, Pause, PersonStanding,
   Play, Plus, Repeat, RotateCcw, Salad, Scale, Search, Settings, ShoppingCart, Snowflake, Sun, Target, Timer, Trash2,
   Trophy, User, Utensils, Volume2, Waves, Wind, X, Zap, Droplet, Bell, Calendar, Star, TreePine, Bug, Radio, ArrowLeft,
-  Clock, Sparkles, ChevronDown, Bookmark, ArrowLeftRight, ChartColumn, ChevronUp, List, Pencil, CirclePlay, ExternalLink, ArrowUp, ArrowDown,
+  Clock, Sparkles, ChevronDown, Bookmark, ArrowLeftRight, ChartColumn, ChevronUp, List, Pencil, CirclePlay, ExternalLink, ArrowUp, ArrowDown, CreditCard, Shield, FileText, LogOut, CircleQuestionMark, Mail, Eye, EyeOff,
 } from 'lucide-react-native'

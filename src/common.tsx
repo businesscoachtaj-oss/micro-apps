@@ -1,15 +1,16 @@
 // src/common.tsx: the screens every app shares. Upgrade, settings and saving your history.
 import React, { useState } from 'react'
-import { Linking, Platform, Text, TouchableOpacity, View } from 'react-native'
-import { ACCOUNTS_ON, sendCode, signOut, useSession, verifyCode } from './account'
+import { Linking, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { ACCOUNTS_ON, forgotPassword, logIn, signOut, signUp, useSession } from './account'
 import { BIG } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
-import { AppIcon, Back, BigLink, Button, C, Card, Field, H, Icon, P, Row, Screen, T, Tali, lift, useNav } from './kit'
+import { AppIcon, Back, BigLink, Button, C, Card, Field, H, Icon, MenuRow, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
 
 const PRIVACY = 'https://totality360.com.au/privacy'
 const TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
 const SUPPORT = 'https://totality360.com.au/support'
+const TERMS_TOTALITY = 'https://totality360.com.au/terms.html'
 
 /** Opens the plans, or (with a feature name) the main apps' "part of the plan" screen for that feature first. */
 export function useUpgrade() {
@@ -123,74 +124,116 @@ export function Paywall() {
   )
 }
 
+/** Save your history: Training's sign up and log in (livewell app/training/auth.tsx). One Totality account
+ * works in every app, with the same email and password. */
 export function SignIn() {
   const nav = useNav()
+  const [mode, setMode] = useState<'signup' | 'login'>('signup')
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
-  const [sent, setSent] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
+  const [agree, setAgree] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const signup = mode === 'signup'
+  const input = { backgroundColor: T.card, borderRadius: 12, borderWidth: 1, borderColor: '#E5E5E5', paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: T.ink } as const
+  const lbl = { fontSize: 13, fontWeight: '800', color: T.ink, marginBottom: -8 } as const
+  const link = { color: C, fontWeight: '800' } as const
+  const submit = async () => {
+    setError(null); setNote(null)
+    if (!email.includes('@')) return setError('Enter your email address.')
+    if (password.length < 8) return setError('Use a password of at least 8 characters.')
+    if (signup && !name.trim()) return setError('Enter your first name.')
+    if (signup && !agree) return setError('Tick the box to agree to the terms and privacy policy.')
+    setBusy(true)
+    const r = signup ? await signUp(name, email, password) : await logIn(email, password)
+    setBusy(false)
+    if (r === 'check-email') { setNote(`We have sent a link to ${email.trim()}. Tap it, then log in here.`); setMode('login'); return }
+    if (r) return setError(r)
+    nav.pop()
+  }
   return (
     <Screen>
-      <Back title="Save your history" />
-      <P>Sign in with your email to keep your history safe. It saves to your Totality account, the same one {BIG[APP.big].name} uses, so it is all there if you upgrade.</P>
-      {!sent ? (
-        <>
-          <Field label="Email" value={email} onChange={setEmail} placeholder="you@example.com" autoFocus />
-          <Button title="Send me a code" disabled={!/.+@.+\..+/.test(email)} onPress={async () => { const e = await sendCode(email); setMsg(e); if (!e) setSent(true) }} />
-        </>
+      <Back title="" />
+      <Text style={{ fontSize: 28, fontWeight: '800', color: T.ink }} accessibilityRole="header">{signup ? 'Save your history' : 'Welcome back'}</Text>
+      <Text style={{ fontSize: 15, fontWeight: '500', color: T.muted, marginTop: -8 }}>{signup ? `Free, no card needed. It keeps your history safe and it is all there in ${BIG[APP.big].name}.` : 'Use the same login as Totality, Training or Nutrition.'}</Text>
+      {signup ? <><Text style={lbl}>First name</Text><TextInput value={name} onChangeText={setName} style={input} autoCapitalize="words" textContentType="givenName" autoComplete="given-name" placeholder="Your first name" placeholderTextColor={T.muted} /></> : null}
+      <Text style={lbl}>Email</Text>
+      <TextInput value={email} onChangeText={setEmail} style={input} autoCapitalize="none" keyboardType="email-address" textContentType="emailAddress" autoComplete="email" placeholder="you@example.com" placeholderTextColor={T.muted} />
+      <Text style={lbl}>Password</Text>
+      <View>
+        <TextInput value={password} onChangeText={setPassword} style={[input, { paddingRight: 48 }]} secureTextEntry={!show} textContentType={signup ? 'newPassword' : 'password'} autoComplete={signup ? 'new-password' : 'password'} placeholder={signup ? 'At least 8 characters' : 'Your password'} placeholderTextColor={T.muted} onSubmitEditing={submit} />
+        <TouchableOpacity onPress={() => setShow(!show)} style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center' }} accessibilityLabel={show ? 'Hide password' : 'Show password'}>
+          <Icon name={show ? 'EyeOff' : 'Eye'} size={20} colour={T.muted} />
+        </TouchableOpacity>
+      </View>
+      {signup ? (
+        <TouchableOpacity onPress={() => setAgree(!agree)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityRole="checkbox" accessibilityState={{ checked: agree }}>
+          <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: agree ? C : '#E5E5E5', backgroundColor: agree ? C : '#fff', alignItems: 'center', justifyContent: 'center' }}>{agree ? <Icon name="Check" size={14} colour="#fff" /> : null}</View>
+          <Text style={{ flex: 1, fontSize: 14, color: T.ink, fontWeight: '500', lineHeight: 20 }}>I agree to the <Text style={link} onPress={() => Linking.openURL(TERMS_TOTALITY)}>terms</Text> and <Text style={link} onPress={() => Linking.openURL(PRIVACY)}>privacy policy</Text>.</Text>
+        </TouchableOpacity>
       ) : (
-        <>
-          <P muted>We sent a 6 digit code to {email}.</P>
-          <Field label="Code" value={code} onChange={setCode} placeholder="123456" numeric autoFocus />
-          <Button title="Sign in" disabled={code.trim().length < 6} onPress={async () => { const e = await verifyCode(email, code); setMsg(e); if (!e) nav.pop() }} />
-          <Text onPress={() => setSent(false)} style={{ color: C, fontWeight: '700', textAlign: 'center' }}>Use a different email</Text>
-        </>
+        <TouchableOpacity onPress={async () => { if (!email.includes('@')) return setError('Enter your email above first, then tap Forgot password.'); const e = await forgotPassword(email); if (e) setError(e); else setNote(`If ${email.trim()} has an account, a link to set a new password is on its way.`) }} style={{ alignSelf: 'flex-end' }}>
+          <Text style={link}>Forgot password?</Text>
+        </TouchableOpacity>
       )}
-      {msg ? <P muted style={{ textAlign: 'center' }}>{msg}</P> : null}
+      {error ? <Text style={{ color: '#D92B2B', fontSize: 14, fontWeight: '600' }}>{error}</Text> : null}
+      {note ? <Text style={{ color: '#15803D', fontSize: 14, fontWeight: '600' }}>{note}</Text> : null}
+      <TouchableOpacity onPress={submit} disabled={busy} activeOpacity={0.85} style={[{ backgroundColor: C, borderRadius: 12, paddingVertical: 15, alignItems: 'center', opacity: busy ? 0.6 : 1 }, lift.button(C)]}>
+        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>{busy ? 'One moment' : signup ? 'Create account' : 'Log in'}</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => { setMode(signup ? 'login' : 'signup'); setError(null) }} style={{ alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: T.muted, fontWeight: '600' }}>{signup ? 'Already have an account? ' : 'New here? '}<Text style={link}>{signup ? 'Log in' : 'Create an account'}</Text></Text>
+      </TouchableOpacity>
     </Screen>
   )
 }
 
-/** Settings: the app's own settings first, then account, upgrade and links. */
+/** Settings, laid out like Training's (livewell app/training/me.tsx): your account, your plan, this app's
+ * own settings, the big app, and About. */
 export function Settings({ children }: { children?: React.ReactNode }) {
   const nav = useNav()
   const session = useSession()
   const { pro } = usePro()
+  const big = BIG[APP.big]
+  const email = session?.user.email ?? null
   return (
     <Screen>
       <Back title="Settings" />
-      {children}
       {ACCOUNTS_ON ? (
-        <Card>
-          <H>Your history</H>
-          {session ? (
-            <>
-              <P>Saved to your Totality account ({session.user.email}).</P>
-              <View style={{ height: 10 }} />
-              <Button title="Sign out" ghost small onPress={signOut} />
-            </>
-          ) : (
-            <>
-              <P muted>It is saved on this phone. Sign in to keep it safe and see it in {BIG[APP.big].name}.</P>
-              <View style={{ height: 10 }} />
-              <Button title="Save your history" small onPress={() => nav.push(<SignIn />)} />
-            </>
-          )}
-        </Card>
+        <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 18, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}>
+              {email ? <Text style={{ fontSize: 20, fontWeight: '800', color: C }}>{email.slice(0, 2).toUpperCase()}</Text> : <Icon name="User" size={26} colour={C} />}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: T.ink }}>{email ? 'Your Totality account' : 'Saved on this phone'}</Text>
+              <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600' }}>{email ?? `Sign in to keep it safe and see it in ${big.name}.`}</Text>
+              <TouchableOpacity onPress={() => (email ? signOut() : nav.push(<SignIn />))} hitSlop={6} style={{ marginTop: 4, alignSelf: 'flex-start' }}>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: C }}>{email ? 'Sign out' : 'Save your history'}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
       ) : null}
       {APP.paid ? (
-        <Card>
-          <H>{pro ? 'Everything is unlocked' : 'Unlock everything'}</H>
-          {pro ? <P muted>Thanks for supporting Totality.</P> : <Button title="See what you get" small onPress={() => nav.push(<Paywall />)} />}
-          {pro && STRIPE_PAY ? <Text onPress={() => managePro()} style={{ color: C, fontWeight: '700', marginTop: 12, textAlign: 'center' }}>Change card or cancel</Text> : null}
-          {!pro ? <Text onPress={() => restorePro()} style={{ color: C, fontWeight: '700', marginTop: 12, textAlign: 'center' }}>{STRIPE_PAY ? 'Already paid? Check again' : 'Restore a purchase'}</Text> : null}
-        </Card>
+        <>
+          <Section>Your plan</Section>
+          <MenuRow icon="CreditCard" title={pro ? `${APP.short} Plus` : 'Free'} sub={pro ? 'Everything in this app' : `${APP.short} Plus is A$1.99 a month`}
+            right={pro ? <View style={{ backgroundColor: '#E8F8F0', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text style={{ fontSize: 11, fontWeight: '800', color: '#2ECC71' }}>ACTIVE</Text></View> : undefined}
+            onPress={() => nav.push(<Paywall />)} />
+          {pro && STRIPE_PAY ? <MenuRow icon="CreditCard" title="Change card or cancel" sub="Stripe's secure billing page" onPress={() => managePro()} /> : null}
+          {!pro ? <MenuRow icon="RotateCcw" title={STRIPE_PAY ? 'Already paid? Check again' : 'Restore a purchase'} onPress={() => restorePro()} /> : null}
+        </>
       ) : null}
+      {children ? <><Section>{APP.short}</Section>{children}</> : null}
+      <Section>More from Totality</Section>
       <BigLink />
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 18 }}>
-        <Text onPress={() => Linking.openURL(PRIVACY)} style={{ color: T.muted, fontSize: 13 }}>Privacy</Text>
-        <Text onPress={() => Linking.openURL(SUPPORT)} style={{ color: T.muted, fontSize: 13 }}>Help</Text>
-      </View>
+      <Section>About</Section>
+      <MenuRow icon="Shield" colour={T.muted} title="Privacy policy" onPress={() => Linking.openURL(PRIVACY)} />
+      <MenuRow icon="CircleQuestionMark" colour={T.muted} title="Help" onPress={() => Linking.openURL(SUPPORT)} />
       <Text style={{ textAlign: 'center', color: T.muted, fontSize: 12 }}>{APP.store}. Made in Australia by Totality 360.</Text>
     </Screen>
   )

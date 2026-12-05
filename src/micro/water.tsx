@@ -11,7 +11,7 @@ import { Modal, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { onFirstSignIn, remoteDelete, remotePut } from '../account'
 import { Settings } from '../common'
 import { addDays, dayKey, lastDays, timeNow, uuid } from '../day'
-import { BigLink, C, Card, H, Header, Icon, P, Screen, T, lift, useNav } from './shared'
+import { BigLink, C, Header, Icon, MenuRow, Screen, T, lift, useNav } from './shared'
 import { getValue, useStore } from '../store'
 import { useStreak } from '../engine/streak'
 
@@ -215,11 +215,7 @@ function WaterSettings({ onTarget }: { onTarget: () => void }) {
   const [goal] = useStore<number>('goal', 2500)
   return (
     <Settings>
-      <Card>
-        <H>Daily target</H>
-        <P muted>{fmt(goal)} a day.</P>
-        <TouchableOpacity onPress={onTarget} style={{ marginTop: 10 }}><Text style={{ color: C, fontWeight: '700' }}>Change daily target</Text></TouchableOpacity>
-      </Card>
+      <MenuRow icon="Droplet" title="Daily target" sub={`${fmt(goal)} a day. Tap to change it.`} onPress={onTarget} />
     </Settings>
   )
 }

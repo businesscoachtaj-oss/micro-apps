@@ -44,6 +44,42 @@ export async function verifyCode(email: string, code: string): Promise<string | 
   return null
 }
 
+function friendly(msg: string): string {
+  const m = msg.toLowerCase()
+  if (m.includes('invalid login')) return 'That email and password do not match. Check them and try again.'
+  if (m.includes('already registered') || m.includes('already been registered')) return 'There is already an account with this email. Log in instead, with the same password you use in Totality, Training or Nutrition.'
+  if (m.includes('password')) return 'Use a password of at least 8 characters.'
+  if (m.includes('email')) return 'Check the email address and try again.'
+  if (m.includes('network') || m.includes('fetch')) return 'Could not connect. Check your internet and try again.'
+  return msg
+}
+async function afterSignIn(userId: string) {
+  // Which micro app they came from (micro_app_signups). Safe to ignore if it fails.
+  await supabase.from('micro_app_signups').upsert({ user_id: userId, app_id: APP.id, platform: Platform.OS }, { onConflict: 'user_id,app_id', ignoreDuplicates: true })
+  for (const b of backfills) await b().catch(() => {})
+}
+/** Sign up and log in with email and password, the same as Training and Nutrition (one Totality account).
+ * Returns an error to show, 'check-email' when the email needs confirming first, or null when signed in. */
+export async function signUp(name: string, email: string, password: string): Promise<string | null> {
+  const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { first_name: name.trim() } } })
+  if (error) return friendly(error.message)
+  if (!data.session) return 'check-email'
+  await new Promise((r) => setTimeout(r, 1200)) // the profile row is made by the sign up trigger
+  await supabase.from('profiles').update({ full_name: name.trim(), terms_accepted_at: new Date().toISOString() }).eq('id', data.user!.id)
+  await afterSignIn(data.user!.id)
+  return null
+}
+export async function logIn(email: string, password: string): Promise<string | null> {
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
+  if (error || !data.session) return friendly(error?.message ?? 'Something went wrong. Try again.')
+  await afterSignIn(data.session.user.id)
+  return null
+}
+export async function forgotPassword(email: string): Promise<string | null> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: 'https://totality-training.vercel.app/reset-password' })
+  return error ? friendly(error.message) : null
+}
+
 export async function signOut() { await supabase.auth.signOut() }
 
 // ── Sending rows ──────────────────────────────────────────────────────────────

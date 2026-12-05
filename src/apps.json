@@ -56,13 +56,15 @@
   "icon": "Beef",
   "big": "nutrition",
   "paid": [
-   "Saved meals in one tap"
+   "Unlimited saved meals",
+   "Your protein trend"
   ],
   "family": "nutrition",
   "free": [
    "Log food and your protein for the day",
    "Your daily protein goal",
-   "Your full history"
+   "Your full history",
+   "Up to 10 saved meals"
   ]
  },
  {
@@ -74,13 +76,14 @@
   "icon": "Scale",
   "big": "nutrition",
   "paid": [
-   "Progress photos",
-   "Photos side by side"
+   "Photos side by side",
+   "Weight trend insights"
   ],
   "family": "nutrition",
   "free": [
    "Weight with your full history",
-   "Body measurements"
+   "Body measurements",
+   "Progress photos"
   ]
  },
  {
@@ -92,8 +95,6 @@
   "icon": "Dumbbell",
   "big": "training",
   "paid": [
-   "Warm-ups for each workout",
-   "Exercise swaps",
    "How hard to push each set",
    "New weights worked out after every workout",
    "Sets that change with how you recover"
@@ -101,6 +102,7 @@
   "family": "training",
   "free": [
    "The whole plan, every week",
+   "Warm-ups and exercise swaps",
    "How to, history and rest timer for every exercise",
    "Tali's celebration and your new bests"
   ]
@@ -114,8 +116,6 @@
   "icon": "Repeat",
   "big": "training",
   "paid": [
-   "Warm-ups for each workout",
-   "Exercise swaps",
    "How hard to push each set",
    "New weights worked out after every workout",
    "Sets that change with how you recover"
@@ -123,6 +123,7 @@
   "family": "training",
   "free": [
    "The whole plan, every week",
+   "Warm-ups and exercise swaps",
    "How to, history and rest timer for every exercise",
    "Tali's celebration and your new bests"
   ]
@@ -136,8 +137,6 @@
   "icon": "PersonStanding",
   "big": "training",
   "paid": [
-   "Warm-ups for each workout",
-   "Exercise swaps",
    "How hard to push each set",
    "New weights worked out after every workout",
    "Sets that change with how you recover"
@@ -145,6 +144,7 @@
   "family": "training",
   "free": [
    "The whole plan, every week",
+   "Warm-ups and exercise swaps",
    "How to, history and rest timer for every exercise",
    "Tali's celebration and your new bests"
   ]
@@ -158,8 +158,6 @@
   "icon": "Target",
   "big": "training",
   "paid": [
-   "Warm-ups for each workout",
-   "Exercise swaps",
    "How hard to push each set",
    "New weights worked out after every workout",
    "Sets that change with how you recover"
@@ -167,6 +165,7 @@
   "family": "training",
   "free": [
    "The whole plan, every week",
+   "Warm-ups and exercise swaps",
    "How to, history and rest timer for every exercise",
    "Tali's celebration and your new bests"
   ]
@@ -179,8 +178,17 @@
   "colour": "#D92B2B",
   "icon": "ClipboardList",
   "big": "training",
-  "paid": null,
-  "family": "training"
+  "paid": [
+   "Your best lifts and strength charts",
+   "New weights worked out after every workout"
+  ],
+  "family": "training",
+  "free": [
+   "Unlimited workout logging",
+   "How to, history and rest timer for every exercise",
+   "The rep max calculator",
+   "Tali's celebration after every workout"
+  ]
  },
  {
   "id": "timer",
@@ -221,14 +229,8 @@
   "colour": "#D92B2B",
   "icon": "Activity",
   "big": "training",
-  "paid": [
-   "9 corrective days for sore spots"
-  ],
-  "family": "training",
-  "free": [
-   "Every warm-up",
-   "Every mobility routine"
-  ]
+  "paid": null,
+  "family": "training"
  },
  {
   "id": "sleep",
@@ -238,15 +240,8 @@
   "colour": "#6C3483",
   "icon": "Moon",
   "big": "training",
-  "paid": [
-   "Make your own mix",
-   "Save your mixes"
-  ],
-  "family": "tools",
-  "free": [
-   "Every scene",
-   "Every timer"
-  ]
+  "paid": null,
+  "family": "tools"
  },
  {
   "id": "meals",
@@ -258,7 +253,8 @@
   "big": "nutrition",
   "paid": [
    "A weekly meal plan",
-   "The shopping list for it"
+   "The shopping list for it",
+   "Save your favourite recipes"
   ],
   "family": "nutrition",
   "free": [
