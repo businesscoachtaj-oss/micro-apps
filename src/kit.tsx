@@ -392,9 +392,10 @@ export function BigLink() {
   return (
     <TouchableOpacity activeOpacity={0.85} onPress={() => Linking.openURL(b.url)} accessibilityRole="link"
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: T.card, ...lift.card }}>
-      <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' }}>
-        <Svg width={34} height={34}><Circle cx={17} cy={17} r={13} stroke={b.colour} strokeWidth={4.4} fill="#fff" /></Svg>
-      </View>
+      {/* CHANGED (5 Dec 2026, Taj): the real Training and Nutrition rings (their LogoMark files), not a drawn ring. */}
+      <Image source={APP.big === 'nutrition' ? require('../assets/brand/nutrition.png') : require('../assets/brand/training.png')}
+        style={{ width: 42, height: 42 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 10.5, fontWeight: '800', letterSpacing: 1.6, color: b.colour }}>WANT MORE?</Text>
         <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink, marginTop: 1 }}>{b.name}</Text>
