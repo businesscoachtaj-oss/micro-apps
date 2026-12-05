@@ -11,7 +11,11 @@
    "Unlimited habits",
    "A reminder for each habit"
   ],
-  "family": "tools"
+  "family": "tools",
+  "free": [
+   "Up to 5 habits",
+   "Ticks, streaks and your full history"
+  ]
  },
  {
   "id": "steps",
@@ -25,7 +29,12 @@
    "Your last 30 days",
    "Weekly and monthly averages"
   ],
-  "family": "tools"
+  "family": "tools",
+  "free": [
+   "Today's steps from your phone",
+   "This week",
+   "Your own daily goal"
+  ]
  },
  {
   "id": "water",
@@ -49,7 +58,12 @@
   "paid": [
    "Saved meals in one tap"
   ],
-  "family": "nutrition"
+  "family": "nutrition",
+  "free": [
+   "Log food and your protein for the day",
+   "Your daily protein goal",
+   "Your full history"
+  ]
  },
  {
   "id": "body",
@@ -63,7 +77,11 @@
    "Progress photos",
    "Photos side by side"
   ],
-  "family": "nutrition"
+  "family": "nutrition",
+  "free": [
+   "Weight with your full history",
+   "Body measurements"
+  ]
  },
  {
   "id": "ppl",
@@ -76,9 +94,16 @@
   "paid": [
    "Warm-ups for each workout",
    "Exercise swaps",
-   "How hard to push each set"
+   "How hard to push each set",
+   "New weights worked out after every workout",
+   "Sets that change with how you recover"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "The whole plan, every week",
+   "How to, history and rest timer for every exercise",
+   "Tali's celebration and your new bests"
+  ]
  },
  {
   "id": "upperlower",
@@ -91,9 +116,16 @@
   "paid": [
    "Warm-ups for each workout",
    "Exercise swaps",
-   "How hard to push each set"
+   "How hard to push each set",
+   "New weights worked out after every workout",
+   "Sets that change with how you recover"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "The whole plan, every week",
+   "How to, history and rest timer for every exercise",
+   "Tali's celebration and your new bests"
+  ]
  },
  {
   "id": "fullbody",
@@ -106,9 +138,16 @@
   "paid": [
    "Warm-ups for each workout",
    "Exercise swaps",
-   "How hard to push each set"
+   "How hard to push each set",
+   "New weights worked out after every workout",
+   "Sets that change with how you recover"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "The whole plan, every week",
+   "How to, history and rest timer for every exercise",
+   "Tali's celebration and your new bests"
+  ]
  },
  {
   "id": "strength",
@@ -121,9 +160,16 @@
   "paid": [
    "Warm-ups for each workout",
    "Exercise swaps",
-   "How hard to push each set"
+   "How hard to push each set",
+   "New weights worked out after every workout",
+   "Sets that change with how you recover"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "The whole plan, every week",
+   "How to, history and rest timer for every exercise",
+   "Tali's celebration and your new bests"
+  ]
  },
  {
   "id": "log",
@@ -149,7 +195,12 @@
    "Save your timers",
    "Cold plunge and sauna timer"
   ],
-  "family": "tools"
+  "family": "tools",
+  "free": [
+   "The rest timer",
+   "Preset intervals",
+   "Every timer sound"
+  ]
  },
  {
   "id": "learn",
@@ -173,7 +224,11 @@
   "paid": [
    "9 corrective days for sore spots"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "Every warm-up",
+   "Every mobility routine"
+  ]
  },
  {
   "id": "sleep",
@@ -187,7 +242,11 @@
    "Make your own mix",
    "Save your mixes"
   ],
-  "family": "tools"
+  "family": "tools",
+  "free": [
+   "Every scene",
+   "Every timer"
+  ]
  },
  {
   "id": "meals",
@@ -201,7 +260,10 @@
    "A weekly meal plan",
    "The shopping list for it"
   ],
-  "family": "nutrition"
+  "family": "nutrition",
+  "free": [
+   "All 200 recipes"
+  ]
  },
  {
   "id": "pushups",
@@ -215,7 +277,11 @@
    "The standard version",
    "The harder version"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "All 30 days of the easier version",
+   "Streaks, badges and the day 30 badge"
+  ]
  },
  {
   "id": "plank",
@@ -229,7 +295,11 @@
    "The standard version",
    "The harder version"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "All 30 days of the easier version",
+   "Streaks, badges and the day 30 badge"
+  ]
  },
  {
   "id": "squats",
@@ -243,7 +313,11 @@
    "The standard version",
    "The harder version"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "All 30 days of the easier version",
+   "Streaks, badges and the day 30 badge"
+  ]
  },
  {
   "id": "abs",
@@ -257,7 +331,11 @@
    "The standard version",
    "The harder version"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "All 30 days of the easier version",
+   "Streaks, badges and the day 30 badge"
+  ]
  },
  {
   "id": "seven",
@@ -272,6 +350,10 @@
    "Legs version",
    "Upper body version"
   ],
-  "family": "training"
+  "family": "training",
+  "free": [
+   "Full body and no jumping versions",
+   "Your history"
+  ]
  }
 ]

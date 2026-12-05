@@ -82,7 +82,7 @@ export default function Steps() {
           </View>
         </Card>
       ) : <Locked text="Your last 30 days and averages are part of the upgrade" />}
-      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
+      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
     </Screen>
   )

@@ -81,7 +81,7 @@ export default function Protein() {
           <Bars values={trend} labels={lastDays(14).map((d, i) => (i % 2 ? '' : weekdayLetter(d)))} w={300} h={100} />
         </Card>
       )}
-      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
+      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
     </Screen>
   )

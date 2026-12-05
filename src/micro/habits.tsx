@@ -89,7 +89,7 @@ export default function Habits() {
         ? <Button title="Add a habit" icon="Plus" ghost onPress={() => nav.push(<EditHabit />)} />
         : <Locked text={`${FREE} habits are free. Add more with the upgrade.`} />}
       <History ticks={ticks} habits={habits} />
-      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
+      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
     </Screen>
   )

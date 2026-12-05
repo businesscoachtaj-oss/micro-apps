@@ -85,7 +85,7 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
       </View>
       {streakCard}
       <Tabs items={(['easier', 'standard', 'harder'] as Level[]).map((l) => [l, l[0].toUpperCase() + l.slice(1)] as [Level, string])} value={level}
-        locked={(l) => l !== FREE_LEVEL && !pro} onChange={(l) => (l !== FREE_LEVEL && !pro ? upgrade() : setP({ ...p, level: l }))} />
+        locked={(l) => l !== FREE_LEVEL && !pro} onChange={(l) => (l !== FREE_LEVEL && !pro ? upgrade(`The ${l} version`) : setP({ ...p, level: l }))} />
       <Card>
         <H>Your 30 days</H>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
@@ -106,7 +106,7 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
         <Demo media={media[def.demo[level]]} h={200} />
         <Text style={{ color: C, fontWeight: '800', marginTop: 6 }}>{def.demo[level]}</Text>
       </Card>
-      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
+      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
       {modals}
     </Screen>

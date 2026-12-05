@@ -23,7 +23,7 @@ export default function Timer() {
   const upgrade = useUpgrade()
   const { pro } = usePro()
   const [mode, setMode] = useState<Mode>('rest')
-  const go = (m: Mode) => (m !== 'heat' || pro ? setMode(m) : upgrade())
+  const go = (m: Mode) => (m !== 'heat' || pro ? setMode(m) : upgrade('Cold plunge and sauna'))
   return (
     <Screen>
       <Header title="Gym Timer" onSettings={() => nav.push(<Settings />)} />
@@ -34,7 +34,7 @@ export default function Timer() {
       </View>
       {mode === 'rest' ? <Rest /> : mode === 'intervals' ? <Intervals /> : <Heat />}
       <SoundRow />
-      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
+      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
     </Screen>
   )
@@ -146,15 +146,15 @@ function Intervals() {
     <>
       <Card>
         <H>{pick.name}</H>
-        <Row><Text style={{ flex: 1, color: T.ink }}>Work</Text><Stepper value={pick.work} step={5} min={5} suffix="s" onChange={(v) => (pro ? setPick({ ...pick, work: v }) : upgrade())} /></Row>
-        <Row><Text style={{ flex: 1, color: T.ink }}>Rest</Text><Stepper value={pick.rest} step={5} min={0} suffix="s" onChange={(v) => (pro ? setPick({ ...pick, rest: v }) : upgrade())} /></Row>
-        <Row last><Text style={{ flex: 1, color: T.ink }}>Rounds</Text><Stepper value={pick.rounds} step={1} min={1} onChange={(v) => (pro ? setPick({ ...pick, rounds: v }) : upgrade())} /></Row>
+        <Row><Text style={{ flex: 1, color: T.ink }}>Work</Text><Stepper value={pick.work} step={5} min={5} suffix="s" onChange={(v) => (pro ? setPick({ ...pick, work: v }) : upgrade('Your own intervals'))} /></Row>
+        <Row><Text style={{ flex: 1, color: T.ink }}>Rest</Text><Stepper value={pick.rest} step={5} min={0} suffix="s" onChange={(v) => (pro ? setPick({ ...pick, rest: v }) : upgrade('Your own intervals'))} /></Row>
+        <Row last><Text style={{ flex: 1, color: T.ink }}>Rounds</Text><Stepper value={pick.rounds} step={1} min={1} onChange={(v) => (pro ? setPick({ ...pick, rounds: v }) : upgrade('Your own intervals'))} /></Row>
         <P muted style={{ marginTop: 8 }}>Total {clock(pick.rounds * (pick.work + pick.rest))}</P>
       </Card>
       <Button title="Start" icon="Play" onPress={begin} />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {all.map((p) => <Chip key={p.id} text={p.name} on={pick.id === p.id} onPress={() => setPick(p)} />)}
-        <Chip text="+ Save this one" locked={!pro} onPress={() => (pro ? setSaved((s) => [...s, { ...pick, id: uuid(), name: `${pick.work} on, ${pick.rest} off` }]) : upgrade())} />
+        <Chip text="+ Save this one" locked={!pro} onPress={() => (pro ? setSaved((s) => [...s, { ...pick, id: uuid(), name: `${pick.work} on, ${pick.rest} off` }]) : upgrade('Saved timers'))} />
       </View>
     </>
   )

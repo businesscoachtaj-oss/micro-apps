@@ -24,7 +24,7 @@ export default function Stretch() {
   const [tab, setTab] = useState('before')
   const [done] = useStore<string[]>('daysDone', [])
   const list = TABS.find((t) => t[0] === tab)![2]
-  const open = (r: Routine) => (FREE.includes(r.key) || pro ? nav.push(<Player routine={r} />) : upgrade())
+  const open = (r: Routine) => (FREE.includes(r.key) || pro ? nav.push(<Player routine={r} />) : upgrade('Corrective days'))
   const groups = [...new Set(list.map((r) => r.group ?? ''))]
   return (
     <Screen>
@@ -53,7 +53,7 @@ export default function Stretch() {
           })}
         </React.Fragment>
       ))}
-      {!pro ? <><Locked text="Warm-ups and mobility are free. Corrective days for sore spots with the upgrade." /><UpgradeCard onPress={upgrade} /></> : null}
+      {!pro ? <><Locked text="Warm-ups and mobility are free. Corrective days for sore spots with the upgrade." /><UpgradeCard onPress={() => upgrade()} /></> : null}
       <BigLink />
     </Screen>
   )

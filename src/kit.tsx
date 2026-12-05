@@ -343,24 +343,25 @@ export function Bars({ values, labels, w, h, colour = C, highlight }: { values: 
 /** The A$1.99 card, laid out like a plan on the main apps' Plans screen. Shown until they have it. */
 export function UpgradeCard({ onPress, price = 'A$1.99' }: { onPress: () => void; price?: string }) {
   if (!APP.paid) return null
+  // The Plus card from the Plans screen (Training's plan card).
   return (
-    <Card pad={18}>
-      <Text style={{ fontSize: 18, fontWeight: '700', color: T.ink }}>{APP.short} Plus</Text>
-      <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 2 }}>Everything in this app</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 10 }}>
-        <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink, letterSpacing: -0.5 }}>{price}</Text>
-        <Text style={{ fontSize: 13, color: T.muted }}>a month</Text>
+    <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 2, borderColor: C, ...lift.card }}>
+      <Text style={{ fontSize: 20, fontWeight: '800', color: T.ink }}>{APP.short} Plus</Text>
+      <Text style={{ fontSize: 13, color: T.muted }}>Everything in this app</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 10, marginBottom: 4 }}>
+        <Text style={{ fontSize: 30, fontWeight: '800', color: T.ink }}>{price}</Text>
+        <Text style={{ fontSize: 14, fontWeight: '600', color: T.muted }}>a month</Text>
       </View>
-      <View style={{ gap: 7, marginTop: 10, marginBottom: 16 }}>
-        {APP.paid.map((p) => (
-          <View key={p} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon name="Check" size={15} colour={C} />
-            <Text style={{ fontSize: 14, color: T.ink }}>{p}</Text>
-          </View>
-        ))}
-      </View>
-      <Button title={`Unlock for ${price} a month`} onPress={onPress} />
-    </Card>
+      {APP.paid.map((p) => (
+        <View key={p} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 6 }}>
+          <Icon name="Check" size={16} colour={C} />
+          <Text style={{ flex: 1, fontSize: 14, fontWeight: '600', color: T.ink }}>{p}</Text>
+        </View>
+      ))}
+      <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={{ marginTop: 14, borderRadius: 12, paddingVertical: 14, alignItems: 'center', backgroundColor: C, ...lift.button(C) }}>
+        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Choose {APP.short} Plus</Text>
+      </TouchableOpacity>
+    </View>
   )
 }
 

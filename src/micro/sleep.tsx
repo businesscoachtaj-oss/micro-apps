@@ -121,7 +121,7 @@ export default function Sleep() {
         </View>
       </Card>
       {Platform.OS !== 'web' ? <P muted style={{ textAlign: 'center', fontSize: 13 }}>Keeps playing with the screen off.</P> : null}
-      {!pro ? <><Locked text="Every scene and timer is free. Make your own mix with the upgrade." /><UpgradeCard onPress={upgrade} /></> : null}
+      {!pro ? <><Locked text="Every scene and timer is free. Make your own mix with the upgrade." /><UpgradeCard onPress={() => upgrade()} /></> : null}
       <BigLink />
     </Screen>
   )

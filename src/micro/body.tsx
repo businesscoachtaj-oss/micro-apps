@@ -35,7 +35,7 @@ export default function Body() {
     <Screen>
       <Header title="My Progress" sub="Weigh in each morning" onSettings={() => nav.push(<Settings />)} />
       <Tabs brand items={[['weight', 'Weight'], ['measure', 'Measures'], ['photos', 'Photos']]} value={tab}
-        locked={(k) => k === 'photos' && !pro} onChange={(k) => (k !== 'photos' || pro ? setTab(k) : upgrade())} />
+        locked={(k) => k === 'photos' && !pro} onChange={(k) => (k !== 'photos' || pro ? setTab(k) : upgrade('Progress photos'))} />
       {tab === 'weight' ? (
         <>
           <Card>
@@ -55,7 +55,7 @@ export default function Body() {
           <WeightList />
         </>
       ) : tab === 'measure' ? <Measurements /> : <Photos />}
-      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
+      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
     </Screen>
   )

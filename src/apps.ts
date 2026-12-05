@@ -5,7 +5,7 @@ import LIST from './apps.json'
 
 export type BigApp = 'training' | 'nutrition'
 export type Family = 'nutrition' | 'training' | 'tools'
-export type MicroApp = { id: string; short: string; store: string; sub: string; colour: string; family: Family; icon: string; big: BigApp; paid: string[] | null }
+export type MicroApp = { id: string; short: string; store: string; sub: string; colour: string; family: Family; icon: string; big: BigApp; paid: string[] | null; free?: string[] }
 
 /** The same colours as the main apps (livewell constants/colours.ts, 5 Dec 2026, Taj): nutrition apps are
  *  Totality Nutrition blue, training apps Totality Training red, tools the Super Admin purple. */

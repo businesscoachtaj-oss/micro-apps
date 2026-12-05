@@ -7,7 +7,7 @@
 // Finish unlocks once every set is done or skipped, as in Training.
 // Sets save on the phone and to session_logs (the table Training reads) once signed in.
 import React, { useState } from 'react'
-import { Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { remotePut, useExerciseMedia, type Media } from '../account'
 import { dayKey, niceDay, uuid } from '../day'
@@ -17,11 +17,14 @@ import { useUpgrade } from '../common'
 import { tap } from './beep'
 import { RestSheet, formatRest, useRestTimer } from './rest'
 import { bestsOf, pbRows, type Best, type PbRow } from './celebrate'
+import INFO from '../data/exercise_info.json'
+import { clearNextKg, exInfo, reviewSession, takeNextKg, type VolumeResult } from './autoreg'
+import type { ClientPoint } from '../lib/autoRegRules'
 
 export type Item = { name: string; sets: number; reps: string; rest: number; effort?: string }
 export type DoneSet = { kg: number; reps: number; rpe?: number | null }
-export type DoneExercise = { name: string; sets: DoneSet[]; planned?: number }
-export type Session = { id: string; day: string; title: string; exercises: DoneExercise[]; minutes: number; planned?: number; pbs?: PbRow[] }
+export type DoneExercise = { name: string; sets: DoneSet[]; planned?: number; target?: string | null }
+export type Session = { id: string; day: string; title: string; exercises: DoneExercise[]; minutes: number; planned?: number; pbs?: PbRow[]; review?: ClientPoint[]; volume?: VolumeResult[] }
 type Last = Record<string, { day: string; sets: DoneSet[]; best: number; bests?: Best }>
 
 const SUCCESS = '#2ECC71' // colours.success in the main apps
@@ -31,8 +34,9 @@ const SET_ACTIONS_W = 92
 export const lastFor = (name: string) => getValue<Last>('last', {})[name]
 export const rirText = (n: number) => (n <= 0 ? 'Go until you cannot do another clean rep' : n === 1 ? 'Stop with 1 rep left in you' : `Stop with ${n} reps left in you`)
 
-/** What gets saved when a workout is finished. Returns the new personal bests for Session Complete. */
-export function saveSession(s: Session, media: Record<string, Media>): PbRow[] {
+/** What gets saved when a workout is finished: the new personal bests and Training's "What happens next"
+ * go with it, so Session Complete (and "See how it went" later) can show them. */
+export function saveSession(s: Session, media: Record<string, Media>): Session {
   const last = { ...getValue<Last>('last', {}) }
   const pbs: PbRow[] = []
   for (const ex of s.exercises) {
@@ -52,8 +56,15 @@ export function saveSession(s: Session, media: Record<string, Media>): PbRow[] {
     }))
   }
   setValue('last', last, {})
-  setValue<Session[]>('sessions', (all) => [{ ...s, pbs }, ...all].slice(0, 400), [])
-  return pbs
+  const review = reviewSession(s, getValue<Session[]>('sessions', []))
+  const saved: Session = { ...s, pbs, review }
+  setValue<Session[]>('sessions', (all) => [saved, ...all].slice(0, 400), [])
+  return saved
+}
+
+/** Saves "How did that feel?" answers onto a finished workout. */
+export function saveVolume(id: string, volume: VolumeResult[]) {
+  setValue<Session[]>('sessions', (all) => all.map((x) => (x.id === id ? { ...x, volume } : x)), [])
 }
 
 type Row = { kg: string; reps: string; rpe: string; done: boolean; skipped: boolean }
@@ -73,6 +84,8 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, on
   const upgrade = useUpgrade()
   const insets = useSafeAreaInsets()
   useStore<Record<string, unknown>>('last', {}) // keep last time's sets loaded (see plan.tsx)
+  useStore<Record<string, unknown>>('autoreg', {})
+  const [sheet, setSheet] = useState<null | { kind: 'how' | 'history' | 'swap'; ex: number }>(null)
   const [list, setList] = useState<Item[]>(items)
   const [swapped, setSwapped] = useState<Record<number, string>>({})
   const media = useExerciseMedia(list.map((i, n) => swapped[n] ?? i.name))
@@ -80,7 +93,8 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, on
   const [log, setLog] = useState<Record<number, Row[]>>(() =>
     Object.fromEntries(items.map((it, i) => {
       const prev = lastFor(it.name)?.sets
-      return [i, Array.from({ length: it.sets }, (_, s) => blank(prev?.[s]?.kg ? String(prev[s].kg) : prev?.[0]?.kg ? String(prev[0].kg) : ''))]
+      const next = takeNextKg(it.name) // Training: the new weight is filled in for you
+      return [i, Array.from({ length: it.sets }, (_, s) => blank(next ? String(next) : prev?.[s]?.kg ? String(prev[s].kg) : prev?.[0]?.kg ? String(prev[0].kg) : ''))]
     })))
   const timer = useRestTimer()
   const nameOf = (ex: number) => swapped[ex] ?? list[ex].name
@@ -103,11 +117,13 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, on
     const s: Session = {
       id: uuid(), day: dayKey(), title, minutes: Math.max(1, Math.round((Date.now() - started) / 60000)), planned: totalSets,
       exercises: list.map((it, i) => ({
-        name: nameOf(i), planned: (log[i] ?? []).length,
+        name: nameOf(i), planned: (log[i] ?? []).length, target: it.reps,
         sets: (log[i] ?? []).filter((r) => r.done && !r.skipped).map((r) => ({ kg: Number(r.kg) || 0, reps: Number(r.reps) || 0, rpe: r.rpe ? Number(r.rpe) || null : null })),
       })),
     }
-    onFinish(s, saveSession(s, media))
+    const saved = saveSession(s, media)
+    clearNextKg(list.map((_, i) => nameOf(i)))
+    onFinish(saved, saved.pbs ?? [])
   }
   const swap = (ex: number, name: string) => {
     setSwapped((m) => ({ ...m, [ex]: name }))
@@ -152,12 +168,12 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, on
                 </View>
 
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 3, marginBottom: 12 }}>
-                  <Tool icon="Info" text="How to" onPress={() => nav.push(<ExerciseInfo name={name} media={media[name]} swaps={null} />)} />
-                  <Tool icon="ChartColumn" text="History" onPress={() => nav.push(<ExerciseHistory name={name} />)} />
+                  <Tool icon="Info" text="How to" onPress={() => setSheet({ kind: 'how', ex })} />
+                  <Tool icon="ChartColumn" text="History" onPress={() => setSheet({ kind: 'history', ex })} />
                   <Tool icon="Clock" text="Rest" onPress={() => timer.start(timer.duration)} />
                   {swaps || swapLocked ? (
                     <Tool icon={swapLocked ? 'Lock' : 'ArrowLeftRight'} text={isSwapped ? 'Swapped' : 'Swap'} on={isSwapped}
-                      onPress={() => (swapLocked ? upgrade() : nav.push(<ExerciseInfo name={name} media={media[name]} swaps={swaps?.[it.name] ?? []} onSwap={(n) => swap(ex, n)} />))} />
+                      onPress={() => (swapLocked ? upgrade('Exercise swaps') : setSheet({ kind: 'swap', ex }))} />
                   ) : null}
                 </View>
 
@@ -245,6 +261,10 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, on
         </View>
       </ScrollView>
       <RestSheet timer={timer} />
+      <HowToSheet name={sheet?.kind === 'how' ? nameOf(sheet.ex) : null} media={sheet ? media[nameOf(sheet.ex)] : undefined} onClose={() => setSheet(null)} />
+      <HistorySheet name={sheet?.kind === 'history' ? nameOf(sheet.ex) : null} onClose={() => setSheet(null)} />
+      <SwapSheet name={sheet?.kind === 'swap' ? nameOf(sheet.ex) : null} original={sheet ? list[sheet.ex].name : ''} swaps={sheet ? swaps?.[list[sheet.ex].name] ?? [] : []}
+        onPick={(n) => { if (sheet) swap(sheet.ex, n); setSheet(null) }} onClose={() => setSheet(null)} />
     </View>
   )
 }
@@ -334,36 +354,167 @@ function WarmupCard({ warmup }: { warmup: { name: string; moves: { name: string;
   )
 }
 
-/** Training's History for one exercise: each earlier workout with its sets. */
-function ExerciseHistory({ name }: { name: string }) {
-  const [sessions] = useStore<Session[]>('sessions', [])
-  const rows = sessions.flatMap((s) => s.exercises.filter((e) => e.name === name && e.sets.length).map((e) => ({ day: s.day, title: s.title, sets: e.sets }))).slice(0, 20)
+const sheetHeader = { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 20, paddingVertical: 16, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E5E5', gap: 12 } as const
+
+/** Training's How to sheet (livewell app/(client)/session/[id].tsx, "Coaching Cues Modal"): Watch Demo
+ * Video, Muscles Targeted, Equipment, Coaching Cues, Form Cues, Why It's Effective, Recommended Rep Ranges,
+ * from the same exercise library rows. */
+export function HowToSheet({ name, media, onClose }: { name: string | null; media?: Media; onClose: () => void }) {
+  const insets = useSafeAreaInsets()
+  const [video, setVideo] = useState<string | null>(null)
+  const i = name ? exInfo(name) : undefined
+  const section = { marginBottom: 24 } as const
+  const title = { fontSize: 14, fontWeight: '800', color: C, letterSpacing: 0.5, marginBottom: 10 } as const
+  const body = { fontSize: 14, color: T.ink, lineHeight: 21 } as const
+  const chip = (t: string, bg: string) => <View key={t} style={{ backgroundColor: bg, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 }}><Text style={{ fontSize: 12, fontWeight: '700', color: T.ink }}>{t}</Text></View>
   return (
-    <Screen>
-      <Back title={`${name}: History`} />
-      {rows.length === 0 ? (
-        <View style={{ alignItems: 'center', gap: 10, paddingTop: 30 }}>
-          <Tali pose="point" h={110} />
-          <Text style={{ fontSize: 15, color: T.muted, textAlign: 'center' }}>No history yet. Your sets show here after your first workout with it.</Text>
+    <Modal visible={!!name} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: T.bg, paddingTop: Platform.OS === 'ios' ? 0 : insets.top }}>
+        <View style={sheetHeader}>
+          <View style={{ flex: 1 }}><Text style={{ fontSize: 18, fontWeight: '800', color: T.ink }}>{name}</Text></View>
+          <TouchableOpacity onPress={onClose} activeOpacity={0.7} style={{ paddingTop: 2 }} accessibilityLabel="Close"><Icon name="X" size={22} colour={T.ink} /></TouchableOpacity>
         </View>
-      ) : rows.map((r, i) => (
-        <View key={i} style={{ backgroundColor: T.card, borderRadius: 16, padding: 14, ...lift.card }}>
-          <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>{niceDay(r.day, { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
-          <Text style={{ fontSize: 12.5, color: T.muted, marginBottom: 8 }}>{r.title}</Text>
-          <View style={{ flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#EDEDED' }}>
-            {['Set', 'Reps', 'Weight', 'RPE'].map((h, k) => <Text key={h} style={{ flex: k === 0 ? 0.4 : 1, fontSize: 11, fontWeight: '700', color: T.muted }}>{h.toUpperCase()}</Text>)}
-          </View>
-          {r.sets.map((x, k) => (
-            <View key={k} style={{ flexDirection: 'row', paddingVertical: 6 }}>
-              <Text style={{ flex: 0.4, fontSize: 14, color: T.ink }}>{k + 1}</Text>
-              <Text style={{ flex: 1, fontSize: 14, color: T.ink }}>{x.reps}</Text>
-              <Text style={{ flex: 1, fontSize: 14, color: T.ink }}>{x.kg ? `${x.kg}kg` : '-'}</Text>
-              <Text style={{ flex: 1, fontSize: 14, color: T.ink }}>{x.rpe ?? '-'}</Text>
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+          {media?.video ? (
+            <TouchableOpacity onPress={() => setVideo(media.video!)} activeOpacity={0.8} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#E74C3C', borderRadius: 10, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 24 }}>
+              <Icon name="CirclePlay" size={22} colour="#fff" />
+              <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff', flex: 1, marginLeft: 10 }}>Watch Demo Video</Text>
+              <Icon name="ExternalLink" size={16} colour="#fff" />
+            </TouchableOpacity>
+          ) : null}
+          {i?.m?.length ? <View style={section}><Text style={title}>MUSCLES TARGETED</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>{i.m.map((m) => chip(m, TINT))}</View></View> : null}
+          {i?.e?.length ? <View style={section}><Text style={title}>EQUIPMENT</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>{i.e.map((e) => chip(e, '#EBF4FF'))}</View></View> : null}
+          {i?.c?.length ? (
+            <View style={section}>
+              <Text style={title}>COACHING CUES</Text>
+              {i.c.map((c, k) => (
+                <View key={k} style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10, gap: 8 }}>
+                  <Text style={{ fontSize: 16, color: C, fontWeight: '800', marginTop: -2 }}>•</Text>
+                  <Text style={[body, { flex: 1 }]}>{c}</Text>
+                </View>
+              ))}
             </View>
-          ))}
+          ) : null}
+          {i?.f ? <View style={section}><Text style={title}>FORM CUES</Text><Text style={body}>{i.f}</Text></View> : null}
+          {i?.w ? <View style={section}><Text style={title}>WHY IT'S EFFECTIVE</Text><Text style={body}>{i.w}</Text></View> : null}
+          {i?.r ? <View style={section}><Text style={title}>RECOMMENDED REP RANGES</Text><Text style={body}>{i.r}</Text></View> : null}
+          {!i && !media?.video ? <Demo media={media} /> : null}
+        </ScrollView>
+      </View>
+      <VideoModal url={video} onClose={() => setVideo(null)} />
+    </Modal>
+  )
+}
+
+/** Training's full screen video player (black, the video's own controls). */
+function VideoModal({ url, onClose }: { url: string | null; onClose: () => void }) {
+  if (!url) return null
+  return (
+    <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
+      <View style={{ flex: 1, backgroundColor: '#000', justifyContent: 'center', alignItems: 'center' }}>
+        <TouchableOpacity onPress={onClose} activeOpacity={0.8} hitSlop={12} accessibilityLabel="Close video"
+          style={{ position: 'absolute', top: 48, right: 20, zIndex: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' }}>
+          <Icon name="X" size={28} colour="#fff" />
+        </TouchableOpacity>
+        {Platform.OS === 'web'
+          ? React.createElement('video', { src: url, controls: true, autoPlay: true, playsInline: true, style: { width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#000' } })
+          : <FullVideo uri={url} />}
+      </View>
+    </Modal>
+  )
+}
+function FullVideo({ uri }: { uri: string }) {
+  const V = require('expo-video') as typeof import('expo-video')
+  const player = V.useVideoPlayer(uri, (p) => { p.loop = false; p.play() })
+  return <V.VideoView player={player} style={{ width: '100%', height: '100%' }} nativeControls contentFit="contain" />
+}
+
+const historyDate = (day: string) => {
+  const diff = Math.round((new Date(dayKey() + 'T12:00:00').getTime() - new Date(day + 'T12:00:00').getTime()) / 86400000)
+  if (diff === 0) return 'Today'
+  if (diff === 1) return 'Yesterday'
+  if (diff < 7) return `${diff} days ago`
+  return new Date(day + 'T12:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })
+}
+
+/** Training's History sheet for one exercise: each earlier workout with its sets. */
+function HistorySheet({ name, onClose }: { name: string | null; onClose: () => void }) {
+  const [sessions] = useStore<Session[]>('sessions', [])
+  const rows = name ? sessions.flatMap((s) => s.exercises.filter((e) => e.name === name && e.sets.length).map((e) => ({ day: s.day, title: s.title, sets: e.sets }))).slice(0, 20) : []
+  const cell = { fontSize: 13, color: '#fff' } as const
+  const head = { fontWeight: '700', color: 'rgba(255,255,255,0.6)', fontSize: 11 } as const
+  return (
+    <Modal visible={!!name} animationType="slide" transparent presentationStyle="overFullScreen" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' }}>
+        <View style={{ backgroundColor: '#272626', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 40 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' }}>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: '#fff', flex: 1, marginRight: 12 }} numberOfLines={1}>{name}: History</Text>
+            <TouchableOpacity onPress={onClose} hitSlop={12} accessibilityLabel="Close"><Icon name="X" size={22} colour="#fff" /></TouchableOpacity>
+          </View>
+          {rows.length === 0 ? (
+            <View style={{ padding: 40, alignItems: 'center' }}><Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 15 }}>No previous history for this exercise</Text></View>
+          ) : (
+            <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+              {rows.map((r, i) => (
+                <View key={i} style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+                  <View style={{ marginBottom: 8 }}>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: C }}>{historyDate(r.day)}</Text>
+                    <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 2 }}>{r.title}</Text>
+                  </View>
+                  <View style={{ borderRadius: 8, overflow: 'hidden' }}>
+                    <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', paddingHorizontal: 10, paddingVertical: 6 }}>
+                      <Text style={[cell, head, { flex: 0.3 }]}>Set</Text><Text style={[cell, head, { flex: 1 }]}>Reps</Text><Text style={[cell, head, { flex: 1 }]}>Weight</Text><Text style={[cell, head, { flex: 0.5 }]}>RPE</Text>
+                    </View>
+                    {r.sets.map((x, k) => (
+                      <View key={k} style={{ flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
+                        <Text style={[cell, { flex: 0.3 }]}>{k + 1}</Text><Text style={[cell, { flex: 1 }]}>{x.reps ?? '-'}</Text>
+                        <Text style={[cell, { flex: 1 }]}>{x.kg ? `${x.kg}kg` : '-'}</Text><Text style={[cell, { flex: 0.5 }]}>{x.rpe ?? '-'}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+          )}
         </View>
-      ))}
-    </Screen>
+      </View>
+    </Modal>
+  )
+}
+
+/** Training's Swap Exercise sheet: search, and exercises for the same muscles (the plan's own swaps first). */
+function SwapSheet({ name, original, swaps, onPick, onClose }: { name: string | null; original: string; swaps: string[]; onPick: (n: string) => void; onClose: () => void }) {
+  const insets = useSafeAreaInsets()
+  const [q, setQ] = useState('')
+  const muscles = exInfo(original)?.m ?? []
+  const pool = [...new Set([...swaps, ...Object.keys(INFO).filter((n) => n !== original && (exInfo(n)?.m ?? [])[0] === muscles[0])])]
+  const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean)
+  const list = pool.filter((n) => words.every((w) => n.toLowerCase().includes(w)))
+  return (
+    <Modal visible={!!name} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: T.bg, paddingTop: Platform.OS === 'ios' ? 0 : insets.top }}>
+        <View style={sheetHeader}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: T.ink }}>Swap Exercise</Text>
+            <Text style={{ fontSize: 12, color: T.muted, marginTop: 3 }} numberOfLines={1}>Replacing: {name}</Text>
+          </View>
+          <TouchableOpacity onPress={onClose} activeOpacity={0.7} style={{ paddingTop: 2 }} accessibilityLabel="Close"><Icon name="X" size={22} colour={T.ink} /></TouchableOpacity>
+        </View>
+        <View style={{ paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E5E5' }}>
+          <TextInput value={q} onChangeText={setQ} placeholder="Search exercises…" placeholderTextColor={T.muted} returnKeyType="search"
+            style={{ backgroundColor: T.bg, borderRadius: 12, borderWidth: 1, borderColor: '#E5E5E5', paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: T.ink }} />
+        </View>
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+          {list.length === 0 ? <Text style={{ textAlign: 'center', color: T.muted, marginTop: 48, fontSize: 15, lineHeight: 22 }}>{q ? 'No exercises match your search.' : 'No exercises found for these muscle groups.'}</Text> : null}
+          {list.map((n) => (
+            <TouchableOpacity key={n} onPress={() => onPick(n)} activeOpacity={0.7} style={{ backgroundColor: '#fff', borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: T.ink, marginBottom: 3 }}>{n}</Text>
+              {exInfo(n)?.m?.length ? <Text style={{ fontSize: 12, color: T.muted }}>{exInfo(n)!.m!.join(' · ')}</Text> : null}
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+    </Modal>
   )
 }
 

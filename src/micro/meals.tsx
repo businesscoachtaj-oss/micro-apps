@@ -69,7 +69,7 @@ export default function Meals() {
           </Card>
         )
       })}
-      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
+      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
     </Screen>
   )

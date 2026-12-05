@@ -11,7 +11,8 @@ import { addDays, dayKey, niceDay } from '../day'
 import { TaliWorkoutCelebration, type PbRow } from './celebrate'
 import { Settings, useUpgrade } from '../common'
 import { usePro } from '../pro'
-import { lastFor, rirText, WorkoutScreen, type Item, type Session } from './workout'
+import { lastFor, rirText, saveVolume, WorkoutScreen, type Item, type Session } from './workout'
+import { adjusted, applyVolume, musclesFor } from './autoreg'
 
 export type Prog = {
   key: string; name: string; days: number; level: string; weeks: number; minutes: number; blurb: string; goal: string
@@ -75,6 +76,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
   // FIX (5 Dec 2026): load last time's sets from the phone, so weights fill in and new bests are worked
   // out against everything before (getValue only sees what a useStore has loaded).
   useStore<Record<string, unknown>>('last', {})
+  useStore<Record<string, unknown>>('autoreg', {}) // Training's weight and set changes (engine/autoreg.ts)
   const prog = programmes.find((p) => p.key === progress?.key)
   if (!prog || !progress) return <Choose programmes={programmes} title={title} onPick={(key) => setProgress({ key, week: 1, done: [] })} />
 
@@ -92,7 +94,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
 
   const start = () => {
     if (locked) return upgrade()
-    nav.push(<WorkoutScreen title={s.name} items={s.items} rir={rir} warmup={pro ? warmupFor(s) : null} swaps={pro ? (SWAPS as Record<string, string[]>) : null} swapLocked={!pro}
+    nav.push(<WorkoutScreen title={s.name} items={adjusted(s.items)} rir={rir} warmup={pro ? warmupFor(s) : null} swaps={pro ? (SWAPS as Record<string, string[]>) : null} swapLocked={!pro}
       onFinish={(session, prs) => {
         nav.pop()
         setProgress((p) => {
@@ -174,7 +176,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
       </View>
       <Label>{weekDone ? 'Next week' : 'Next workout'}</Label>
       <Card pad={6}>
-        {s.items.map((it, i) => {
+        {adjusted(s.items).map((it, i) => {
           const last = lastFor(it.name)
           return (
             <Row key={it.name + i} last={i === s.items.length - 1} style={{ paddingHorizontal: 10 }}>
@@ -191,7 +193,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
         })}
       </Card>
       {prog.progression && pro ? <Card><H>How to progress</H><P>{prog.progression}</P></Card> : null}
-      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
+      {!pro ? <UpgradeCard onPress={() => upgrade()} /> : null}
       <BigLink />
     </Screen>
   )
@@ -237,6 +239,7 @@ function Choose({ programmes, title, onPick }: { programmes: Prog[]; title: stri
   )
 }
 
+const fmtNum = (n: number) => (Math.round(n * 10) / 10).toLocaleString('en-AU')
 const liftVolume = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}t` : `${Math.round(n)}kg`)
 function motivationalLine(rpe: number | null): string {
   if (rpe === null) return 'Great work today!'
@@ -249,8 +252,12 @@ const statsCard = { backgroundColor: T.card, borderRadius: 16, borderWidth: 1, b
 /** CHANGED (5 Dec 2026, Taj): Training's Session Complete screen (livewell app/(client)/session/summary.tsx):
  * Tali's celebration and new bests, the session name and date, completion, Avg RPE, Volume, Sets Done,
  * the exercise breakdown and Done. */
-export function Finished({ session, prs }: { session: Session; prs: PbRow[] }) {
+export function Finished({ session: start, prs }: { session: Session; prs: PbRow[] }) {
   const nav = useNav()
+  const upgrade = useUpgrade()
+  const { pro } = usePro()
+  const [all] = useStore<Session[]>('sessions', [])
+  const session = all.find((x) => x.id === start.id) ?? start // picks up "How did that feel?" once answered
   const sets = session.exercises.flatMap((e) => e.sets)
   const done = sets.length
   const total = session.planned ?? done
@@ -285,6 +292,36 @@ export function Finished({ session, prs }: { session: Session; prs: PbRow[] }) {
           </React.Fragment>
         ))}
       </View>
+      {/* Training's "What happens next" and "How did that feel?" (the upgrade, as in Training's paid plan). */}
+      {pro ? (
+        <>
+          {session.review?.length ? (
+            <View style={[statsCard, { borderRadius: 18, padding: 16 }]}>
+              <Text style={{ fontSize: 11, fontWeight: '800', color: T.muted, letterSpacing: 1, marginBottom: 8 }}>WHAT HAPPENS NEXT</Text>
+              {session.review.map((pt, i) => (
+                <View key={i} style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F0EFEC' }}>
+                  <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: pt.kind === 'up' || pt.kind === 'near' ? SUCCESS : pt.kind === 'down' ? '#E74C3C' : pt.kind === 'hold' ? '#E0A100' : pt.kind === 'cardio' ? '#2980B9' : C }} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 14, fontWeight: '800', color: T.ink }}>{pt.exercise}</Text>
+                    <Text style={{ fontSize: 13, color: '#5C5C5C', lineHeight: 19, marginTop: 1 }}>{pt.note}</Text>
+                  </View>
+                </View>
+              ))}
+              <Text style={{ fontSize: 11.5, color: T.muted, marginTop: 8 }}>New weights are filled in for you next time. Change them if they feel wrong.</Text>
+            </View>
+          ) : null}
+          <VolumeCheck session={session} />
+        </>
+      ) : (
+        <TouchableOpacity onPress={() => upgrade('What happens next')} activeOpacity={0.85} style={[statsCard, { borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#F7F8FA', alignItems: 'center', justifyContent: 'center' }}><Icon name="Lock" size={16} colour={T.muted} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>What happens next</Text>
+            <Text style={{ fontSize: 13, color: T.muted, lineHeight: 18, marginTop: 2 }}>New weights worked out after every workout, and sets that change with how you recover.</Text>
+          </View>
+          <Icon name="ChevronRight" size={18} colour={T.muted} />
+        </TouchableOpacity>
+      )}
       {session.exercises.some((e) => e.sets.length) ? (
         <View style={[statsCard, { padding: 16 }]}>
           <Text style={{ fontSize: 11, fontWeight: '800', color: T.muted, letterSpacing: 1, marginBottom: 4 }}>EXERCISE BREAKDOWN</Text>
@@ -296,6 +333,7 @@ export function Finished({ session, prs }: { session: Session; prs: PbRow[] }) {
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink, marginBottom: 2 }}>{e.name}</Text>
                   <Text style={{ fontSize: 12, color: T.muted, fontWeight: '500' }}>{e.sets.length} {e.sets.length === 1 ? 'set' : 'sets'}</Text>
+                  <Text style={{ fontSize: 12.5, color: T.ink, fontWeight: '600', marginTop: 3 }}>{e.sets.map((x) => (x.kg ? `${fmtNum(x.kg)} kg × ${x.reps}` : `${x.reps} reps`)).join(',  ')}</Text>
                 </View>
                 {avg !== null ? (
                   <View style={{ backgroundColor: TINT, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: tint(C, 0.3) }}>
@@ -311,5 +349,83 @@ export function Finished({ session, prs }: { session: Session; prs: PbRow[] }) {
         <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: 0.3 }}>Done</Text>
       </TouchableOpacity>
     </Screen>
+  )
+}
+
+const SORENESS = ['Never sore', 'Healed early', 'Just in time', 'Still sore']
+const PUMP = ['Low', 'Moderate', 'Great']
+const WORKLOAD = ['Easy', 'Pretty good', 'Pushed my limits', 'Too much']
+type Rating = { soreness: number; pump: number; workload: number }
+const NEUTRAL: Rating = { soreness: 2, pump: 1, workload: 1 } // the answers that change nothing
+
+/** Training's "How did that feel?" (livewell components/training/VolumeCheck.tsx): three taps per muscle
+ * group, then next week's sets for it go up one, stay or come down one (volumeRules.ts). */
+function VolumeCheck({ session }: { session: Session }) {
+  const muscles = musclesFor(session)
+  const [ratings, setRatings] = useState<Record<string, Rating>>(() => Object.fromEntries(muscles.map((m) => [m.muscle, { ...NEUTRAL }])))
+  const card = { backgroundColor: T.card, borderRadius: 16, padding: 16, ...lift.card } as const
+  if (session.volume) {
+    if (!session.volume.length) return null
+    return (
+      <View style={card}>
+        <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 1, color: C }}>NEXT WEEK'S SETS</Text>
+        {session.volume.map((r) => (
+          <View key={r.muscle} style={{ flexDirection: 'row', gap: 12, marginTop: 12, alignItems: 'flex-start' }}>
+            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: r.change > 0 ? '#E8F8F0' : r.change < 0 ? TINT : T.bg }}>
+              <Icon name={r.change > 0 ? 'ArrowUp' : r.change < 0 ? 'ArrowDown' : 'Minus'} size={16} colour={r.change > 0 ? SUCCESS : r.change < 0 ? C : T.muted} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>{r.muscle}: {r.change > 0 ? 'one more set' : r.change < 0 ? 'one set less' : 'no change'}</Text>
+              {r.change !== 0 && r.exercise ? <Text style={{ fontSize: 13, lineHeight: 18, color: T.muted, marginTop: 1 }}>{r.exercise} goes from {r.from} to {r.to} sets.</Text> : null}
+              <Text style={{ fontSize: 13, lineHeight: 18, color: T.muted, marginTop: 1 }}>{r.reason}</Text>
+            </View>
+          </View>
+        ))}
+        <Text style={{ fontSize: 12.5, lineHeight: 17, color: T.muted, marginTop: 14 }}>Already in your plan for the workouts to come.</Text>
+      </View>
+    )
+  }
+  if (!muscles.length) return null
+  const save = () => {
+    const results = applyVolume(session, muscles.map((m) => ({ muscle: m.muscle, ...(ratings[m.muscle] ?? NEUTRAL) }) as any))
+    saveVolume(session.id, results)
+  }
+  return (
+    <View style={card}>
+      <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 1, color: C }}>HOW DID THAT FEEL?</Text>
+      <Text style={{ fontSize: 13.5, lineHeight: 19, color: T.muted, marginTop: 4, marginBottom: 4 }}>Three taps for each muscle group. Next week it gets a set added, kept the same or taken off.</Text>
+      {muscles.map((m, i) => {
+        const r = ratings[m.muscle] ?? NEUTRAL
+        const set = (patch: Partial<Rating>) => setRatings((prev) => ({ ...prev, [m.muscle]: { ...(prev[m.muscle] ?? NEUTRAL), ...patch } }))
+        return (
+          <View key={m.muscle} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: '#EDEDED', paddingTop: i === 0 ? 4 : 14, marginTop: 12 }}>
+            <Text style={{ fontSize: 17, fontWeight: '800', color: T.ink }}>{m.muscle}</Text>
+            <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 1 }} numberOfLines={1}>{m.sets} sets · {m.exercises.join(', ')}</Text>
+            <Options label="Sore since last time?" options={SORENESS} value={r.soreness} onPick={(v) => set({ soreness: v })} />
+            <Options label="The pump" options={PUMP} value={r.pump} onPick={(v) => set({ pump: v })} />
+            <Options label="How hard was it?" options={WORKLOAD} value={r.workload} onPick={(v) => set({ workload: v })} />
+          </View>
+        )
+      })}
+      <TouchableOpacity onPress={save} activeOpacity={0.85} accessibilityRole="button" style={{ backgroundColor: C, borderRadius: 12, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', marginTop: 16, minHeight: 50 }}>
+        <Text style={{ fontSize: 15, fontWeight: '800', color: '#fff' }}>Set next week's sets</Text>
+      </TouchableOpacity>
+    </View>
+  )
+}
+
+function Options({ label, options, value, onPick }: { label: string; options: string[]; value: number; onPick: (i: number) => void }) {
+  return (
+    <View style={{ marginTop: 10 }}>
+      <Text style={{ fontSize: 12, fontWeight: '700', color: T.muted, marginBottom: 6 }}>{label}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {options.map((o, i) => (
+          <TouchableOpacity key={o} onPress={() => onPick(i)} activeOpacity={0.8} accessibilityRole="radio" accessibilityState={{ checked: value === i }} accessibilityLabel={`${label}: ${o}`}
+            style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5, borderColor: value === i ? C : '#EDEDED', backgroundColor: value === i ? C : '#fff', minHeight: 36, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: value === i ? '#fff' : T.ink }}>{o}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
   )
 }

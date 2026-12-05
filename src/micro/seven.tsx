@@ -57,7 +57,7 @@ export default function Seven() {
           ))}
         </Card>
       ) : null}
-      {!pro ? <><Locked text="Full body and no jumping are free" /><UpgradeCard onPress={upgrade} /></> : null}
+      {!pro ? <><Locked text="Full body and no jumping are free" /><UpgradeCard onPress={() => upgrade()} /></> : null}
       <P muted style={{ textAlign: 'center' }}>Go at your own pace. Stop if anything hurts.</P>
       <BigLink />
     </Screen>
