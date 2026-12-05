@@ -218,8 +218,17 @@
   "colour": "#D92B2B",
   "icon": "BookOpen",
   "big": "training",
-  "paid": null,
-  "family": "training"
+  "paid": [
+   "Every version of each lift",
+   "New weights worked out after every workout",
+   "How hard to push each set"
+  ],
+  "family": "training",
+  "free": [
+   "Every lesson, 3D demo and the gym words",
+   "A practice session for each lift, beginner version",
+   "Your first 4 weeks plan"
+  ]
  },
  {
   "id": "stretch",
