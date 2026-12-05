@@ -62,7 +62,7 @@ export default function Steps() {
   return (
     <View style={{ flex: 1, backgroundColor: T.bg }}>
       <Screen>
-        <Header title="Steps" sub={Platform.OS === 'android' ? 'From Health Connect' : 'From Apple Health'} onSettings={() => nav.push(<StepSettings />)} />
+        <Header title="Steps" sub={Platform.OS === 'ios' ? 'From Apple Health' : 'From Health Connect'} onSettings={() => nav.push(<StepSettings />)} />
         <View style={[card, { alignItems: 'center', paddingVertical: 26 }]}>
           <View style={{ width: 220, height: 220, alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ position: 'absolute' }}><Ring size={220} stroke={18} value={steps / goal} /></View>
