@@ -55,8 +55,7 @@ Made in Australia by Totality, the team behind Totality Training. Sign in to kee
 Full description:
 
 ```
-Log water with one tap and watch the day fill up. Set your daily target, get drink reminders through the day, and keep a water streak going with badges along the way. Copied from the water tracker in Totality Nutrition, and free.
-
+Log water with one tap and watch the day fill up. Set your daily target, get drink reminders through the day, and keep a water streak going with badges along the way. Built from the water tracker in Totality Nutrition, and free.
 
 Made in Australia by Totality, the team behind Totality Nutrition. Sign in to keep your history safe with your Totality account. No ads.
 ```
@@ -92,7 +91,7 @@ Made in Australia by Totality, the team behind Totality Nutrition. Sign in to ke
 Full description:
 
 ```
-Track your weight, body measurements and progress photos in one place. Log your weight each day and see the seven day trend, add measurements when you like, keep front, side and back photos, and see your BMI. Copied from My Progress in Totality Nutrition.
+Track your weight, body measurements and progress photos in one place. Log your weight each day and see the seven day trend, add measurements when you like, keep front, side and back photos, and see your BMI. Built from My Progress in Totality Nutrition.
 
 Free:
 • Weight with your full history
@@ -282,7 +281,6 @@ Full description:
 ```
 Warm-ups, mobility routines and corrective exercises from Totality Training. Pick a routine and the player takes you through each move with a timer and a voice coach, ticking them off as you go. Keep a stretch streak. Everything is free.
 
-
 Made in Australia by Totality, the team behind Totality Training. Sign in to keep your history safe with your Totality account. No ads.
 ```
 
@@ -295,7 +293,6 @@ Full description:
 
 ```
 Rain, storm, fan, brown noise, campfire and night sounds to fall asleep to. Mix your own, set a sleep timer, and it keeps playing with the screen off. Everything is free.
-
 
 Made in Australia by Totality, the team behind Totality Training. Sign in to keep your history safe with your Totality account. No ads.
 ```
