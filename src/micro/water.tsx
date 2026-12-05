@@ -114,7 +114,7 @@ export default function Water() {
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
             <TextInput value={custom} onChangeText={setCustom} placeholder="Custom amount (ml)" placeholderTextColor={T.muted} keyboardType="number-pad" returnKeyType="done"
               onSubmitEditing={() => custom.trim() && add(parseInt(custom, 10))}
-              style={{ flex: 1, backgroundColor: T.bg, borderWidth: 1, borderColor: W.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: T.ink }} />
+              style={{ flex: 1, minWidth: 0, backgroundColor: T.bg, borderWidth: 1, borderColor: W.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: T.ink }} />
             <TouchableOpacity onPress={() => add(parseInt(custom, 10))} disabled={!custom.trim()} activeOpacity={0.85}
               style={[{ backgroundColor: C, borderRadius: 10, paddingHorizontal: 20, justifyContent: 'center', alignItems: 'center', opacity: custom.trim() ? 1 : 0.5 }, lift.button(C)]}>
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>Add</Text>
