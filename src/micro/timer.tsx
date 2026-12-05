@@ -1,38 +1,487 @@
-// Gym Timer. Free: rest timer, every sound, the Tabata, every minute and 40 on 20 off intervals. Upgrade: build
-// and save your own intervals, and the cold plunge and sauna timer (Taj, 5 Dec 2026).
-import React, { useState } from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
-import { useStore } from '../store'
-import { dayKey, niceDay, uuid } from '../day'
+// Gym Timer. Free: every preset interval workout, the rest timer, every sound, history and the week streak.
+// Upgrade: build, edit and save your own interval workouts, and the cold plunge and sauna timer (Taj, 5 Dec 2026).
+// REBUILT (6 Dec 2026, Taj): "our timer is boring", held to the standard of the best interval timers. A workout
+// is get ready, then rounds of work and rest, in sets with a longer rest between, then a cool down. It runs
+// full screen in a big colour for each phase (light screens everywhere else; Taj: no black), with 3, 2, 1
+// beeps, a different beep as each phase starts, a buzz, and the end sound they picked. No voice (Taj).
+// If the phone is locked mid workout, each phase start comes as a notification instead.
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { AppState, Platform, Switch, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { getValue, setValue, useStore } from '../store'
+import { addDays, dayKey, niceDay, uuid } from '../day'
 import { clock, useCountdown } from '../engine/countdown'
-import { beep } from '../engine/beep'
-import { TIMER_SOUNDS } from '../lib/timerSound'
+import { beep, setAwake } from '../engine/beep'
+import { TIMER_SOUNDS, loadTimerSound, type TimerSound } from '../lib/timerSound'
 import { TIMER_PRESETS, formatPreset } from '../engine/rest'
-import { Back, BigLink, Button, C, Card, Chip, H, Header, Icon, Locked, ON, P, Ring, Row, Screen, Settings, Stepper, T, TINT, Tabs, UpgradeCard, lift, tint, usePro, useNav, useUpgrade } from './shared'
+import { WeekStreak } from '../engine/streak'
+import { Back, Button, C, Card, Chip, Field, H, Header, Icon, Label, MenuRow, ON, P, Ring, Row, Screen, Settings, Stepper, T, TINT, Tabs, Tali, lift, onColour, tint, usePro, useNav, useUpgrade } from './shared'
 
-type Mode = 'rest' | 'intervals' | 'heat'
-type Interval = { id: string; name: string; work: number; rest: number; rounds: number }
+// ── Workouts ──────────────────────────────────────────────────────────────────
+type Plan = { id: string; name: string; ready: number; work: number; rest: number; rounds: number; sets: number; setRest: number; cool: number }
+type Kind = 'ready' | 'work' | 'rest' | 'setrest' | 'cool'
+type Seg = { kind: Kind; secs: number; round: number; set: number }
+type Done = { id: string; day: string; name: string; secs: number; rounds: number }
 type Plunge = { id: string; day: string; kind: 'Cold plunge' | 'Sauna'; secs: number }
-const PRESETS: Interval[] = [
-  { id: 'tabata', name: 'Tabata', work: 20, rest: 10, rounds: 8 },
-  { id: 'emom', name: 'Every minute', work: 60, rest: 0, rounds: 10 },
-  { id: 'hiit', name: '40 on, 20 off', work: 40, rest: 20, rounds: 10 },
+
+const PRESETS: Plan[] = [
+  { id: 'tabata', name: 'Tabata', ready: 10, work: 20, rest: 10, rounds: 8, sets: 1, setRest: 60, cool: 0 },
+  { id: 'emom', name: 'Every minute, 10 minutes', ready: 10, work: 60, rest: 0, rounds: 10, sets: 1, setRest: 60, cool: 0 },
+  { id: 'hiit', name: '40 on, 20 off', ready: 10, work: 40, rest: 20, rounds: 10, sets: 1, setRest: 60, cool: 0 },
+  { id: '3030', name: '30 on, 30 off', ready: 10, work: 30, rest: 30, rounds: 10, sets: 1, setRest: 60, cool: 0 },
+  { id: 'circuit', name: 'Circuit, 3 sets', ready: 10, work: 45, rest: 15, rounds: 5, sets: 3, setRest: 90, cool: 0 },
+  { id: 'boxing', name: 'Boxing rounds', ready: 10, work: 180, rest: 60, rounds: 5, sets: 1, setRest: 60, cool: 0 },
+  { id: 'tabata4', name: 'Tabata, 4 blocks', ready: 10, work: 20, rest: 10, rounds: 8, sets: 4, setRest: 60, cool: 0 },
 ]
+
+/** A colour for each phase, the same on the run screen and on every timeline. */
+const PHASE: Record<Kind, { name: string; colour: string }> = {
+  ready: { name: 'Get ready', colour: '#F5A623' },
+  work: { name: 'Work', colour: C },
+  rest: { name: 'Rest', colour: '#24A35A' },
+  setrest: { name: 'Set rest', colour: '#1C7ED6' },
+  cool: { name: 'Cool down', colour: '#0E9F9F' },
+}
+
+function segments(p: Plan): Seg[] {
+  const out: Seg[] = []
+  if (p.ready > 0) out.push({ kind: 'ready', secs: p.ready, round: 1, set: 1 })
+  for (let s = 1; s <= p.sets; s++) {
+    for (let r = 1; r <= p.rounds; r++) {
+      out.push({ kind: 'work', secs: p.work, round: r, set: s })
+      if (p.rest > 0 && r < p.rounds) out.push({ kind: 'rest', secs: p.rest, round: r, set: s })
+    }
+    if (s < p.sets && p.setRest > 0) out.push({ kind: 'setrest', secs: p.setRest, round: p.rounds, set: s })
+  }
+  if (p.cool > 0) out.push({ kind: 'cool', secs: p.cool, round: p.rounds, set: p.sets })
+  return out
+}
+const totalOf = (p: Plan) => segments(p).reduce((n, s) => n + s.secs, 0)
+const short = (s: number) => (s < 60 ? `${s}s` : s % 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s / 60} min`)
+const summary = (p: Plan) => [
+  `${p.rounds} round${p.rounds === 1 ? '' : 's'}`,
+  p.rest ? `${short(p.work)} on, ${short(p.rest)} off` : `${short(p.work)} each`,
+  p.sets > 1 ? `${p.sets} sets` : null,
+].filter(Boolean).join(', ')
+
+/** The whole workout as one bar, each phase in its colour. */
+function Timeline({ plan, h = 8, done = 0, light }: { plan: Plan; h?: number; done?: number; light?: boolean }) {
+  const segs = segments(plan), total = segs.reduce((n, s) => n + s.secs, 0) || 1
+  return (
+    <View style={{ height: h, borderRadius: h / 2, overflow: 'hidden', flexDirection: 'row', backgroundColor: light ? 'rgba(255,255,255,0.25)' : T.track }}>
+      {segs.map((s, i) => (
+        <View key={i} style={{ flex: s.secs / total, backgroundColor: light ? 'rgba(255,255,255,0.55)' : PHASE[s.kind].colour, marginRight: i < segs.length - 1 && segs.length < 60 ? 1 : 0 }} />
+      ))}
+      {done > 0 ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, done * 100)}%`, backgroundColor: light ? '#fff' : 'rgba(255,255,255,0.6)' }} /> : null}
+    </View>
+  )
+}
+
+// ── Home ──────────────────────────────────────────────────────────────────────
+type Mode = 'intervals' | 'rest' | 'heat'
 
 export default function Timer() {
   const nav = useNav()
   const upgrade = useUpgrade()
   const { pro } = usePro()
-  const [mode, setMode] = useState<Mode>('rest')
-  const go = (m: Mode) => (m !== 'heat' || pro ? setMode(m) : upgrade('Cold plunge and sauna'))
+  const [mode, setMode] = useState<Mode>('intervals')
+  const go = (m: Mode) => (m !== 'heat' || pro ? setMode(m) : upgrade('The cold plunge and sauna timer'))
   return (
     <Screen>
-      <Header title="Gym Timer" onSettings={() => nav.push(<Settings />)} />
-      {/* Training's switch (Warm-ups / Mobility / Correctives on Off day) */}
-      <Tabs items={[['rest', 'Rest'], ['intervals', 'Intervals'], ['heat', 'Plunge and sauna']] as [Mode, string][]} value={mode} onChange={go} locked={(k) => k === 'heat' && !pro} />
-      {mode === 'rest' ? <Rest /> : mode === 'intervals' ? <Intervals /> : <Heat />}
+      <Header title="Gym Timer" onSettings={() => nav.push(<Settings><TimerSettings /></Settings>)} />
+      <Tabs items={[['intervals', 'Intervals'], ['rest', 'Rest'], ['heat', 'Plunge and sauna']] as [Mode, string][]} value={mode} onChange={go} />
+      {mode === 'intervals' ? <Intervals /> : mode === 'rest' ? <Rest /> : <Heat />}
       <SoundRow />
     </Screen>
+  )
+}
+
+function Intervals() {
+  const nav = useNav()
+  const upgrade = useUpgrade()
+  const { pro } = usePro()
+  const [saved, setSaved] = useStore<Plan[]>('intervals', [])
+  const [pickId, setPickId] = useStore<string>('timerPick', 'tabata')
+  const [history] = useStore<Done[]>('timerHistory', [])
+  const all = [...saved, ...PRESETS]
+  const plan = all.find((p) => p.id === pickId) ?? PRESETS[0]
+  const mine = saved.some((p) => p.id === plan.id)
+  const edit = (p?: Plan) => (pro ? nav.push(<Editor plan={p} onSave={(np) => { setSaved((s) => [np, ...s.filter((x) => x.id !== np.id)]); setPickId(np.id) }} onDelete={p && saved.some((x) => x.id === p.id) ? () => { setSaved((s) => s.filter((x) => x.id !== p.id)); setPickId('tabata') } : undefined} />) : upgrade('Your own timers'))
+  const days = history.map((h) => h.day)
+  const weekStart = (() => { const d = new Date(); const dow = d.getDay(); return addDays(dayKey(), -(dow === 0 ? 6 : dow - 1)) })()
+  const week = history.filter((h) => h.day >= weekStart)
+  return (
+    <>
+      {/* The workout that's picked, ready to go */}
+      <View style={{ backgroundColor: T.card, borderRadius: 20, padding: 18, gap: 12, ...lift.card }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: C }}>{mine ? 'YOUR TIMER' : 'READY TO GO'}</Text>
+            <Text style={{ fontSize: 22, fontWeight: '800', color: T.ink, marginTop: 2 }} numberOfLines={2}>{plan.name}</Text>
+            <Text style={{ fontSize: 13.5, color: T.muted, marginTop: 2 }}>{summary(plan)}</Text>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={{ fontSize: 30, fontWeight: '800', color: T.ink, fontVariant: ['tabular-nums'] }}>{clock(totalOf(plan))}</Text>
+            <Text style={{ fontSize: 11.5, color: T.muted, fontWeight: '600' }}>total</Text>
+          </View>
+        </View>
+        <Timeline plan={plan} h={10} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          {(['ready', 'work', 'rest', 'setrest', 'cool'] as Kind[]).filter((k) => segments(plan).some((s) => s.kind === k)).map((k) => (
+            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <View style={{ width: 9, height: 9, borderRadius: 3, backgroundColor: PHASE[k].colour }} />
+              <Text style={{ fontSize: 12, color: T.muted, fontWeight: '600' }}>{PHASE[k].name}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}><Button title="Start" icon="Play" onPress={() => nav.push(<Run plan={plan} />)} /></View>
+          <TouchableOpacity onPress={() => edit(mine ? plan : { ...plan, id: uuid(), name: `My ${plan.name}` })} accessibilityRole="button" accessibilityLabel={mine ? 'Edit this timer' : 'Make your own from this one'}
+            style={{ width: 52, borderRadius: 12, borderWidth: 1.5, borderColor: C, alignItems: 'center', justifyContent: 'center', backgroundColor: T.card }}>
+            <Icon name="Pencil" size={19} colour={C} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <Label>Workouts</Label>
+      <View style={{ gap: 10 }}>
+        {saved.map((p) => <PlanRow key={p.id} plan={p} on={p.id === plan.id} onPress={() => setPickId(p.id)} />)}
+        {PRESETS.map((p) => <PlanRow key={p.id} plan={p} on={p.id === plan.id} onPress={() => setPickId(p.id)} />)}
+        <TouchableOpacity onPress={() => edit()} activeOpacity={0.85} accessibilityRole="button"
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tint(C, 0.5), backgroundColor: TINT }}>
+          <Icon name="Plus" size={18} colour={C} />
+          <Text style={{ fontSize: 15, fontWeight: '700', color: C }}>Build your own timer</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Label>Your training</Label>
+      <WeekStreak days={days} />
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Stat value={String(week.length)} label={`workout${week.length === 1 ? '' : 's'} this week`} />
+        <Stat value={clock(week.reduce((n, h) => n + h.secs, 0))} label="on the clock this week" />
+      </View>
+      {history.length ? (
+        <Card pad={6}>
+          {history.slice(0, 5).map((h, i, a) => (
+            <Row key={h.id} last={i === a.length - 1} style={{ paddingHorizontal: 12 }}>
+              <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Timer" size={17} colour={C} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14.5, fontWeight: '700', color: T.ink }} numberOfLines={1}>{h.name}</Text>
+                <Text style={{ fontSize: 12, color: T.muted }}>{niceDay(h.day, { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
+              </View>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: T.ink, fontVariant: ['tabular-nums'] }}>{clock(h.secs)}</Text>
+            </Row>
+          ))}
+        </Card>
+      ) : null}
+    </>
+  )
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: T.card, borderRadius: 16, padding: 14, ...lift.card }}>
+      <Text style={{ fontSize: 24, fontWeight: '800', color: T.ink, fontVariant: ['tabular-nums'] }}>{value}</Text>
+      <Text style={{ fontSize: 12.5, color: T.muted, fontWeight: '600', marginTop: 2 }}>{label}</Text>
+    </View>
+  )
+}
+
+function PlanRow({ plan, on, onPress }: { plan: Plan; on: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="radio" accessibilityState={{ selected: on }}
+      style={{ backgroundColor: T.card, borderRadius: 14, padding: 14, gap: 10, borderWidth: 2, borderColor: on ? C : 'transparent', ...lift.card }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 15.5, fontWeight: '800', color: T.ink }} numberOfLines={1}>{plan.name}</Text>
+          <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 1 }} numberOfLines={1}>{summary(plan)}</Text>
+        </View>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: on ? C : T.ink, fontVariant: ['tabular-nums'] }}>{clock(totalOf(plan))}</Text>
+      </View>
+      <Timeline plan={plan} h={6} />
+    </TouchableOpacity>
+  )
+}
+
+// ── Build your own (Plus) ─────────────────────────────────────────────────────
+function TimeStep({ label, sub, value, onChange, step, min, max = 3600 }: { label: string; sub?: string; value: number; onChange: (v: number) => void; step: number; min: number; max?: number }) {
+  const b = (n: number, icon: 'Minus' | 'Plus') => (
+    <TouchableOpacity onPress={() => onChange(Math.min(max, Math.max(min, value + n)))} accessibilityRole="button" accessibilityLabel={`${icon === 'Plus' ? 'More' : 'Less'} ${label}`}
+      style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: TINT, borderWidth: 1, borderColor: tint(C, 0.18), alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={18} colour={C} />
+    </TouchableOpacity>
+  )
+  return (
+    <Row>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink }}>{label}</Text>
+        {sub ? <Text style={{ fontSize: 12, color: T.muted }}>{sub}</Text> : null}
+      </View>
+      {b(-step, 'Minus')}
+      <Text style={{ minWidth: 62, textAlign: 'center', fontSize: 17, fontWeight: '800', color: T.ink, fontVariant: ['tabular-nums'] }}>{clock(value)}</Text>
+      {b(step, 'Plus')}
+    </Row>
+  )
+}
+
+function Editor({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: Plan) => void; onDelete?: () => void }) {
+  const nav = useNav()
+  const [p, setP] = useState<Plan>(plan ?? { id: uuid(), name: '', ready: 10, work: 30, rest: 15, rounds: 8, sets: 1, setRest: 60, cool: 0 })
+  const set = (k: keyof Plan) => (v: number) => setP((x) => ({ ...x, [k]: v }))
+  const save = () => { onSave({ ...p, name: p.name.trim() || summary(p) }); nav.pop() }
+  return (
+    <Screen>
+      <Back title={plan && onDelete ? 'Edit timer' : 'Your own timer'} />
+      <Field label="Name" value={p.name} onChange={(v) => setP({ ...p, name: v })} placeholder="Leg day finisher" />
+      <Card pad={14}>
+        <TimeStep label="Get ready" sub="Before the first round" value={p.ready} onChange={set('ready')} step={5} min={0} max={60} />
+        <TimeStep label="Work" value={p.work} onChange={set('work')} step={5} min={5} />
+        <TimeStep label="Rest" sub="Between rounds" value={p.rest} onChange={set('rest')} step={5} min={0} />
+        <Row>
+          <Text style={{ flex: 1, fontSize: 15, fontWeight: '700', color: T.ink }}>Rounds</Text>
+          <Stepper value={p.rounds} step={1} min={1} onChange={set('rounds')} />
+        </Row>
+        <Row last={p.sets <= 1}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink }}>Sets</Text>
+            <Text style={{ fontSize: 12, color: T.muted }}>Do all the rounds this many times</Text>
+          </View>
+          <Stepper value={p.sets} step={1} min={1} onChange={set('sets')} />
+        </Row>
+        {p.sets > 1 ? <TimeStep label="Rest between sets" value={p.setRest} onChange={set('setRest')} step={15} min={0} /> : null}
+      </Card>
+      <Card pad={14}>
+        <TimeStep label="Cool down" sub="At the end, if you want one" value={p.cool} onChange={set('cool')} step={30} min={0} />
+      </Card>
+      <Card style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>Total</Text>
+          <Text style={{ fontSize: 24, fontWeight: '800', color: T.ink, fontVariant: ['tabular-nums'] }}>{clock(totalOf(p))}</Text>
+        </View>
+        <Timeline plan={p} h={10} />
+      </Card>
+      <Button title="Save timer" icon="Check" onPress={save} />
+      {onDelete ? <Button title="Delete this timer" ghost colour="#D92B2B" onPress={() => { onDelete(); nav.pop() }} /> : null}
+    </Screen>
+  )
+}
+
+// ── Sounds ────────────────────────────────────────────────────────────────────
+const players = new Map<string, Promise<TimerSound>>()
+function play(id: string) {
+  if (Platform.OS === 'web' || id === 'none') return
+  if (!players.has(id)) players.set(id, loadTimerSound(id))
+  players.get(id)!.then(async (s) => { await s.setPositionAsync(0); await s.playAsync() }).catch(() => {})
+}
+function buzz(kind: 'light' | 'heavy') {
+  if (Platform.OS === 'web' || !getValue<boolean>('timerBuzz', true)) return
+  try {
+    const H = require('expo-haptics') as typeof import('expo-haptics')
+    H.impactAsync(kind === 'heavy' ? H.ImpactFeedbackStyle.Heavy : H.ImpactFeedbackStyle.Light).catch(() => {})
+  } catch {}
+}
+
+// Phone locked mid workout: each phase start comes as a notification (only if notifications are already on).
+const N = () => require('expo-notifications') as typeof import('expo-notifications')
+const AHEAD = 40
+async function scheduleAhead(list: { at: number; title: string; body: string }[]) {
+  if (Platform.OS === 'web') return
+  try {
+    const n = N()
+    if ((await n.getPermissionsAsync()).status !== 'granted') return
+    if (Platform.OS === 'android') await n.setNotificationChannelAsync('timer', { name: 'Timer', importance: n.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250, 120, 250] })
+    for (let i = 0; i < Math.min(AHEAD, list.length); i++) {
+      const x = list[i]
+      if (x.at <= Date.now() + 1000) continue
+      await n.scheduleNotificationAsync({ identifier: `gt-${i}`, content: { title: x.title, body: x.body, sound: 'default' }, trigger: { type: n.SchedulableTriggerInputTypes.DATE, date: new Date(x.at), channelId: 'timer' } as any })
+    }
+  } catch {}
+}
+async function cancelAhead() {
+  if (Platform.OS === 'web') return
+  try { const n = N(); await Promise.all(Array.from({ length: AHEAD }, (_, i) => n.cancelScheduledNotificationAsync(`gt-${i}`).catch(() => {}))) } catch {}
+}
+/** Ask once, on the first workout, so phase starts can come through with the phone locked. */
+async function askOnce() {
+  if (Platform.OS === 'web' || getValue<boolean>('timerAsked', false)) return
+  setValue('timerAsked', true)
+  try { const n = N(); const p = await n.getPermissionsAsync(); if (p.status !== 'granted' && p.canAskAgain) await n.requestPermissionsAsync() } catch {}
+}
+
+// ── The run screen ────────────────────────────────────────────────────────────
+function Run({ plan }: { plan: Plan }) {
+  const nav = useNav()
+  const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
+  const segs = useMemo(() => segments(plan), [plan])
+  const starts = useMemo(() => { let t = 0; return segs.map((s) => { const a = t; t += s.secs; return a }) }, [segs])
+  const total = starts.length ? starts[starts.length - 1] + segs[segs.length - 1].secs : 0
+  // Time is worked out from the clock, so it stays right if the phone is slow or locked.
+  const [base, setBase] = useState(0) // ms done before the last resume
+  const [since, setSince] = useState<number | null>(Date.now())
+  const [now, setNow] = useState(Date.now())
+  const [finished, setFinished] = useState(false)
+  const [confirmStop, setConfirmStop] = useState(false)
+  const elapsed = Math.min(total * 1000, base + (since != null ? now - since : 0))
+  let idx = 0
+  for (let i = 0; i < starts.length; i++) if (starts[i] * 1000 <= elapsed) idx = i
+  const seg = segs[idx]
+  const segEnd = (starts[idx] + seg.secs) * 1000
+  const left = Math.max(0, Math.ceil((segEnd - elapsed) / 1000))
+  const next = segs[idx + 1]
+  const paused = since == null
+  const ph = PHASE[seg.kind]
+  const fg = onColour(ph.colour)
+
+  useEffect(() => { setAwake(true); askOnce(); play('beep'); buzz('heavy'); return () => { setAwake(false); cancelAhead() } }, [])
+  useEffect(() => {
+    if (paused || finished) return
+    const t = setInterval(() => setNow(Date.now()), 100)
+    return () => clearInterval(t)
+  }, [paused, finished])
+
+  // Beeps: 3, 2, 1 before each phase ends, a new beep as the next starts, and their end sound at the finish.
+  const lastIdx = useRef(idx)
+  const lastLeft = useRef(left)
+  const countdown = getValue<boolean>('timerCount', true)
+  useEffect(() => {
+    if (finished) return
+    if (elapsed >= total * 1000 && total > 0) {
+      setFinished(true); setSince(null); beep(); cancelAhead()
+      setValue<Done[]>('timerHistory', (h) => [{ id: uuid(), day: dayKey(), name: plan.name, secs: total, rounds: plan.rounds * plan.sets }, ...h].slice(0, 300), [])
+      return
+    }
+    if (idx !== lastIdx.current) { lastIdx.current = idx; lastLeft.current = left; play('beep'); buzz('heavy'); return }
+    if (left !== lastLeft.current) {
+      lastLeft.current = left
+      if (countdown && left >= 1 && left <= 3 && !paused) { play('ping'); buzz('light') }
+    }
+  }, [idx, left, elapsed, finished])
+
+  // Locked phone: hand the phase starts to notifications, and take them back on return.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') { cancelAhead(); setNow(Date.now()); return }
+      if (paused || finished) return
+      const t0 = Date.now() - elapsed
+      const list = segs.slice(idx + 1).map((s, i) => ({ at: t0 + starts[idx + 1 + i] * 1000, title: PHASE[s.kind].name, body: phaseLine(s, plan) }))
+      list.push({ at: t0 + total * 1000, title: 'Workout done', body: `${plan.name}, ${clock(total)}. Nice work.` })
+      scheduleAhead(list)
+    })
+    return () => sub.remove()
+  }, [paused, finished, idx, elapsed])
+
+  const jump = (to: number) => {
+    const ms = Math.max(0, Math.min(total * 1000 - 1, to * 1000))
+    setBase(ms); setSince(paused ? null : Date.now()); setNow(Date.now())
+  }
+  const back = () => (elapsed - starts[idx] * 1000 > 2000 || idx === 0 ? jump(starts[idx]) : jump(starts[idx - 1]))
+  const fwd = () => (idx + 1 < segs.length ? jump(starts[idx + 1]) : jump(total - 0.001))
+  const toggle = () => { if (paused) { setSince(Date.now()); setNow(Date.now()) } else { setBase(elapsed); setSince(null) } }
+
+  if (finished) return <Finished plan={plan} total={total} onAgain={() => { nav.pop(); nav.push(<Run plan={plan} />) }} />
+
+  const digits = left < 60 ? String(left) : clock(left)
+  const big = Math.min(digits.length <= 2 ? width * 0.56 : width * 0.3, 260)
+  const glass = fg === '#FFFFFF' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.08)'
+  return (
+    <View style={{ flex: 1, backgroundColor: ph.colour, paddingTop: Math.max(insets.top, 20) + 8, paddingBottom: insets.bottom + 20, paddingHorizontal: 20 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <TouchableOpacity onPress={() => (confirmStop ? nav.pop() : (setConfirmStop(true), paused || toggle()))} hitSlop={10} accessibilityRole="button" accessibilityLabel="End workout"
+          style={{ height: 40, paddingHorizontal: confirmStop ? 14 : 0, width: confirmStop ? undefined : 40, borderRadius: 20, backgroundColor: glass, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}>
+          <Icon name="X" size={20} colour={fg} />
+          {confirmStop ? <Text style={{ color: fg, fontWeight: '800', fontSize: 14 }}>Tap again to end</Text> : null}
+        </TouchableOpacity>
+        <Text style={{ flex: 1, color: fg, opacity: 0.85, fontWeight: '700', fontSize: 15, textAlign: 'right' }} numberOfLines={1}>{plan.name}</Text>
+      </View>
+
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: fg, fontSize: 30, fontWeight: '900', letterSpacing: 6 }}>{paused ? 'PAUSED' : ph.name.toUpperCase()}</Text>
+        <Text style={{ color: fg, fontSize: big, lineHeight: big * 1.08, fontWeight: '900', letterSpacing: -2, fontVariant: ['tabular-nums'] }} accessibilityLiveRegion="polite">{digits}</Text>
+        {seg.kind === 'work' || seg.kind === 'rest' ? (
+          <Text style={{ color: fg, fontSize: 20, fontWeight: '800' }}>Round {seg.round} of {plan.rounds}{plan.sets > 1 ? `, set ${seg.set} of ${plan.sets}` : ''}</Text>
+        ) : seg.kind === 'setrest' ? (
+          <Text style={{ color: fg, fontSize: 20, fontWeight: '800' }}>Set {seg.set} of {plan.sets} done</Text>
+        ) : seg.kind === 'ready' ? (
+          <Text style={{ color: fg, fontSize: 20, fontWeight: '800' }}>{summary(plan)}</Text>
+        ) : null}
+        <View style={{ alignSelf: 'stretch', height: 6, borderRadius: 3, backgroundColor: glass, marginTop: 22, overflow: 'hidden' }}>
+          <View style={{ height: 6, backgroundColor: fg, width: `${Math.min(100, ((elapsed - starts[idx] * 1000) / (seg.secs * 1000)) * 100)}%` }} />
+        </View>
+      </View>
+
+      {next ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: glass, borderRadius: 16, padding: 14, marginBottom: 14 }}>
+          <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: PHASE[next.kind].colour, borderWidth: 2, borderColor: fg }} />
+          <Text style={{ color: fg, fontSize: 15, fontWeight: '700', flex: 1 }}>Next: {PHASE[next.kind].name}</Text>
+          <Text style={{ color: fg, fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{clock(next.secs)}</Text>
+        </View>
+      ) : (
+        <View style={{ backgroundColor: glass, borderRadius: 16, padding: 14, marginBottom: 14 }}>
+          <Text style={{ color: fg, fontSize: 15, fontWeight: '800', textAlign: 'center' }}>Last one. Finish strong.</Text>
+        </View>
+      )}
+
+      <Timeline plan={plan} h={8} done={elapsed / (total * 1000)} light={fg === '#FFFFFF'} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6, marginBottom: 18 }}>
+        <Text style={{ color: fg, opacity: 0.85, fontSize: 13, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{clock(Math.floor(elapsed / 1000))}</Text>
+        <Text style={{ color: fg, opacity: 0.85, fontSize: 13, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{clock(Math.max(0, total - Math.floor(elapsed / 1000)))} left</Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
+        <TouchableOpacity onPress={back} accessibilityRole="button" accessibilityLabel="Back a phase" style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: glass, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="SkipBack" size={24} colour={fg} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => { setConfirmStop(false); toggle() }} accessibilityRole="button" accessibilityLabel={paused ? 'Resume' : 'Pause'}
+          style={{ width: 92, height: 92, borderRadius: 46, backgroundColor: fg, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 }}>
+          <Icon name={paused ? 'Play' : 'Pause'} size={38} colour={ph.colour} fill={ph.colour} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={fwd} accessibilityRole="button" accessibilityLabel="Skip to the next phase" style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: glass, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="SkipForward" size={24} colour={fg} />
+        </TouchableOpacity>
+      </View>
+    </View>
+  )
+}
+const phaseLine = (s: Seg, p: Plan) => (s.kind === 'work' || s.kind === 'rest' ? `Round ${s.round} of ${p.rounds}${p.sets > 1 ? `, set ${s.set} of ${p.sets}` : ''}, ${clock(s.secs)}` : clock(s.secs))
+
+function Finished({ plan, total, onAgain }: { plan: Plan; total: number; onAgain: () => void }) {
+  const nav = useNav()
+  const [history] = useStore<Done[]>('timerHistory', [])
+  const count = history.length
+  return (
+    <Screen>
+      <Back title="Workout done" />
+      <View style={{ backgroundColor: T.card, borderRadius: 24, paddingVertical: 26, paddingHorizontal: 22, alignItems: 'center', gap: 10, ...lift.card }}>
+        <Tali pose="celebrate" h={130} />
+        <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink, textAlign: 'center' }}>Done. Nice work.</Text>
+        <Text style={{ fontSize: 15, color: T.muted, textAlign: 'center' }}>{plan.name}</Text>
+        <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 8 }}>
+          {[[clock(total), 'on the clock'], [String(plan.rounds * plan.sets), 'rounds'], [String(count), count === 1 ? 'workout so far' : 'workouts so far']].map(([v, l]) => (
+            <View key={l} style={{ flex: 1, backgroundColor: T.soft, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}>
+              <Text style={{ fontSize: 20, fontWeight: '800', color: C, fontVariant: ['tabular-nums'] }}>{v}</Text>
+              <Text style={{ fontSize: 11.5, color: T.muted, fontWeight: '600', marginTop: 2, textAlign: 'center' }}>{l}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+      <WeekStreak days={history.map((h) => h.day)} />
+      <Button title="Go again" icon="RotateCcw" ghost onPress={onAgain} />
+      <Button title="Done" onPress={nav.pop} />
+    </Screen>
+  )
+}
+
+// ── Settings for the timer ───────────────────────────────────────────────────
+function TimerSettings() {
+  const [count, setCount] = useStore<boolean>('timerCount', true)
+  const [buzzOn, setBuzz] = useStore<boolean>('timerBuzz', true)
+  const sw = (v: boolean, set: (v: boolean) => void) => <Switch value={v} onValueChange={set} trackColor={{ true: C, false: '#D6D3D1' }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />
+  return (
+    <>
+      <MenuRow icon="Bell" title="3, 2, 1 beeps" sub="Before each work and rest ends" right={sw(count, setCount)} />
+      <MenuRow icon="Vibrate" title="Buzz" sub="A buzz as each phase starts" right={sw(buzzOn, setBuzz)} />
+    </>
   )
 }
 
@@ -45,7 +494,7 @@ function SoundRow() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Volume2" size={18} colour={C} /></View>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink }}>Timer sound</Text>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink }}>Finish sound</Text>
           <Text style={{ fontSize: 12.5, color: T.muted }}>{TIMER_SOUNDS.find((x) => x.id === id)?.name ?? 'Chime'}</Text>
         </View>
         <Icon name="ChevronRight" size={18} colour={T.muted} />
@@ -58,7 +507,7 @@ function SoundPicker() {
   const [id, setId] = useStore<string>('sound', 'chime')
   return (
     <Screen>
-      <Back title="Timer sound" sub="Plays when a timer ends. Tap one to hear it." />
+      <Back title="Finish sound" sub="Plays when a timer ends. Tap one to hear it." />
       <Card pad={6}>
         {TIMER_SOUNDS.map((x, i) => (
           <Row key={x.id} last={i === TIMER_SOUNDS.length - 1} onPress={() => { setId(x.id); beep(x.id) }} style={{ paddingHorizontal: 12 }}>
@@ -73,34 +522,7 @@ function SoundPicker() {
   )
 }
 
-function Dial({ left, total, sub, colour = C }: { left: number; total: number; sub: string; colour?: string }) {
-  return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', height: 310 }}>
-      <View style={{ position: 'absolute' }}><Ring size={290} stroke={14} value={total ? left / total : 0} colour={colour} track={tint(colour, 0.15)} /></View>
-      <Text style={{ fontSize: 84, fontWeight: '800', color: T.ink, letterSpacing: -3, fontVariant: ['tabular-nums'] }}>{clock(left)}</Text>
-      <Text style={{ fontSize: 15, color: T.muted }}>{sub}</Text>
-    </View>
-  )
-}
-
-function Controls({ t }: { t: ReturnType<typeof useCountdown> }) {
-  return (
-    <View style={{ flexDirection: 'row', gap: 10 }}>
-      {[-15, 15].map((n) => (
-        <TouchableOpacity key={n} onPress={() => t.add(n)} style={{ flex: 1, paddingVertical: 14, borderRadius: 12, backgroundColor: T.card, borderWidth: 1.5, borderColor: C, alignItems: 'center' }}>
-          <Text style={{ color: C, fontWeight: '600', fontSize: 15 }}>{n > 0 ? '+' : '-'}{Math.abs(n)} s</Text>
-        </TouchableOpacity>
-      ))}
-      <TouchableOpacity onPress={() => (t.paused ? t.resume() : t.pause())} accessibilityLabel={t.paused ? 'Resume' : 'Pause'}
-        style={{ flex: 1, paddingVertical: 14, borderRadius: 12, backgroundColor: C, alignItems: 'center' }}>
-        <Icon name={t.paused ? 'Play' : 'Pause'} size={20} colour={ON} />
-      </TouchableOpacity>
-    </View>
-  )
-}
-
-/** Training's rest timer (src/engine/rest.tsx RestSheet): the bar, REST, the time in the app's colour,
- * 1m 1.5m 2m 3m 4m, then Start, Pause and Skip. */
+// ── Rest: Training's rest timer (src/engine/rest.tsx RestSheet) ───────────────
 function Rest() {
   const [secs, setSecs] = useStore<number>('restSecs', 120)
   const t = useCountdown()
@@ -149,41 +571,14 @@ function Rest() {
   )
 }
 
-function Intervals() {
-  const { pro } = usePro()
-  const upgrade = useUpgrade()
-  const [saved, setSaved] = useStore<Interval[]>('intervals', [])
-  const [pick, setPick] = useState<Interval>(PRESETS[0])
-  const [run, setRun] = useState<{ round: number; work: boolean } | null>(null)
-  const t = useCountdown(() => {
-    if (!run) return
-    if (run.work && pick.rest > 0) { setRun({ ...run, work: false }); t.start(pick.rest); return }
-    if (run.round < pick.rounds) { setRun({ round: run.round + 1, work: true }); t.start(pick.work); return }
-    setRun(null); beep()
-  })
-  const begin = () => { setRun({ round: 1, work: true }); t.start(pick.work) }
-  const all = [...PRESETS, ...saved]
-  return run ? (
-    <>
-      <Dial left={t.left} total={t.total} sub={`${run.work ? 'Work' : 'Rest'}, round ${run.round} of ${pick.rounds}`} colour={run.work ? C : '#2E9E5B'} />
-      <Controls t={t} />
-      <Button title="Stop" ghost onPress={() => { t.stop(); setRun(null) }} />
-    </>
-  ) : (
-    <>
-      <Card>
-        <H>{pick.name}</H>
-        <Row><Text style={{ flex: 1, color: T.ink }}>Work</Text><Stepper value={pick.work} step={5} min={5} suffix="s" onChange={(v) => (pro ? setPick({ ...pick, work: v }) : upgrade('Your own intervals'))} /></Row>
-        <Row><Text style={{ flex: 1, color: T.ink }}>Rest</Text><Stepper value={pick.rest} step={5} min={0} suffix="s" onChange={(v) => (pro ? setPick({ ...pick, rest: v }) : upgrade('Your own intervals'))} /></Row>
-        <Row last><Text style={{ flex: 1, color: T.ink }}>Rounds</Text><Stepper value={pick.rounds} step={1} min={1} onChange={(v) => (pro ? setPick({ ...pick, rounds: v }) : upgrade('Your own intervals'))} /></Row>
-        <P muted style={{ marginTop: 8 }}>Total {clock(pick.rounds * (pick.work + pick.rest))}</P>
-      </Card>
-      <Button title="Start" icon="Play" onPress={begin} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {all.map((p) => <Chip key={p.id} text={p.name} on={pick.id === p.id} onPress={() => setPick(p)} />)}
-        <Chip text="+ Save this one" locked={!pro} onPress={() => (pro ? setSaved((s) => [...s, { ...pick, id: uuid(), name: `${pick.work} on, ${pick.rest} off` }]) : upgrade('Saved timers'))} />
-      </View>
-    </>
+// ── Plunge and sauna (Plus) ───────────────────────────────────────────────────
+function Dial({ left, total, sub, colour = C }: { left: number; total: number; sub: string; colour?: string }) {
+  return (
+    <View style={{ alignItems: 'center', justifyContent: 'center', height: 310 }}>
+      <View style={{ position: 'absolute' }}><Ring size={290} stroke={14} value={total ? left / total : 0} colour={colour} track={tint(colour, 0.15)} /></View>
+      <Text style={{ fontSize: 84, fontWeight: '800', color: T.ink, letterSpacing: -3, fontVariant: ['tabular-nums'] }}>{clock(left)}</Text>
+      <Text style={{ fontSize: 15, color: T.muted }}>{sub}</Text>
+    </View>
   )
 }
 
@@ -199,7 +594,12 @@ function Heat() {
         {(['Cold plunge', 'Sauna'] as const).map((k) => <Chip key={k} text={k} on={kind === k} onPress={() => { setKind(k); setMins(k === 'Sauna' ? 15 : 3) }} />)}
       </View>
       <Dial left={t.active ? t.left : mins * 60} total={t.active ? t.total : mins * 60} sub={kind} colour={colour} />
-      {t.active ? <Controls t={t} /> : (
+      {t.active ? (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}><Button title={t.paused ? 'Resume' : 'Pause'} icon={t.paused ? 'Play' : 'Pause'} onPress={() => (t.paused ? t.resume() : t.pause())} /></View>
+          <View style={{ flex: 1 }}><Button title="Stop" ghost onPress={t.stop} /></View>
+        </View>
+      ) : (
         <>
           <Card style={{ alignItems: 'center' }}><Stepper value={mins} step={1} min={1} suffix="min" onChange={setMins} /></Card>
           <Button title="Start" icon="Play" onPress={() => t.start(mins * 60)} />
