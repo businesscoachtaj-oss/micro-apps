@@ -26,3 +26,7 @@ Totality Nutrition. Same Supabase project as the main apps (spqazfyxxhzizbtmxklr
   workouts aren't daily (`src/engine/streak.tsx`).
 - Free and Plus for each app are in `src/apps.json` (`free` and `paid`); a feature that is free in the main
   apps is free here too. Water, Learn to Lift, Sleep and Stretch are all free (`paid: null`).
+- Reminders and voice (5 Dec 2026): `src/engine/reminders.tsx` (a daily workout reminder in the workout apps, drink
+  reminders in Water, local notifications, free) and `src/engine/voice.ts` (the voice coach in the routine player and
+  challenge days, expo-speech, free, Settings switch). Builds before 5 Dec don't carry expo-speech, so the voice checks
+  for it and stays quiet there. Challenge days have Training's quick warm-up before and a mobility routine after.
