@@ -295,6 +295,7 @@ function WeightTab({ pro, onLocked }: { pro: boolean; onLocked: () => void }) {
   return (
     <View>
       <TrendGraph logs={logs} />
+      <BmiCard kg={last} />
       <Insights logs={logs} pro={pro} onLocked={onLocked} />
       {!showForm ? (
         <TouchableOpacity onPress={() => setShowForm(true)} activeOpacity={0.7} style={[{ backgroundColor: C, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginBottom: 24 }, lift.button(C)]}>
@@ -461,6 +462,73 @@ function Insights({ logs, pro, onLocked }: { logs: Weigh[]; pro: boolean; onLock
       {row('Change a week', perWeek != null ? `${perWeek > 0 ? '+' : ''}${perWeek.toFixed(1)} kg` : '-', perWeek != null && perWeek < 0 ? SUCCESS : perWeek ? ERROR : T.ink)}
       {row('Last 30 days, average', month != null ? `${month.toFixed(1)} kg` : '-')}
       {row('The 30 days before', monthBefore != null ? `${monthBefore.toFixed(1)} kg` : '-')}
+    </View>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// ADDED (5 Dec 2026, Taj said yes to the Leap Fitness comparison: Leap sells a BMI calculator as its own app).
+// Free. BMI from your latest weight and your height (saved on the phone), the WHO adult bands, and the
+// weight range that counts as a healthy BMI for your height. BMI can't tell muscle from fat, so it says so.
+const BANDS = [
+  { to: 18.5, name: 'Underweight', colour: '#60A5FA' },
+  { to: 25, name: 'Healthy weight', colour: '#22C55E' },
+  { to: 30, name: 'Overweight', colour: '#F59E0B' },
+  { to: 99, name: 'Obese', colour: '#EF4444' },
+]
+function BmiCard({ kg }: { kg: number | null }) {
+  const [heightCm, setHeightCm] = useStore<number | null>('heightCm', null)
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState('')
+  const saveHeight = () => { const n = parseFloat(text); if (n >= 100 && n <= 250) { setHeightCm(Math.round(n)); setEditing(false); setText('') } }
+  const box = { backgroundColor: T.card, borderRadius: 16, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card } as const
+  if (!heightCm || editing) {
+    return (
+      <View style={box}>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: T.ink }}>BMI</Text>
+        <Text style={{ fontSize: 13, color: T.muted, marginTop: 2, marginBottom: 10 }}>Add your height to see your BMI from your latest weight.</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TextInput value={text} onChangeText={setText} keyboardType="decimal-pad" placeholder="Height in cm" placeholderTextColor={T.muted}
+            style={{ flex: 1, borderWidth: 1, borderColor: '#E6E4E1', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: T.ink }} />
+          <TouchableOpacity onPress={saveHeight} activeOpacity={0.85} style={{ backgroundColor: C, borderRadius: 10, paddingHorizontal: 18, justifyContent: 'center' }} accessibilityRole="button">
+            <Text style={{ color: '#fff', fontWeight: '800' }}>Save</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    )
+  }
+  const m = heightCm / 100
+  const bmi = kg ? kg / (m * m) : null
+  const band = bmi ? BANDS.find((b) => bmi < b.to)! : null
+  const lo = Math.round(18.5 * m * m * 10) / 10, hi = Math.round(24.9 * m * m * 10) / 10
+  const pos = bmi ? Math.min(1, Math.max(0, (bmi - 15) / 25)) : 0
+  return (
+    <View style={box}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: T.ink, flex: 1 }}>BMI</Text>
+        <TouchableOpacity onPress={() => { setText(String(heightCm)); setEditing(true) }} hitSlop={8} accessibilityLabel="Change your height">
+          <Text style={{ fontSize: 13, color: C, fontWeight: '700' }}>{heightCm} cm</Text>
+        </TouchableOpacity>
+      </View>
+      {bmi && band ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
+            <Text style={{ fontSize: 30, fontWeight: '800', color: T.ink }}>{bmi.toFixed(1)}</Text>
+            <Text style={{ fontSize: 14, fontWeight: '800', color: band.colour }}>{band.name}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', marginTop: 10 }}>
+            {[[15, 18.5, BANDS[0].colour], [18.5, 25, BANDS[1].colour], [25, 30, BANDS[2].colour], [30, 40, BANDS[3].colour]].map(([a, b, c]) => (
+              <View key={String(a)} style={{ flex: (b as number) - (a as number), backgroundColor: c as string, opacity: 0.85 }} />
+            ))}
+          </View>
+          <View style={{ height: 14 }}>
+            <View style={{ position: 'absolute', left: `${pos * 100}%`, marginLeft: -6, top: 2, width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 8, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: T.ink }} />
+          </View>
+          <Text style={{ fontSize: 13, color: T.muted, lineHeight: 19 }}>A healthy BMI at your height is {lo} to {hi} kg. BMI is a rough guide for adults and can't tell muscle from fat.</Text>
+        </>
+      ) : (
+        <Text style={{ fontSize: 13, color: T.muted, marginTop: 4 }}>Log your weight to see your BMI.</Text>
+      )}
     </View>
   )
 }
