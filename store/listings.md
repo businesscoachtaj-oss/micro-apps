@@ -335,6 +335,7 @@ Free:
 • All 30 days of the easier version
 • Streaks, badges and the day 30 badge
 • A warm-up and a stretch every day
+• Log what you actually did on every set
 • A voice coach that talks you through it
 
 Push-ups Plus, A$1.99 a month:
@@ -358,6 +359,7 @@ Free:
 • All 30 days of the easier version
 • Streaks, badges and the day 30 badge
 • A warm-up and a stretch every day
+• Log what you actually did on every set
 • A voice coach that talks you through it
 
 Plank Plus, A$1.99 a month:
@@ -381,6 +383,7 @@ Free:
 • All 30 days of the easier version
 • Streaks, badges and the day 30 badge
 • A warm-up and a stretch every day
+• Log what you actually did on every set
 • A voice coach that talks you through it
 
 Squats Plus, A$1.99 a month:
@@ -404,6 +407,7 @@ Free:
 • All 30 days of the easier version
 • Streaks, badges and the day 30 badge
 • A warm-up and a stretch every day
+• Log what you actually did on every set
 • A voice coach that talks you through it
 
 Abs Plus, A$1.99 a month:
@@ -454,7 +458,7 @@ Free:
 
 Home Workout Plus, A$1.99 a month:
 • How hard to push each set
-• New weights worked out after every workout
+• New rep targets worked out after every workout
 • Sets that change with how you recover
 
 Made in Australia by Totality, the team behind Totality Training. Sign in to keep your history safe with your Totality account. No ads.
@@ -546,6 +550,7 @@ Free:
 • All 30 days of the easier version
 • Streaks, badges and the day 30 badge
 • A warm-up and a stretch every day
+• Log what you actually did on every set
 • A voice coach that talks you through it
 
 Arms Plus, A$1.99 a month:
@@ -592,6 +597,7 @@ Free:
 • All 30 days of the easier version
 • Streaks, badges and the day 30 badge
 • A warm-up and a stretch every day
+• Log what you actually did on every set
 • A voice coach that talks you through it
 
 Splits Plus, A$1.99 a month:
