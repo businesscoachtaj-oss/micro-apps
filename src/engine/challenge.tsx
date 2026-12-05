@@ -2,7 +2,7 @@
 // Each builds a little every day with a rest day each week. All 30 days of the easier version are free
 // (Taj, 5 Dec 2026), and so are the streak, its badges and the day 30 badge; the standard and harder
 // versions come with the upgrade. A warm-up before and a stretch after each day are free.
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useExerciseMedia } from '../account'
 import { dayKey } from '../day'
@@ -17,6 +17,7 @@ import { tierColour, useStreak } from './streak'
 import { tap } from './beep'
 import { Demo } from './workout'
 import { RoutinePlayer } from './player'
+import { countdown, quiet, say } from './voice'
 import R from '../data/routines.json'
 import { APP } from '../variant'
 
@@ -168,13 +169,17 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
   const x = plan.sets[at]
   const all = done.every(Boolean)
   const count = done.filter(Boolean).length
+  // The voice coach (src/engine/voice.ts): the set, the last three seconds of a hold, rest and what's next.
+  useEffect(() => { countdown(hold.left, hold.running) }, [hold.left, hold.running])
+  useEffect(() => { if (x) say(`${x.move}. Set 1. ${amountLong(x)}`); return () => quiet() }, [])
   function next() {
     tap()
     hold.stop()
     const marked = done.map((v, i) => (i === at ? true : v))
     setDone(marked)
     const n = marked.findIndex((v) => !v)
-    if (n !== -1) { setAt(n); timer.start(60) }
+    if (n !== -1) { setAt(n); timer.start(60); say(`Rest. Next, set ${n + 1}. ${plan.sets[n].move}, ${amountLong(plan.sets[n])}`) }
+    else say(`Day ${day} done. Nice work.`)
   }
   const secs = x?.unit === 'secs'
   return (
@@ -191,7 +196,7 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
             </Text>
           </View>
           {!all ? (
-            secs && !hold.active ? <PillButton icon="Play" text="Start" onPress={() => hold.start(x.amount * (x.each ? 2 : 1))} />
+            secs && !hold.active ? <PillButton icon="Play" text="Start" onPress={() => { say('Go'); hold.start(x.amount * (x.each ? 2 : 1)) }} />
               : secs ? <PillButton icon="Check" text="Done" onPress={next} />
               : <PillButton icon="Check" text="Done" onPress={next} />
           ) : null}

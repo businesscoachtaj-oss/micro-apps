@@ -7,6 +7,7 @@ import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
 import { useStore } from './store'
 import { DrinkRemindersCard, WORKOUT_REMINDER_APPS, WorkoutReminderCard } from './engine/reminders'
+import { hasVoice } from './engine/voice'
 import { AppIcon, Back, BigLink, Button, C, Card, Field, H, Icon, MenuRow, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
 
 const PRIVACY = 'https://totality360.com.au/privacy'
@@ -197,6 +198,16 @@ export function SignIn() {
 
 /** Settings, laid out like Training's (livewell app/training/me.tsx): your account, your plan, this app's
  * own settings, the big app, and About. */
+// The voice coach (src/engine/voice.ts) talks through timed workouts in these apps. Only builds that carry
+// expo-speech show the switch.
+const VOICE_APPS = new Set(['seven', 'stretch', 'pushups', 'plank', 'squats', 'abs', 'learn'])
+function VoiceRow() {
+  const [on, setOn] = useStore<boolean>('voice', true)
+  return (
+    <MenuRow icon="Volume2" title="Voice coach" sub="Says each move and its time, counts down and calls rest"
+      right={<Switch value={on} onValueChange={setOn} trackColor={{ true: C, false: '#D6D3D1' }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />} />
+  )
+}
 // Apps with Nutrition's daily streak, so they get its 7:30pm streak reminder (src/engine/streak.tsx).
 const DAILY_STREAK = new Set(['water', 'protein', 'habits', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs'])
 /** Nutrition's Settings switch: "Streak reminder at 7:30pm". */
@@ -248,6 +259,12 @@ export function Settings({ children }: { children?: React.ReactNode }) {
           {WORKOUT_REMINDER_APPS.has(APP.id) ? <WorkoutReminderCard /> : null}
           {APP.id === 'water' ? <DrinkRemindersCard /> : null}
           {DAILY_STREAK.has(APP.id) ? <StreakReminderRow /> : null}
+        </>
+      ) : null}
+      {VOICE_APPS.has(APP.id) && hasVoice() ? (
+        <>
+          <Section>Workouts</Section>
+          <VoiceRow />
         </>
       ) : null}
       {children ? <><Section>{APP.short}</Section>{children}</> : null}

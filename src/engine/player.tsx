@@ -4,12 +4,13 @@
 // Done), the list of moves that tick off as you go (tap one to jump to it), and the Finish button fixed at
 // the bottom ("Finish and save", or "Finish, 3 of 10 done"). Timed holds count down and move on by
 // themselves (the other side first). restSecs adds a short rest between timed moves (7 Minute's 10 seconds),
-// shown in the same card in green.
-import React, { useState } from 'react'
+// shown in the same card in green. The voice coach talks you through it (src/engine/voice.ts).
+import React, { useEffect, useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { clock, useCountdown } from './countdown'
 import { tap } from './beep'
+import { countdown, quiet, say, spoken } from './voice'
 import { Back, C, Icon, Screen, T, lift } from '../kit'
 
 export type PlayMove = { name: string; amount: string; how?: string; secs?: number; sides?: boolean }
@@ -29,15 +30,19 @@ export function RoutinePlayer({ title, sub, moves, restSecs, onFinish, footerNot
   const all = done.every(Boolean)
   const count = done.filter(Boolean).length
 
+  // The voice coach (src/engine/voice.ts): the move and its time, the last three seconds, rest and what's next.
+  useEffect(() => { countdown(hold.left, hold.running) }, [hold.left, hold.running])
+  useEffect(() => () => quiet(), [])
   function startMove(i: number, s = 0) {
     setResting(false)
     setAt(i); setSide(s)
     const m = moves[i]
+    if (m) say(s ? 'Other side' : `${m.name}. ${spoken(m.amount, m.secs)}${m.sides && m.secs ? ' each side' : ''}`)
     if (m?.secs) hold.start(m.secs)
   }
   function ended() {
     if (resting) { startMove(at); return }
-    if (cur?.sides && side === 0) { setSide(1); hold.start(cur.secs!); return }
+    if (cur?.sides && side === 0) { setSide(1); say('Other side'); hold.start(cur.secs!); return }
     next(true)
   }
   function next(fromTimer = false) {
@@ -46,12 +51,13 @@ export function RoutinePlayer({ title, sub, moves, restSecs, onFinish, footerNot
     const marked = done.map((v, i) => (i === at ? true : v))
     setDone(marked)
     const n = marked.findIndex((v, i) => i > at && !v) !== -1 ? marked.findIndex((v, i) => i > at && !v) : marked.findIndex((v) => !v)
-    if (n === -1) { setAuto(false); setResting(false); return }
+    if (n === -1) { setAuto(false); setResting(false); say('All done. Nice work.'); return }
     if (fromTimer && auto && moves[n].secs) {
-      if (restSecs) { setAt(n); setSide(0); setResting(true); hold.start(restSecs) } else startMove(n)
+      if (restSecs) { setAt(n); setSide(0); setResting(true); say(`Rest. Next, ${moves[n].name}`); hold.start(restSecs) } else startMove(n)
       return
     }
     setAt(n); setSide(0); setResting(false)
+    say(`Next, ${moves[n].name}. ${spoken(moves[n].amount, moves[n].secs)}`)
   }
   function goTo(i: number) { hold.stop(); setResting(false); setAt(i); setSide(0) }
   const start = () => { setAuto(true); startMove(at, side) }
