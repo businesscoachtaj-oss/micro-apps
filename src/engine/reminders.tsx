@@ -1,7 +1,8 @@
 // src/engine/reminders.tsx: daily reminders on the phone (local notifications, no push server, no account).
 // ADDED (5 Dec 2026, Taj said yes to the Leap Fitness comparison: every Leap workout app has a reminder and
 // both Leap water apps are built around drink reminders). Free in every app, the same as Nutrition's streak
-// reminder. expo-notifications is already in every build, so this goes out as a phone update.
+// reminder. The apps with a reminder carry the notification permission from builds made after 5 Dec 2026
+// (app.config.js NOTIFY); builds before that blocked it outside Habits, so reminders need each app's next build.
 //   Workout reminder: one a day at the time picked in Settings (the plan apps, challenges, 7 Minute, Stretch,
 //   Learn to Lift and the new plan apps).
 //   Drink reminders (Water): every 1 to 3 hours between a start and an end time.
@@ -12,6 +13,21 @@ import { C, Icon, T, lift } from '../kit'
 import { APP } from '../variant'
 
 const native = Platform.OS !== 'web'
+
+// The first builds of these apps (5 Dec 2026, Android build number up to the one shown) were made before the
+// notification permission was allowed outside Habits, so on Android 13 and later they can't show a reminder.
+// Those builds hide the reminder settings rather than show a switch that does nothing; their next build has it.
+const BLOCKED_UP_TO: Record<string, number> = { water: 4, ppl: 2, upperlower: 2, fullbody: 2, strength: 2, pushups: 2, squats: 2, abs: 2 }
+export function canNotify(): boolean {
+  if (!native) return false
+  if (Platform.OS !== 'android' || Number(Platform.Version) < 33) return true
+  const upTo = BLOCKED_UP_TO[APP.id]
+  if (!upTo) return true
+  try {
+    const A = require('expo-application') as typeof import('expo-application')
+    return Number(A.nativeBuildVersion) > upTo
+  } catch { return true }
+}
 let channelReady = false
 const N = () => require('expo-notifications') as typeof import('expo-notifications')
 

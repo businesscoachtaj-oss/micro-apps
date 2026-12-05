@@ -6,7 +6,7 @@ import { BIG } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
 import { useStore } from './store'
-import { DrinkRemindersCard, WORKOUT_REMINDER_APPS, WorkoutReminderCard } from './engine/reminders'
+import { DrinkRemindersCard, WORKOUT_REMINDER_APPS, WorkoutReminderCard, canNotify } from './engine/reminders'
 import { hasVoice } from './engine/voice'
 import { AppIcon, Back, BigLink, Button, C, Card, Field, H, Icon, MenuRow, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
 
@@ -253,7 +253,7 @@ export function Settings({ children }: { children?: React.ReactNode }) {
           {!pro ? <MenuRow icon="RotateCcw" title={STRIPE_PAY ? 'Already paid? Check again' : 'Restore a purchase'} onPress={() => restorePro()} /> : null}
         </>
       ) : null}
-      {DAILY_STREAK.has(APP.id) || WORKOUT_REMINDER_APPS.has(APP.id) ? (
+      {(DAILY_STREAK.has(APP.id) || WORKOUT_REMINDER_APPS.has(APP.id)) && (canNotify() || Platform.OS === 'web') ? (
         <>
           <Section>Reminders</Section>
           {WORKOUT_REMINDER_APPS.has(APP.id) ? <WorkoutReminderCard /> : null}

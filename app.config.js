@@ -17,15 +17,20 @@ const extraPlugins = {
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
   ],
   body: [['expo-image-picker', { photosPermission: 'Progress uses your photos so you can add progress photos.', cameraPermission: 'Progress uses the camera so you can take progress photos.' }]],
-  habits: [['expo-notifications', { color: '#6C3483' }]],
 }
+// Apps with a reminder: Nutrition's streak reminder (daily streak apps), the workout reminder or Water's drink
+// reminders (src/engine/reminders.tsx). They need notifications; the others don't ask for them.
+// CHANGED (5 Dec 2026): was Habits only, which blocked the new reminders on Android 13 and later.
+const NOTIFY = ['habits', 'water', 'protein', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs', 'ppl', 'upperlower', 'fullbody', 'strength', 'learn', 'homeworkout', 'dumbbell', 'glutes']
+const notify = NOTIFY.includes(id)
+if (app && notify) extraPlugins[app.id] = [...(extraPlugins[app.id] || []), ['expo-notifications', { color: app.colour || '#6C3483' }]]
 
 // Each app only asks for what it uses. The shared libraries would otherwise add the camera, storage and
 // notifications to every app. Android pays through Stripe, never Google Play billing (Taj, 5 Dec 2026).
 const blocked = [
   'android.permission.RECORD_AUDIO', 'com.android.vending.BILLING',
   ...(id === 'body' ? [] : ['android.permission.CAMERA', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE']),
-  ...(id === 'habits' ? [] : ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED']),
+  ...(notify ? [] : ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED']),
 ]
 
 module.exports = () => ({
