@@ -1,4 +1,5 @@
-// Protein Tracker. CHANGED (5 Dec 2026, Taj: the micro apps keep the main apps' standards): a copy of
+// Protein Tracker. Protein only (Taj, 5 Dec 2026: "if it's protein then it should be protein only"): no
+// calories, carbs or fat anywhere on screen. That is what Totality Nutrition is for. The look is
 // Totality Nutrition's Food Log (totalitynutrition-1 app/(tabs)/food-log.tsx): Copy Yesterday, the day
 // arrows, the day's card, Breakfast / Lunch / Dinner / Snack with the round + button and "Tap to add food",
 // each food's P / C / F line with the two step delete, "Save breakfast as a meal", Saved Meals and the
@@ -8,7 +9,8 @@
 // Free, as in Nutrition: logging, the goal, every past day and up to 10 saved meals
 // (totalitynutrition-1 lib/freeTier.ts FREE_SAVED_MEALS). Plus: unlimited saved meals and the protein
 // trend (Nutrition's 7-Day Average and the last 2 weeks, which are on Nutrition's paid Insights).
-// Food saves to food_logs (the same table as Totality Nutrition) once signed in.
+// Food saves to food_logs (the same table as Totality Nutrition) once signed in. The calories, carbs and fat
+// of a food from the list still save with it (never shown here), so the day is right if they move to Nutrition.
 import React, { useMemo, useState } from 'react'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import Svg, { Line as SvgLine, Rect, Text as SvgText } from 'react-native-svg'
@@ -31,7 +33,7 @@ const MEALS: { type: MealType; label: string; icon: 'Sun' | 'CloudSun' | 'Moon' 
 ]
 const mealLabel = (m: MealType) => MEALS.find((x) => x.type === m)!.label
 // Nutrition's macro colours.
-const PROTEIN = '#E74C3C', CARBS = '#3498DB', FAT = '#F39C12', ERROR = '#E74C3C', BORDER = '#E5E5E5'
+const ERROR = '#E74C3C', BORDER = '#E5E5E5'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const parse = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12) }
@@ -97,7 +99,7 @@ export default function Protein() {
           <DayArrow dir={1} off={!(selected < today)} onPress={() => setSelected(addDays(selected, 1))} />
         </View>
 
-        {/* The day's card (Nutrition's macro card, protein first) */}
+        {/* The day's card (Nutrition's day card, protein only) */}
         <View style={[card, { padding: 20 }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 12 }}>
             <View>
@@ -110,19 +112,8 @@ export default function Protein() {
               <Text style={{ fontSize: 11, color: T.muted }}>of {goal}g</Text>
             </View>
           </View>
-          <View style={{ height: 8, backgroundColor: T.bg, borderRadius: 999, overflow: 'hidden', marginBottom: 16 }}>
+          <View style={{ height: 8, backgroundColor: T.bg, borderRadius: 999, overflow: 'hidden' }}>
             <View style={{ height: 8, borderRadius: 999, width: `${Math.min(100, (protein / goal) * 100)}%`, backgroundColor: C }} />
-          </View>
-          <View style={{ flexDirection: 'row', backgroundColor: '#F8F8F8', borderRadius: 10, padding: 10, ...lift.tile }}>
-            {[[fmt(totals.kcal), 'cal', T.ink], [`${Math.round(totals.carbs)}g`, 'carbs', CARBS], [`${Math.round(totals.fat)}g`, 'fat', FAT]].map(([v, l, c], i) => (
-              <React.Fragment key={l}>
-                {i ? <View style={{ width: 1, backgroundColor: BORDER, marginVertical: 2 }} /> : null}
-                <View style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: c }}>{v}</Text>
-                  <Text style={{ fontSize: 9, color: T.muted, fontWeight: '600', textTransform: 'uppercase', marginTop: 1 }}>{l}</Text>
-                </View>
-              </React.Fragment>
-            ))}
           </View>
           {left > 0 && isToday ? (
             <Text style={{ fontSize: 13, color: T.muted, marginTop: 12, lineHeight: 19 }}>
@@ -144,6 +135,7 @@ export default function Protein() {
                     <Icon name={m.icon} size={16} colour={C} />
                   </View>
                   <Text style={{ fontSize: 16, fontWeight: '700', color: T.ink }}>{m.label}</Text>
+                  {items.length ? <Text style={{ fontSize: 13, fontWeight: '700', color: C }}>{fmt(t.protein, t.protein < 10 ? 1 : 0)}g</Text> : null}
                 </View>
                 <TouchableOpacity onPress={() => addFood(m.type)} accessibilityRole="button" accessibilityLabel={`Add food to ${m.label}`}
                   style={{ borderRadius: 999, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: C }}>
@@ -152,23 +144,12 @@ export default function Protein() {
               </View>
               {items.length ? (
                 <>
-                  <View style={{ flexDirection: 'row', backgroundColor: '#F8F8F8', borderRadius: 10, padding: 10, marginBottom: 8, ...lift.tile }}>
-                    {[[`${Math.round(t.protein)}g`, 'protein', PROTEIN], [fmt(t.kcal), 'cal', T.ink], [`${Math.round(t.carbs)}g`, 'carbs', CARBS], [`${Math.round(t.fat)}g`, 'fat', FAT]].map(([v, l, c], i) => (
-                      <React.Fragment key={l}>
-                        {i ? <View style={{ width: 1, backgroundColor: BORDER, marginVertical: 2 }} /> : null}
-                        <View style={{ flex: 1, alignItems: 'center' }}>
-                          <Text style={{ fontSize: 13, fontWeight: '700', color: c }}>{v}</Text>
-                          <Text style={{ fontSize: 9, color: T.muted, fontWeight: '600', textTransform: 'uppercase', marginTop: 1 }}>{l}</Text>
-                        </View>
-                      </React.Fragment>
-                    ))}
-                  </View>
                   <View style={{ ...card, borderRadius: 14, overflow: 'hidden' }}>
                     {items.map((e) => (
                       <View key={e.id} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: BORDER }}>
                         <View style={{ flex: 1, marginRight: 12 }}>
                           <Text style={{ fontSize: 14, fontWeight: '600', color: T.ink, marginBottom: 2 }} numberOfLines={1}>{e.name}</Text>
-                          <Text style={{ fontSize: 11, color: T.muted }}>{Math.round(e.grams)}g · P: {Math.round(e.protein)} · C: {Math.round(e.carbs)} · F: {Math.round(e.fat)}</Text>
+                          <Text style={{ fontSize: 11, color: T.muted }}>{Math.round(e.grams)}g</Text>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <Text style={{ fontSize: 15, fontWeight: '700', color: C }}>{fmt(e.protein, e.protein < 10 ? 1 : 0)}g</Text>
@@ -246,7 +227,7 @@ function Trend({ entries, goal, pro, onLocked }: { entries: Entry[]; goal: numbe
     )
   }
   const week = lastDays(7).map((d) => entries.filter((e) => e.day === d)).filter((xs) => xs.length)
-  const avg = (k: 'protein' | 'kcal' | 'carbs' | 'fat') => (week.length ? Math.round(week.reduce((s, xs) => s + sum(xs)[k], 0) / week.length) : 0)
+  const avg = (k: 'protein') => (week.length ? Math.round(week.reduce((s, xs) => s + sum(xs)[k], 0) / week.length) : 0)
   const days = lastDays(14)
   const vals = days.map((d) => sum(entries.filter((e) => e.day === d)).protein)
   const top = Math.max(goal * 1.2, ...vals)
@@ -261,16 +242,9 @@ function Trend({ entries, goal, pro, onLocked }: { entries: Entry[]; goal: numbe
             <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink, flex: 1 }}>7-Day Average</Text>
             <Text style={{ fontSize: 12, color: T.muted, fontWeight: '600' }}>{week.length} days logged</Text>
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' }}>
-            {[[`${avg('protein')}g`, 'protein', PROTEIN], [fmt(avg('kcal')), 'cal/day', T.ink], [`${avg('carbs')}g`, 'carbs', CARBS], [`${avg('fat')}g`, 'fat', FAT]].map(([v, l, c], i) => (
-              <View key={l} style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {i ? <View style={{ width: 1, height: 36, backgroundColor: BORDER }} /> : null}
-                <View style={{ alignItems: 'center', paddingHorizontal: 8 }}>
-                  <Text style={{ fontSize: 18, fontWeight: '800', color: c }}>{v}</Text>
-                  <Text style={{ fontSize: 11, color: T.muted, fontWeight: '600', marginTop: 2 }}>{l}</Text>
-                </View>
-              </View>
-            ))}
+          <View style={{ alignItems: 'center' }}>
+            <Text style={{ fontSize: 34, fontWeight: '900', color: C }}>{avg('protein')}g</Text>
+            <Text style={{ fontSize: 12, color: T.muted, fontWeight: '600', marginTop: 2 }}>protein a day</Text>
           </View>
           <Text style={{ fontSize: 12, color: T.muted, textAlign: 'center', marginTop: 12, fontWeight: '500' }}>
             {avg('protein') >= goal ? 'vs goal: on track' : `vs goal: ${goal - avg('protein')}g a day under`}
@@ -333,7 +307,7 @@ function AddFood({ meal, day }: { meal: MealType; day: string }) {
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink, marginBottom: 2 }}>{f.name}</Text>
               {f.brand ? <Text style={{ fontSize: 12, color: C, fontWeight: '600', marginBottom: 2 }}>{f.brand}</Text> : null}
-              <Text style={{ fontSize: 11, color: T.muted }}>{fmt(f.kcal)} cal · {fmt(f.p, 1)}p · {fmt(f.carbs, 1)}c · {fmt(f.fat, 1)}f per 100g</Text>
+              <Text style={{ fontSize: 12, color: T.muted }}><Text style={{ fontWeight: '800', color: C }}>{fmt(f.p, 1)}g protein</Text> in 100g</Text>
             </View>
             <View style={{ alignItems: 'flex-end', marginLeft: 12 }}>
               <Text style={{ fontSize: 14, fontWeight: '700', color: T.ink }}>{f.serve}g</Text>
@@ -378,14 +352,8 @@ function Serving({ food, meal, day, manual }: { food: Food; meal: MealType; day:
         <View style={{ gap: 10 }}>
           <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 1 }}>FOOD</Text>
           <TextInput value={name} onChangeText={setName} placeholder="Food name" placeholderTextColor={T.muted} style={box} />
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {([['p', 'Protein (g)'], ['kcal', 'Calories'], ['carbs', 'Carbs (g)'], ['fat', 'Fat (g)']] as const).map(([key, label]) => (
-              <View key={key} style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, marginBottom: 4 }}>{label}</Text>
-                <TextInput value={m[key]} onChangeText={(t) => setM({ ...m, [key]: t })} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={T.muted} style={box} />
-              </View>
-            ))}
-          </View>
+          <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 1, marginTop: 4 }}>PROTEIN IN WHAT YOU ATE (G)</Text>
+          <TextInput value={m.p} onChangeText={(t) => setM({ ...m, p: t })} keyboardType="decimal-pad" placeholder="e.g. 30" placeholderTextColor={T.muted} style={box} />
         </View>
       ) : null}
       <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 1 }}>SERVING SIZE</Text>
@@ -409,11 +377,9 @@ function Serving({ food, meal, day, manual }: { food: Food; meal: MealType; day:
       ) : null}
       <View style={{ backgroundColor: T.card, borderRadius: 14, padding: 18, borderWidth: 2, borderColor: C, ...lift.card }}>
         <Text style={{ fontSize: 12, fontWeight: '700', color: C, marginBottom: 14 }}>Your serving ({Math.round(g)}g)</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-          <View style={{ alignItems: 'center' }}><Text style={{ fontSize: 28, fontWeight: '900', color: PROTEIN }}>{fmt(macros.protein, 1)}g</Text><Text style={{ fontSize: 10, color: T.muted, marginTop: 3 }}>protein</Text></View>
-          <View style={{ alignItems: 'center' }}><Text style={{ fontSize: 20, fontWeight: '800', color: T.ink }}>{macros.kcal}</Text><Text style={{ fontSize: 10, color: T.muted, marginTop: 3 }}>cal</Text></View>
-          <View style={{ alignItems: 'center' }}><Text style={{ fontSize: 20, fontWeight: '800', color: CARBS }}>{fmt(macros.carbs, 1)}g</Text><Text style={{ fontSize: 10, color: T.muted, marginTop: 3 }}>carbs</Text></View>
-          <View style={{ alignItems: 'center' }}><Text style={{ fontSize: 20, fontWeight: '800', color: FAT }}>{fmt(macros.fat, 1)}g</Text><Text style={{ fontSize: 10, color: T.muted, marginTop: 3 }}>fat</Text></View>
+        <View style={{ alignItems: 'center' }}>
+          <Text style={{ fontSize: 44, fontWeight: '900', color: C }}>{fmt(macros.protein, 1)}g</Text>
+          <Text style={{ fontSize: 12, color: T.muted, marginTop: 2, fontWeight: '600' }}>protein</Text>
         </View>
       </View>
       <TouchableOpacity onPress={add} activeOpacity={0.85} disabled={!(g > 0) || !name.trim()}
