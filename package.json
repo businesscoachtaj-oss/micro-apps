@@ -38,7 +38,8 @@
     "react-native-web": "~0.21.4"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eas-build-post-install": "node scripts/eas-post-install.js"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
