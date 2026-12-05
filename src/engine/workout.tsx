@@ -108,7 +108,9 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
     const row = log[ex][s]
     set(ex, s, { done: true, reps: row.reps || firstNum(list[ex].reps) })
     tap()
-    timer.start(list[ex].rest || 90)
+    // FIX (6 Dec 2026): no rest timer after the last set of the workout, so nothing sits over Finish.
+    const left = Object.entries(log).some(([e, rows]) => rows.some((r, i) => !(Number(e) === ex && i === s) && !r.done && !r.skipped))
+    if (left) timer.start(list[ex].rest || 90)
   }
   const all = Object.values(log).flat()
   const totalSets = all.length

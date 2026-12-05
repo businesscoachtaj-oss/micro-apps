@@ -209,7 +209,8 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
     setDone(marked)
     const n = marked.findIndex((v) => !v)
     if (n !== -1) { setAt(n); timer.start(60); say(`Rest. Next, set ${n + 1}. ${plan.sets[n].move}, ${amountLong(plan.sets[n])}`) }
-    else say(`Day ${day} done. Nice work.`)
+    // FIX (6 Dec 2026): the last set closes the rest timer, which was left covering the Finish button.
+    else { timer.skip(); say(`Day ${day} done. Nice work.`) }
   }
   const secs = x?.unit === 'secs'
   return (
@@ -219,7 +220,8 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 16, backgroundColor: C }}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: 'rgba(255,255,255,0.9)' }} numberOfLines={2}>
-              {all ? 'ALL DONE' : `${x.move.toUpperCase()} · SET ${at + 1} OF ${plan.sets.length}`}
+              {/* CHANGED (6 Dec 2026): the move only, like the routine player; the set number is in the header above. */}
+              {all ? 'ALL DONE' : x.move.toUpperCase()}
             </Text>
             <Text style={{ fontSize: 40, fontWeight: '800', color: '#fff', letterSpacing: -1, fontVariant: ['tabular-nums'] }}>
               {all ? `${count} of ${plan.sets.length}` : secs ? clock(hold.active ? hold.left : x.amount * (x.each ? 2 : 1)) : `${x.amount} reps`}
