@@ -7,11 +7,19 @@ import type * as I from './icons'
 type Point = [keyof typeof I, string, string]
 export type Welcome = { tag: string; points: Point[] }
 
-const PLAN_POINTS = (weeks: string): Point[] => [
+const PLAN_POINTS = (weeks: string, swap = 'swap any exercise for one your gym has.'): Point[] => [
   ['ClipboardList', 'The whole plan, free', `${weeks} of sessions that build week to week.`],
   ['CirclePlay', 'How to for every exercise', 'Form cues, your history and a rest timer on every one.'],
-  ['Repeat', 'Warm-ups and swaps', 'Warm up properly, and swap any exercise for one your gym has.'],
+  ['Repeat', 'Warm-ups and swaps', `Warm up properly, and ${swap}`],
   ['Trophy', 'New bests, celebrated', 'Tali cheers every finished workout and every PR.'],
+]
+
+// The 30 day challenges: the first point says what the 30 days are, the rest are the same in each.
+const CHALLENGE_POINTS = (first: Point, coach = 'Counts you through every set, with a rest timer between.'): Point[] => [
+  first,
+  ['Activity', 'Warm up and cool down', 'A quick warm-up before and a stretch after, every day.'],
+  ['Volume2', 'A voice coach', coach],
+  ['Flame', 'Streaks and badges', 'Keep the run going all the way to day 30.'],
 ]
 
 export const WELCOME: Record<string, Welcome> = {
@@ -116,6 +124,60 @@ export const WELCOME: Record<string, Welcome> = {
       ['Search', 'Search by ingredient', 'Got chicken and rice? Find what to make.'],
       ['Flame', 'Lighter versions', 'About 500 calories a serve, same great meals.'],
       ['ShoppingCart', 'Meal plan and shopping list', 'A week of meals and the list to buy them, with Plus.'],
+    ],
+  },
+  pushups: {
+    tag: 'Thirty days to more push-ups, a little each day.',
+    points: CHALLENGE_POINTS(['Calendar', 'A 30 day plan', 'Your push-ups build each day, with a rest day each week.']),
+  },
+  plank: {
+    tag: 'Hold a longer plank, one day at a time.',
+    points: CHALLENGE_POINTS(['Calendar', 'A 30 day plan', 'Three holds a day, from about 20 seconds to nearly 2 minutes.'], 'Counts down every hold, with a rest timer between.'),
+  },
+  squats: {
+    tag: 'Thirty days of squats, a few more each day.',
+    points: CHALLENGE_POINTS(['Calendar', 'A 30 day plan', 'Bodyweight squats that build each day, with a rest day each week.']),
+  },
+  abs: {
+    tag: 'Thirty days of core work, four moves a day.',
+    points: CHALLENGE_POINTS(['Calendar', 'A new mix each week', 'Crunches, planks, dead bugs and more, building over 30 days.']),
+  },
+  arms: {
+    tag: 'Thirty days of arm training at home, with a chair.',
+    points: CHALLENGE_POINTS(['Calendar', 'A 30 day plan', 'Dips, close grip and pike push-ups, building each day.']),
+  },
+  splits: {
+    tag: 'Thirty days of stretching towards the splits.',
+    points: CHALLENGE_POINTS(['Calendar', 'Front and side split days', 'Holds that get a little longer as the days go on.'], 'Counts down every hold, with a rest timer between.'),
+  },
+  seven: {
+    tag: 'A full body workout in 7 minutes.',
+    points: [
+      ['Timer', '12 moves, 7 minutes', '30 seconds each with 10 seconds rest, using a chair and a wall.'],
+      ['Volume2', 'A voice coach', 'Calls every move and counts you down.'],
+      ['Repeat', 'Two versions free', 'Full body and no jumping. Abs, legs and upper body with Plus.'],
+      ['Flame', 'A workout streak', 'Your history and badges as you go.'],
+    ],
+  },
+  homeworkout: { tag: 'Bodyweight plans for home, no equipment needed.', points: PLAN_POINTS('8 to 10 weeks', 'swap any exercise for another that needs no kit.') },
+  dumbbell: { tag: 'Plans for a pair of dumbbells and a bench.', points: PLAN_POINTS('8 to 10 weeks', 'swap any exercise for one that needs only dumbbells.') },
+  glutes: { tag: 'Glute focused plans for the gym or dumbbells.', points: PLAN_POINTS('8 to 10 weeks', 'swap any exercise for one that suits your kit.') },
+  fasting: {
+    tag: 'A simple fasting timer that counts up to your goal.',
+    points: [
+      ['Timer', 'Start in one tap', 'Pick 13:11, 14:10 or 16:8 and start when you finish eating.'],
+      ['Bell', 'Told when you are done', 'A reminder on your phone when your fast reaches its goal.'],
+      ['Calendar', 'Every fast kept', 'Your past fasts, with a fasting streak.'],
+      ['Info', 'Check with your doctor first', 'If you are pregnant or breastfeeding, have diabetes, are under 18 or have had an eating disorder.'],
+    ],
+  },
+  walking: {
+    tag: '12 weeks of interval walks, three a week.',
+    points: [
+      ['Route', 'A 12 week plan', 'Walks that get a little longer and faster as you go.'],
+      ['Volume2', 'A voice coach', 'Calls each change of pace, so you can keep walking.'],
+      ['Bell', 'A daily reminder', 'At the time you pick, only if you want it.'],
+      ['Flame', 'A week streak', 'Every week with a walk counts towards it.'],
     ],
   },
 }

@@ -218,7 +218,7 @@ function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number
         <Back title={`Day ${day}`} sub={all ? 'All sets done' : `Set ${at + 1} of ${plan.sets.length}`} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 16, backgroundColor: C }}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: 'rgba(255,255,255,0.9)' }} numberOfLines={1}>
+            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: 'rgba(255,255,255,0.9)' }} numberOfLines={2}>
               {all ? 'ALL DONE' : `${x.move.toUpperCase()} · SET ${at + 1} OF ${plan.sets.length}`}
             </Text>
             <Text style={{ fontSize: 40, fontWeight: '800', color: '#fff', letterSpacing: -1, fontVariant: ['tabular-nums'] }}>

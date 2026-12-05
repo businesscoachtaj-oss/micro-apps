@@ -70,7 +70,7 @@ export function RoutinePlayer({ title, sub, moves, restSecs, onFinish, footerNot
         <Back title={title} sub={sub ?? (all ? 'All done' : `Move ${at + 1} of ${moves.length}`)} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 16, backgroundColor: resting ? REST : C }}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: 'rgba(255,255,255,0.9)' }} numberOfLines={1}>{label}</Text>
+            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: 'rgba(255,255,255,0.9)' }} numberOfLines={2}>{label}</Text>
             <Text style={{ fontSize: 40, fontWeight: '800', color: '#fff', letterSpacing: -1, fontVariant: ['tabular-nums'] }} numberOfLines={1}>{big}</Text>
           </View>
           {!all && cur ? (cur.secs || resting ? (

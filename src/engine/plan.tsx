@@ -193,8 +193,9 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
             {Array.from({ length: 7 }, (_, i) => <View key={i} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i < Math.min(7, stats.streakWeeks) ? STREAK : '#EDEDED' }} />)}
           </View>
         </View>
-        {/* FIX (5 Dec 2026): bodyweight plans have nothing to weigh, so they count sets instead of "0 kg lifted". */}
-        {prog.kit === 'none' ? (
+        {/* FIX (5 Dec 2026): bodyweight plans have nothing to weigh, so they count sets instead of "0 kg lifted".
+            FIX (6 Dec 2026): so does any week where only bodyweight sets were logged (Side Plank, Dead Bug), in any plan. */}
+        {prog.kit === 'none' || (stats.volumeKg === 0 && stats.sets > 0) ? (
           <View style={mini}>
             <Icon name="Check" size={16} colour={C} />
             <Text style={miniText}>{stats.sets} {stats.sets === 1 ? 'set' : 'sets'} done this week</Text>
@@ -223,14 +224,14 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink }}>{it.name}</Text>
-                <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 1 }}>{it.sets} x {it.reps}{rir && it.effort ? `. ${rirText(rir[it.effort])}` : ''}</Text>
+                <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 1 }}>{it.sets} x {it.reps}{rir && it.effort && rir[it.effort] != null ? `. ${rirText(rir[it.effort])}` : ''}</Text>
               </View>
               {last?.sets[0]?.kg ? <Text style={{ fontSize: 12.5, color: T.muted }}>Last <Text style={{ fontWeight: '700', color: T.ink }}>{last.sets[0].kg} kg</Text></Text> : null}
             </Row>
           )
         })}
       </Card>
-      {prog.progression && pro ? <Card><H>How to progress</H><P>{prog.progression}</P></Card> : null}
+      {prog.progression && pro ? <Card><H>How to progress</H><P>{prog.progression[0].toUpperCase() + prog.progression.slice(1)}</P></Card> : null}
     </Screen>
   )
 }

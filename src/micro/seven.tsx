@@ -60,12 +60,12 @@ export default function Seven() {
           const on = r.key === pick.key
           return (
             <TouchableOpacity key={r.key} onPress={() => (lock ? upgrade(`The ${r.name.toLowerCase()} version`) : setPick(r.key))} activeOpacity={0.85} accessibilityRole="button" accessibilityState={{ selected: on }}
-              style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: on ? 2 : 1, borderColor: on ? C : 'rgba(39,38,38,0.04)', backgroundColor: lock ? '#F7F8FA' : T.card }}>
+              style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: on ? 2 : 1, borderColor: on ? C : 'rgba(39,38,38,0.04)', backgroundColor: T.card }}>
               <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: on ? C : T.bg, alignItems: 'center', justifyContent: 'center' }}>
-                {lock ? <Icon name="Lock" size={14} colour={T.muted} /> : <Text style={{ fontSize: 13, fontWeight: '800', color: on ? '#fff' : T.ink }}>{i + 1}</Text>}
+                <Text style={{ fontSize: 13, fontWeight: '800', color: on ? '#fff' : T.ink }}>{i + 1}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 16, fontWeight: '800', color: lock ? T.muted : T.ink }}>{r.name}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '800', color: T.ink }}>{r.name}</Text>
                 <Text style={{ fontSize: 13, color: T.muted, marginTop: 2 }}>{r.blurb}</Text>
               </View>
               {r.free ? <View style={{ backgroundColor: '#E8F8F0', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}><Text style={{ fontSize: 10.5, fontWeight: '800', color: '#2ECC71' }}>FREE</Text></View> : null}
