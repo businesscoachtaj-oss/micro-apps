@@ -16,20 +16,27 @@ const extraPlugins = {
     'react-native-health-connect',
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
   ],
-  body: [['expo-image-picker', { photosPermission: 'Progress uses your photos so you can add progress photos.', cameraPermission: 'Progress uses the camera so you can take progress photos.' }]],
+  // Progress photos come from the photo library only, so no camera permission.
+  body: [['expo-image-picker', { photosPermission: 'My Progress uses your photos so you can add progress photos.', cameraPermission: false, microphonePermission: false }]],
 }
 // Apps with a reminder: Nutrition's streak reminder (daily streak apps), the workout reminder or Water's drink
 // reminders (src/engine/reminders.tsx). They need notifications; the others don't ask for them.
 // CHANGED (5 Dec 2026): was Habits only, which blocked the new reminders on Android 13 and later.
 const NOTIFY = ['habits', 'water', 'protein', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs', 'ppl', 'upperlower', 'fullbody', 'strength', 'learn', 'homeworkout', 'dumbbell', 'glutes']
 const notify = NOTIFY.includes(id)
-if (app && notify) extraPlugins[app.id] = [...(extraPlugins[app.id] || []), ['expo-notifications', { color: app.colour || '#6C3483' }]]
+if (app && notify) extraPlugins[app.id] = [...(extraPlugins[app.id] || []), ['expo-notifications', { color: app.colour || '#6C3483', icon: `./assets/icons/${app.id}-notif.png` }]]
+// Only Sleep plays sound with the screen off (Android's media playback service, iPhone's background audio).
+// Declaring it in the other apps would need a Play Console foreground service declaration they can't justify.
+const backgroundAudio = id === 'sleep' || id === 'review'
 
 // Each app only asks for what it uses. The shared libraries would otherwise add the camera, storage and
 // notifications to every app. Android pays through Stripe, never Google Play billing (Taj, 5 Dec 2026).
+// CHANGED (5 Dec 2026, checked with expo prebuild for every app): SYSTEM_ALERT_WINDOW (draw over other apps) and
+// the camera are never used, and Body only needs storage on Android 12 and older (the photo picker needs none after).
 const blocked = [
-  'android.permission.RECORD_AUDIO', 'com.android.vending.BILLING',
-  ...(id === 'body' ? [] : ['android.permission.CAMERA', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE']),
+  'android.permission.RECORD_AUDIO', 'com.android.vending.BILLING', 'android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.CAMERA',
+  ...(backgroundAudio ? [] : ['android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK']),
+  ...(id === 'body' ? [] : ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE']),
   ...(notify ? [] : ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED']),
 ]
 
@@ -56,7 +63,13 @@ module.exports = () => ({
     blockedPermissions: blocked,
   },
   web: { bundler: 'metro', output: 'single' }, // review screenshots only
-  plugins: ['expo-router', 'expo-audio', ...((app && extraPlugins[app.id]) || [])],
+  plugins: [
+    'expo-router',
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: backgroundAudio }],
+    // expo-image-picker is installed for Body, and Expo adds its camera and photo wording to every app unless told not to.
+    ...(id === 'body' ? [] : [['expo-image-picker', { cameraPermission: false, photosPermission: false, microphonePermission: false }]]),
+    ...((app && extraPlugins[app.id]) || []),
+  ],
   runtimeVersion: { policy: 'appVersion' },
   ...(EAS_PROJECT_ID ? { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } } : {}),
   extra: { app: id, ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}) },

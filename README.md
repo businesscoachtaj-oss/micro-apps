@@ -30,3 +30,9 @@ Totality Nutrition. Same Supabase project as the main apps (spqazfyxxhzizbtmxklr
   reminders in Water, local notifications, free) and `src/engine/voice.ts` (the voice coach in the routine player and
   challenge days, expo-speech, free, Settings switch). Builds before 5 Dec don't carry expo-speech, so the voice checks
   for it and stays quiet there. Challenge days have Training's quick warm-up before and a mobility routine after.
+- Permissions (checked 5 Dec 2026 with `expo prebuild` for all 20, Android and iPhone): every app has internet, vibrate
+  and audio settings only, plus notifications in the 15 apps with a reminder (white symbol icons in
+  `assets/icons/<id>-notif.png`), storage on Android 12 and older in Body, step reading in Steps, and background audio
+  in Sleep only. Draw over other apps, the camera, the microphone, Google Play billing and the media service are
+  blocked everywhere else (`app.config.js`).
+
