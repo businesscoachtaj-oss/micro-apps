@@ -88,7 +88,8 @@ function weekStats(history: Session[]) {
   const sameTimeLastWeek = addDays(today, -7)
   const last = Math.round(vol(history.filter((x) => x.day >= addDays(monday, -7) && x.day <= sameTimeLastWeek)))
   const volChange = last > 0 ? Math.round(((volumeKg - last) / last) * 100) : null
-  return { todayNum, doneDays, streakWeeks, volumeKg, volChange }
+  const sets = thisWeek.reduce((n, x) => n + x.exercises.reduce((m, e) => m + e.sets.length, 0), 0)
+  return { todayNum, doneDays, streakWeeks, volumeKg, volChange, sets }
 }
 
 export function sessionsFor(p: Prog, week: number) {
@@ -190,11 +191,19 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
             {Array.from({ length: 7 }, (_, i) => <View key={i} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i < Math.min(7, stats.streakWeeks) ? STREAK : '#EDEDED' }} />)}
           </View>
         </View>
-        <View style={mini}>
-          <Icon name="Dumbbell" size={16} colour={C} />
-          <Text style={miniText}>{tonnes(stats.volumeKg)} lifted this week</Text>
-          {stats.volChange != null && stats.volumeKg > 0 ? <Text style={{ marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: stats.volChange < 0 ? T.muted : SUCCESS }}>{stats.volChange >= 0 ? '+' : ''}{stats.volChange}% on last week</Text> : null}
-        </View>
+        {/* FIX (5 Dec 2026): bodyweight plans have nothing to weigh, so they count sets instead of "0 kg lifted". */}
+        {prog.kit === 'none' ? (
+          <View style={mini}>
+            <Icon name="Check" size={16} colour={C} />
+            <Text style={miniText}>{stats.sets} {stats.sets === 1 ? 'set' : 'sets'} done this week</Text>
+          </View>
+        ) : (
+          <View style={mini}>
+            <Icon name="Dumbbell" size={16} colour={C} />
+            <Text style={miniText}>{tonnes(stats.volumeKg)} lifted this week</Text>
+            {stats.volChange != null && stats.volumeKg > 0 ? <Text style={{ marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: stats.volChange < 0 ? T.muted : SUCCESS }}>{stats.volChange >= 0 ? '+' : ''}{stats.volChange}% on last week</Text> : null}
+          </View>
+        )}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: TINT, borderRadius: 12, padding: 10, marginTop: 10 }}>
           <Tali pose="head" h={32} />
           <Text style={{ flex: 1, fontSize: 13, color: T.ink, fontWeight: '600', lineHeight: 18 }}>{taliLine}</Text>
