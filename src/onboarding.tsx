@@ -213,14 +213,28 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       <Button title="Save your history" onPress={() => { finish(); nav.push(<SignIn />) }} />
       <TouchableOpacity onPress={finish} style={{ alignItems: 'center', paddingVertical: 6 }} accessibilityRole="button"><Text style={{ fontSize: 15, fontWeight: '700', color: T.muted }}>Skip for now</Text></TouchableOpacity>
     </>}>
-      <View style={{ alignItems: 'center', gap: 14, marginTop: 18 }}>
-        <MovingTali pose="thumbs" h={140} />
-        <Text style={{ fontSize: 24, fontWeight: '800', color: T.ink, textAlign: 'center' }} accessibilityRole="header">Keep your history safe</Text>
-        <Text style={{ fontSize: 15, color: T.muted, textAlign: 'center', lineHeight: 21 }}>
-          Everything saves on this phone. With a free Totality account it's kept safe if you change phones, and it's all there in {BIG[APP.big].name} too.
-        </Text>
-        <Text style={{ fontSize: 13, color: T.muted, textAlign: 'center' }}>Free, no card needed. You can do it later in Settings.</Text>
+      {/* CHANGED (6 Dec 2026, Taj): laid out like the welcome, with what an account does, not one paragraph. */}
+      <View style={{ alignItems: 'center', gap: 10, marginTop: short ? 0 : 10 }}>
+        <MovingTali pose="thumbs" h={short ? 96 : 130} />
+        <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink, textAlign: 'center' }} accessibilityRole="header">Keep your history safe</Text>
+        <Text style={{ fontSize: 15, fontWeight: '600', color: T.muted, textAlign: 'center', lineHeight: 21 }}>Everything saves on this phone already. A free Totality account adds:</Text>
       </View>
+      <View style={{ gap: short ? 10 : 16, marginTop: short ? 4 : 10 }}>
+        {([
+          ['Shield', 'Safe if you change phones', 'Sign in on a new phone and it is all there.'],
+          ['Repeat', `There in ${BIG[APP.big].name} too`, 'One account works in every Totality app.'],
+          ['User', 'Free, no card', 'An email and a password, nothing else.'],
+        ] as const).map(([icon, title, line]) => (
+          <View key={title} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={22} colour={C} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: T.ink }}>{title}</Text>
+              <Text style={{ fontSize: 13, fontWeight: '500', color: T.muted, lineHeight: 18, marginTop: 1 }}>{line}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
+      <Text style={{ fontSize: 13, color: T.muted, textAlign: 'center', marginTop: 6 }}>You can do it any time later in Settings.</Text>
     </Page>
   )
 }

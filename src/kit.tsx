@@ -299,7 +299,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, suffix }: { value:
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       {b(-step, 'Minus')}
-      <Text style={{ minWidth: 64, textAlign: 'center', fontSize: 18, fontWeight: '700', color: T.ink }}>{value}{suffix ? ` ${suffix}` : ''}</Text>
+      <Text style={{ minWidth: 64, textAlign: 'center', fontSize: 18, fontWeight: '700', color: T.ink }}>{value >= 1000 ? value.toLocaleString('en-AU') : value}{suffix ? ` ${suffix}` : ''}</Text>
       {b(step, 'Plus')}
     </View>
   )

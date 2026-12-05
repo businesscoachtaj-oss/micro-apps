@@ -213,7 +213,7 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
                       <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, borderRadius: 12, paddingVertical: 5, paddingHorizontal: 4, backgroundColor: done ? '#EFFAF3' : 'transparent', opacity: r.skipped ? 0.5 : 1 }}>
                         <Text style={{ width: 28, height: 28, lineHeight: 28, borderRadius: 14, overflow: 'hidden', textAlign: 'center', fontSize: 13, fontWeight: '800', color: done ? '#fff' : '#6B6B6B', backgroundColor: done ? SUCCESS : T.bg }}>{s + 1}</Text>
                         <Cell flex={0.7} value={r.kg} placeholder="-" done={done} editable={!r.done && !r.skipped} onChange={(v) => set(ex, s, { kg: v })} />
-                        <Cell flex={0.7} value={r.reps} placeholder={it.reps} done={done} editable={!r.done && !r.skipped} onChange={(v) => set(ex, s, { reps: v })} />
+                        <Cell flex={0.7} value={r.reps} placeholder={it.reps.match(/^[\d-]+/)?.[0] ?? it.reps} done={done} editable={!r.done && !r.skipped} onChange={(v) => set(ex, s, { reps: v })} />
                         <Cell flex={0.5} value={r.rpe} placeholder="-" done={done} editable={!r.done && !r.skipped} onChange={(v) => set(ex, s, { rpe: v })} />
                         <View style={{ width: SET_ACTIONS_W, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
                           {done ? (

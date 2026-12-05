@@ -121,11 +121,7 @@ export default function Habits() {
                 <Text style={{ fontSize: 11, fontWeight: '800', color: T.muted, letterSpacing: 1 }}>TODAY</Text>
                 <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink }}>{doneToday} of {habits.length} <Text style={{ fontSize: 15, fontWeight: '600', color: T.muted }}>done</Text></Text>
               </View>
-              {best > 1 ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: TINT }}>
-                  <Icon name="Flame" size={16} colour={C} /><Text style={{ fontSize: 13, fontWeight: '800', color: C }}>{best} day streak</Text>
-                </View>
-              ) : null}
+              {/* CHANGED (6 Dec 2026): the Habit Streak card under this is the one streak number, so two different ones don't show. */}
             </View>
             <View style={{ height: 10, borderRadius: 5, marginTop: 14, overflow: 'hidden', backgroundColor: TINT }}>
               <View style={{ height: '100%', borderRadius: 5, backgroundColor: C, width: `${(doneToday / habits.length) * 100}%` }} />
@@ -165,7 +161,7 @@ export default function Habits() {
                 const on = done.includes(s.id)
                 return (
                   <View key={s.id} style={[rowStyle, i > 0 && rowBorder]}>
-                    <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: TINT }}><Icon name="Circle" size={16} colour={C} /></View>
+                    <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: TINT }}><Icon name="Pill" size={17} colour={C} /></View>
                     <TouchableOpacity style={{ flex: 1 }} onPress={() => setEdit({ habit: s, kind: 'supplement' })} activeOpacity={0.7} accessibilityLabel={`Change ${s.name}`}>
                       <Text style={{ fontSize: 16, fontWeight: '700', color: on ? T.muted : T.ink }}>{s.name}{s.dose ? <Text style={{ fontSize: 14, fontWeight: '600', color: T.muted }}>{`  ${s.dose}`}</Text> : null}</Text>
                       {s.detail ? <Text style={{ fontSize: 13, color: T.muted, marginTop: 2 }}>{s.detail}</Text> : null}

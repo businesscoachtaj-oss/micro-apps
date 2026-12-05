@@ -165,12 +165,15 @@ function Intervals() {
         </TouchableOpacity>
       </View>
 
-      <Label>Your training</Label>
-      <WeekStreak days={days} />
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Stat value={String(week.length)} label={`workout${week.length === 1 ? '' : 's'} this week`} />
-        <Stat value={clock(week.reduce((n, h) => n + h.secs, 0))} label="on the clock this week" />
-      </View>
+      {/* The week streak and totals once there's a workout to count (zeros on a first open look bleak). */}
+      {history.length ? (<>
+        <Label>Your training</Label>
+        <WeekStreak days={days} />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Stat value={String(week.length)} label={`workout${week.length === 1 ? '' : 's'} this week`} />
+          <Stat value={clock(week.reduce((n, h) => n + h.secs, 0))} label="on the clock this week" />
+        </View>
+      </>) : null}
       {history.length ? (
         <Card pad={6}>
           {history.slice(0, 5).map((h, i, a) => (

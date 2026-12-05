@@ -283,22 +283,22 @@ function RecipeSheet({ recipe, startLite, onClose, onPicked }: { recipe: Cookboo
               <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#F1F2F4' }}>
                 <TouchableOpacity onPress={() => (!pro ? locked('Favourites') : setFavs((f) => (saved ? f.filter((x) => x !== recipe.id) : [...f, recipe.id])))} activeOpacity={0.85}
                   accessibilityLabel={!pro ? 'Save to favourites, on Protein Meals Plus' : saved ? 'Remove from favourites' : 'Save to favourites'}
-                  style={[outline, !pro ? { backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: BORDER } : { borderWidth: 1.5, borderColor: C, backgroundColor: '#fff' }]}>
-                  <Icon name={!pro ? 'Lock' : saved ? 'Check' : 'Bookmark'} size={!pro ? 14 : 16} colour={!pro ? LOCKED : C} />
-                  <Text style={{ color: !pro ? LOCKED : C, fontSize: 14, fontWeight: '800' }}>{saved && pro ? 'Saved' : 'Save to favourites'}</Text>
+                  style={[outline, { borderWidth: 1.5, borderColor: C, backgroundColor: '#fff' }]}>
+                  {/* CHANGED (6 Dec 2026, Taj): the same buttons for everyone, no grey locks; without Plus a tap shows what Plus adds. */}
+                  <Icon name={saved && pro ? 'Check' : 'Bookmark'} size={16} colour={C} />
+                  <Text style={{ color: C, fontSize: 14, fontWeight: '800' }}>{saved && pro ? 'Saved' : 'Save to favourites'}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => (!pro ? locked('Meal plans') : setPlanOpen(true))} activeOpacity={0.85}
                   accessibilityLabel={!pro ? 'Add to meal plan, on Protein Meals Plus' : 'Add to meal plan'}
-                  style={[outline, !pro ? { backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: BORDER } : { backgroundColor: C, ...lift.button(C) }]}>
-                  <Icon name={!pro ? 'Lock' : 'Calendar'} size={!pro ? 14 : 16} colour={!pro ? LOCKED : '#fff'} />
-                  <Text style={{ color: !pro ? LOCKED : '#fff', fontSize: 14, fontWeight: '800' }}>Add to meal plan</Text>
+                  style={[outline, { backgroundColor: C, ...lift.button(C) }]}>
+                  <Icon name="Calendar" size={16} colour="#fff" />
+                  <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Add to meal plan</Text>
                 </TouchableOpacity>
               </View>
-              {!pro ? <Text style={{ fontSize: 12, color: T.muted, textAlign: 'center', marginTop: 8, paddingHorizontal: 20 }}>Meal plans, shopping lists and favourites are on Protein Meals Plus.</Text> : null}
               <TouchableOpacity onPress={addToShopping} accessibilityLabel={!pro ? 'Add to shopping list, on Protein Meals Plus' : 'Add ingredients to shopping list'}
                 style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12, paddingVertical: 6 }}>
-                <Icon name={!pro ? 'Lock' : 'ShoppingCart'} size={!pro ? 14 : 15} colour={!pro ? LOCKED : C} />
-                <Text style={{ color: !pro ? LOCKED : C, fontWeight: '700', fontSize: 14 }}>Add to shopping list</Text>
+                <Icon name="ShoppingCart" size={15} colour={C} />
+                <Text style={{ color: C, fontWeight: '700', fontSize: 14 }}>Add to shopping list</Text>
               </TouchableOpacity>
             </>
           )}

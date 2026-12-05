@@ -122,7 +122,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
   const stats = weekStats(history)
   const doneToday = history[0]?.day === dayKey()
   const left = sessions.length - progress.done.length
-  const taliLine = doneToday ? `That is today done. ${left > 0 && !weekDone ? `${left} more to go this week.` : 'That is the week finished. Rest up.'}` : 'Beat last time by one rep somewhere.'
+  const taliLine = !history.length ? 'Your first workout is ready. Pick weights that feel easy and learn the moves.' : doneToday ? `That is today done. ${left > 0 && !weekDone ? `${left} more to go this week.` : 'That is the week finished. Rest up.'}` : 'Beat last time by one rep somewhere.'
 
   const start = () => {
     if (locked) return upgrade()
@@ -184,6 +184,8 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
             )
           })}
         </View>
+        {/* CHANGED (6 Dec 2026, Taj): the streak and kg rows wait for the first workout (zeros on day one look bleak). */}
+        {history.length ? (<>
         <View style={mini} accessibilityLabel={`${stats.streakWeeks} week streak`}>
           <Icon name="Flame" size={16} colour={STREAK} />
           <Text style={miniText}>{stats.streakWeeks} week streak</Text>
@@ -201,9 +203,10 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
           <View style={mini}>
             <Icon name="Dumbbell" size={16} colour={C} />
             <Text style={miniText}>{tonnes(stats.volumeKg)} lifted this week</Text>
-            {stats.volChange != null && stats.volumeKg > 0 ? <Text style={{ marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: stats.volChange < 0 ? T.muted : SUCCESS }}>{stats.volChange >= 0 ? '+' : ''}{stats.volChange}% on last week</Text> : null}
+            {stats.volChange != null && stats.volChange !== 0 && stats.volumeKg > 0 ? <Text style={{ marginLeft: 'auto', fontSize: 12, fontWeight: '700', color: stats.volChange < 0 ? T.muted : SUCCESS }}>{stats.volChange >= 0 ? '+' : ''}{stats.volChange}% on last week</Text> : null}
           </View>
         )}
+        </>) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: TINT, borderRadius: 12, padding: 10, marginTop: 10 }}>
           <Tali pose="head" h={32} />
           <Text style={{ flex: 1, fontSize: 13, color: T.ink, fontWeight: '600', lineHeight: 18 }}>{taliLine}</Text>

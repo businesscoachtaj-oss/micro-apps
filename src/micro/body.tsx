@@ -11,7 +11,7 @@ import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-sv
 import { onFirstSignIn, remoteDelete, remotePut } from '../account'
 import { addDays, dayKey, uuid } from '../day'
 import { getValue, useStore } from '../store'
-import { BigLink, C, Header, Icon, Screen, Settings, T, UpgradeCard, lift, tint, usePro, useNav, useUpgrade } from './shared'
+import { C, Header, Icon, Screen, Settings, T, TINT, Tali, lift, tint, usePro, useNav, useUpgrade } from './shared'
 
 type Weigh = { id: string; day: string; kg: number }
 type Measure = { id: string; day: string; weight?: number; chest?: number; waist?: number; hips?: number; leftArm?: number; rightArm?: number; leftThigh?: number; rightThigh?: number; notes?: string; arm?: number; thigh?: number }
@@ -115,10 +115,36 @@ function Photos({ pro, onLocked }: { pro: boolean; onLocked: () => void }) {
           </View>
         </View>
       ) : (
-        <View style={{ alignItems: 'center', paddingVertical: 40 }}>
-          <Icon name="Camera" size={48} colour={T.muted} />
-          <Text style={{ fontSize: 16, fontWeight: '700', color: T.ink, marginTop: 16, marginBottom: 8 }}>No progress photos yet</Text>
-          <Text style={{ fontSize: 13, color: T.muted, textAlign: 'center', maxWidth: 250 }}>Start tracking your transformation by uploading your first photo!</Text>
+        // CHANGED (6 Dec 2026, Taj): was a grey camera and one line. Tali and how to take photos you can compare.
+        <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 16, gap: 14, marginTop: 14, ...lift.card }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Tali pose="point" h={60} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 17, fontWeight: '800', color: T.ink }}>Your first photos</Text>
+              <Text style={{ fontSize: 13, color: T.muted, lineHeight: 18, marginTop: 2 }}>The scales miss a lot. Photos show it. Tap Front, Side or Back above.</Text>
+            </View>
+          </View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Sun" size={18} colour={C} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14.5, fontWeight: '800', color: T.ink }}>Same light, same spot</Text>
+                <Text style={{ fontSize: 12.5, color: T.muted, lineHeight: 17 }}>So the only thing that changes is you.</Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Camera" size={18} colour={C} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14.5, fontWeight: '800', color: T.ink }}>Front, side and back</Text>
+                <Text style={{ fontSize: 12.5, color: T.muted, lineHeight: 17 }}>Three angles show what one can hide.</Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Calendar" size={18} colour={C} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14.5, fontWeight: '800', color: T.ink }}>Every 2 to 4 weeks</Text>
+                <Text style={{ fontSize: 12.5, color: T.muted, lineHeight: 17 }}>Often enough to see it, far enough apart to notice.</Text>
+              </View>
+            </View>
         </View>
       )}
     </View>

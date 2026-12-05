@@ -18,7 +18,7 @@ import { WeekStreak } from '../engine/streak'
 import { Finished } from '../engine/plan'
 import { RepMaxScreen } from '../engine/repmax'
 import { WorkoutScreen, type Session } from '../engine/workout'
-import { Back, BigLink, C, DARK, Header, Icon, Screen, Settings, T, TINT, UpgradeCard, fmt, lift, usePro, useNav, useUpgrade } from './shared'
+import { Back, C, DARK, Header, Icon, Screen, Settings, T, TINT, Tali, fmt, lift, usePro, useNav, useUpgrade } from './shared'
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -102,10 +102,36 @@ export default function Log() {
         ) : null}
 
         {!hasAny ? (
-          <View style={{ alignItems: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
-            <Icon name="Dumbbell" size={56} colour={T.muted} />
-            <Text style={{ fontSize: 20, fontWeight: '800', color: T.ink, marginTop: 16, marginBottom: 8, textAlign: 'center' }}>No sessions yet</Text>
-            <Text style={{ fontSize: 14, color: T.muted, textAlign: 'center', lineHeight: 22, fontWeight: '500' }}>Log your first workout and it will appear here</Text>
+          // CHANGED (6 Dec 2026, Taj): was a grey dumbbell and one line. Tali and how logging works.
+          <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 16, gap: 14, ...lift.card }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Tali pose="point" h={60} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 17, fontWeight: '800', color: T.ink }}>Your first workout</Text>
+                <Text style={{ fontSize: 13, color: T.muted, lineHeight: 18, marginTop: 2 }}>Tap Log a workout when you get to the gym. It takes seconds a set.</Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Plus" size={18} colour={C} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14.5, fontWeight: '800', color: T.ink }}>Add your exercises</Text>
+                <Text style={{ fontSize: 12.5, color: T.muted, lineHeight: 17 }}>Pick from hundreds, each with how to do it.</Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Check" size={18} colour={C} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14.5, fontWeight: '800', color: T.ink }}>Tick off each set</Text>
+                <Text style={{ fontSize: 12.5, color: T.muted, lineHeight: 17 }}>Weight and reps, with a rest timer after each one.</Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Trophy" size={18} colour={C} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14.5, fontWeight: '800', color: T.ink }}>See every PR</Text>
+                <Text style={{ fontSize: 12.5, color: T.muted, lineHeight: 17 }}>Last time shows up, so you know what to beat.</Text>
+              </View>
+            </View>
           </View>
         ) : view === 'sessions' ? (
           groups.length === 0 ? <Text style={{ fontSize: 14, color: T.muted, textAlign: 'center', marginTop: 24 }}>No sessions include "{query}"</Text> : groups.map((g) => (

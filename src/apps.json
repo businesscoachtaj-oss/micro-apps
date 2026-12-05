@@ -195,20 +195,21 @@
   "id": "timer",
   "short": "Gym Timer",
   "store": "Gym Timer by Totality",
-  "sub": "Rest, interval and sauna timer",
+  "sub": "Interval, rest and sauna timer",
   "colour": "#6C3483",
   "icon": "Timer",
   "big": "training",
   "paid": [
-   "Build your own intervals",
-   "Save your timers",
+   "Build and save your own timers",
+   "Your own phase colours",
    "Cold plunge and sauna timer"
   ],
   "family": "tools",
   "free": [
+   "Every preset interval workout",
    "The rest timer",
-   "Preset intervals",
-   "Every timer sound"
+   "Every timer sound",
+   "Your history and week streak"
   ]
  },
  {

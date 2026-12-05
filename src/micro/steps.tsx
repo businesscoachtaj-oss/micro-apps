@@ -112,6 +112,7 @@ export default function Steps() {
                 </View>
               )
             })}
+            {week.every((x) => !x.n) ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 44, alignItems: 'center' }}><Text style={{ fontSize: 13, color: T.muted, fontWeight: '600' }}>Your steps show here, day by day.</Text></View> : null}
             <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 22 + (goal / maxBar) * BAR_AREA_H, borderTopWidth: 1, borderStyle: 'dashed', borderColor: C, opacity: 0.6 }} />
           </View>
           <Text style={{ fontSize: 11, color: T.muted, marginTop: 8 }}>Thousands of steps a day. The dashed line is your {fmt(goal)} goal.</Text>
