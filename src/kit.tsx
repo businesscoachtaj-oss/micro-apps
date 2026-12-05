@@ -8,7 +8,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'
 import * as I from './icons'
-import { BIG, FAMILY } from './apps'
+import { BIG, FAMILY, priceFor } from './apps'
 import { APP } from './variant'
 
 // Same values as the main apps (livewell constants/colours.ts and constants/elevation.ts), so a feature
@@ -405,8 +405,8 @@ export function Bars({ values, labels, w, h, colour = C, highlight }: { values: 
 }
 
 // ── The two money cards ────────────────────────────────────────────────────────
-/** The A$1.99 card, laid out like a plan on the main apps' Plans screen. Shown until they have it. */
-export function UpgradeCard({ onPress, price = 'A$1.99' }: { onPress: () => void; price?: string }) {
+/** The Plus card, laid out like a plan on the main apps' Plans screen. Shown until they have it. */
+export function UpgradeCard({ onPress, price = priceFor(APP.id) }: { onPress: () => void; price?: string }) {
   if (!APP.paid) return null
   // The Plus card from the Plans screen (Training's plan card).
   return (

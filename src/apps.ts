@@ -24,5 +24,15 @@ export const BIG: Record<BigApp, { name: string; line: string; colour: string; u
   nutrition: { name: 'Totality Nutrition', line: 'Track every meal, not just one number.', colour: '#1565A0', url: 'https://totality360.com.au/nutrition' },
 }
 
-/** A$1.99 a month, one product per app. */
-export const productId = (id: string) => `app.totality.${id}.monthly`
+/** Plus prices. CHANGED (6 Dec 2026, Taj): three tiers, so a timer no longer costs the same as a full plan, and
+ * a yearly option at about 10 times the monthly (save 16%). Same table as livewell micro-billing. */
+export type Interval = 'month' | 'year'
+const TIERS = { tool: ['A$0.99', 'A$9.99'], plus: ['A$1.99', 'A$19.99'], plan: ['A$2.99', 'A$29.99'] } as const
+const TIER: Record<string, keyof typeof TIERS> = {
+  timer: 'tool', habits: 'tool', steps: 'tool', fasting: 'tool',
+  ppl: 'plan', upperlower: 'plan', fullbody: 'plan', strength: 'plan', homeworkout: 'plan', dumbbell: 'plan', glutes: 'plan',
+}
+export const priceFor = (id: string, interval: Interval = 'month') => TIERS[TIER[id] ?? 'plus'][interval === 'year' ? 1 : 0]
+
+/** One iPhone product per app and period. */
+export const productId = (id: string, interval: Interval = 'month') => `app.totality.${id}.${interval === 'year' ? 'yearly' : 'monthly'}`

@@ -2,13 +2,13 @@
 import React, { useState } from 'react'
 import { Linking, Platform, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { ACCOUNTS_ON, forgotPassword, logIn, signOut, signUp, useSession } from './account'
-import { BIG } from './apps'
+import { BIG, priceFor } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
 import { useStore } from './store'
 import { DrinkRemindersCard, WORKOUT_REMINDER_APPS, WorkoutReminderCard, canNotify } from './engine/reminders'
 import { hasVoice } from './engine/voice'
-import { AppIcon, Back, BigLink, BrandMark, Button, C, Card, Field, H, Icon, MenuRow, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
+import { AppIcon, Back, BigLink, BrandMark, Button, C, Card, Field, H, Icon, MenuRow, ON, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
 
 const PRIVACY = 'https://totality360.com.au/privacy'
 const TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
@@ -40,7 +40,7 @@ export function PaidGate({ feature }: { feature: string }) {
         <Text style={{ fontSize: 22, fontWeight: '800', color: T.ink, textAlign: 'center' }}>{feature} {/s$/.test(feature) && !/ss$/.test(feature) ? 'are' : 'is'} on {APP.short} Plus</Text>
         {/* CHANGED (5 Dec 2026): two short lines instead of one long sentence listing every free feature. */}
         <Text style={{ fontSize: 15, lineHeight: 22, color: T.ink, textAlign: 'center' }}>
-          {APP.short} Plus adds {listText(paid.map(lc))}, for A$1.99 a month.
+          {APP.short} Plus adds {listText(paid.map(lc))}, for {priceFor(APP.id)} a month or {priceFor(APP.id, 'year')} a year.
         </Text>
         {free.length ? <Text style={{ fontSize: 13.5, lineHeight: 20, color: '#6B7280', textAlign: 'center' }}>Everything you have now stays free.</Text> : null}
         <TouchableOpacity onPress={() => nav.push(<Paywall />)} activeOpacity={0.85} accessibilityRole="button"
@@ -68,11 +68,15 @@ const planCard = { backgroundColor: T.card, borderRadius: 16, padding: 16, borde
  * one for Plus, each with its price and what it has, then the small print. */
 export function Paywall() {
   const nav = useNav()
-  const { pro, price } = usePro()
+  const { pro, price: monthPrice, yearPrice } = usePro()
+  // ADDED (6 Dec 2026, Taj): Monthly or Yearly, the same switch as Training's Plans screen.
+  const [yearly, setYearly] = useState(false)
+  const price = yearly ? yearPrice : monthPrice
+  const per = yearly ? 'a year' : 'a month'
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const buy = async () => {
-    setBusy(true); const r = await buyPro(); setBusy(false)
+    setBusy(true); const r = await buyPro(yearly ? 'year' : 'month'); setBusy(false)
     if (r === 'sign-in') { setMsg('Sign in first, so the upgrade is kept on your account.'); nav.push(<SignIn />) } else setMsg(r)
   }
   const plans = [
@@ -82,6 +86,16 @@ export function Paywall() {
   return (
     <Screen>
       <Back title="Plans" />
+      {!pro ? (
+        <View style={{ flexDirection: 'row', backgroundColor: T.card, borderRadius: 12, padding: 4, borderWidth: 1, borderColor: T.line }}>
+          {([[false, 'Monthly'], [true, 'Yearly, save 16%']] as [boolean, string][]).map(([y, label]) => (
+            <TouchableOpacity key={label} onPress={() => setYearly(y)} accessibilityRole="radio" accessibilityState={{ checked: yearly === y }}
+              style={{ flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: 'center', backgroundColor: yearly === y ? C : 'transparent' }}>
+              <Text style={{ fontSize: 14, fontWeight: '800', color: yearly === y ? ON : T.ink }}>{label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
       {plans.map((p) => {
         const current = p.id === 'plus' ? pro : !pro
         return (
@@ -93,7 +107,7 @@ export function Paywall() {
             <Text style={{ fontSize: 13, color: T.muted }}>{p.blurb}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 10, marginBottom: 4 }}>
               <Text style={{ fontSize: 30, fontWeight: '800', color: T.ink }}>{p.id === 'free' ? 'A$0' : price}</Text>
-              {p.id === 'free' ? null : <Text style={{ fontSize: 14, fontWeight: '600', color: T.muted }}>a month</Text>}
+              {p.id === 'free' ? null : <Text style={{ fontSize: 14, fontWeight: '600', color: T.muted }}>{per}</Text>}
             </View>
             {p.points.map((x) => (
               <View key={x} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 6 }}>
@@ -113,8 +127,8 @@ export function Paywall() {
       {msg ? <P muted style={{ textAlign: 'center' }}>{msg}</P> : null}
       <Text style={{ fontSize: 12, fontWeight: '600', color: T.muted, marginHorizontal: 4, lineHeight: 18, textAlign: 'center' }}>
         {STRIPE_PAY
-          ? `Prices in Australian dollars. ${price} a month, paid securely with Stripe. It renews each month until you cancel, which you can do any time from Settings, Change card or cancel.`
-          : `Prices in Australian dollars. ${price} a month, charged to your Apple account. It renews each month until you cancel in your App Store subscriptions, at least a day before it renews.`}
+          ? `Prices in Australian dollars. ${price} ${per}, paid securely with Stripe. It renews each ${yearly ? 'year' : 'month'} until you cancel, which you can do any time from Settings, Change card or cancel.`
+          : `Prices in Australian dollars. ${price} ${per}, charged to your Apple account. It renews each ${yearly ? 'year' : 'month'} until you cancel in your App Store subscriptions, at least a day before it renews.`}
       </Text>
       {!pro ? (
         <TouchableOpacity onPress={async () => setMsg((await restorePro()) ? null : STRIPE_PAY ? 'No upgrade found. Sign in with the email you paid with.' : 'No purchase found on this account.')} style={{ alignItems: 'center' }}>
