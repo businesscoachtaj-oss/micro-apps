@@ -10,12 +10,13 @@ import { dayKey, niceDay } from '../day'
 import { useStore } from '../store'
 import { useStreak } from '../engine/streak'
 import { RoutinePlayer, type PlayMove } from '../engine/player'
-import { BigLink, Header, Label, Screen, Settings, T, Tabs, lift, useNav } from './shared'
+import { BigLink, C, Header, Icon, Label, Screen, Settings, T, TINT, Tabs, lift, useNav } from './shared'
 
 type Routine = { key: string; kind: string; group?: string; name: string; minutes: number; blurb: string; moves: PlayMove[] }
 type Done = { day: string; key: string; name: string; moves: number; of: number }
 const TABS: [string, string, Routine[]][] = [
-  ['before', 'Warm-ups', (R as any).warmups],
+  // CHANGED (6 Dec 2026, Taj): the quick warm-up is the one for home, so it leaves out the band move.
+  ['before', 'Warm-ups', (R as any).warmups.map((r: Routine) => (r.key === 'wu-quick' ? { ...r, moves: r.moves.filter((m) => !/band/i.test(m.name)) } : r))],
   ['mobility', 'Mobility', (R as any).mobility],
   ['fixes', 'Correctives', (R as any).correctives],
 ]
@@ -34,6 +35,13 @@ export default function Stretch() {
         <Header title="Stretch" sub={days.includes(dayKey()) ? 'Done today. Nice work.' : 'Warm-ups before training, mobility after'} onSettings={() => nav.push(<Settings />)} />
         {streakCard}
         <Tabs items={TABS.map(([k, label]) => [k, label] as [string, string])} value={tab} onChange={setTab} />
+        {/* ADDED (6 Dec 2026, Taj): the full body, lower and upper warm-ups start on a rowing machine or bike. */}
+        {tab === 'before' ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: TINT, borderRadius: 12, padding: 12 }}>
+            <Icon name="Info" size={16} colour={C} />
+            <Text style={{ flex: 1, fontSize: 13, color: T.ink, fontWeight: '600', lineHeight: 18 }}>The full body, lower and upper warm-ups start on a rowing machine or bike, for the gym. At home, the Quick 5 minute needs no equipment.</Text>
+          </View>
+        ) : null}
         {groups.map((g) => (
           <React.Fragment key={g}>
             {g ? <Label>{g}</Label> : null}
