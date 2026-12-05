@@ -35,7 +35,7 @@ export function PaidGate({ feature }: { feature: string }) {
         </View>
         <Text style={{ fontSize: 22, fontWeight: '800', color: T.ink, textAlign: 'center' }}>{feature} {/s$/.test(feature) && !/ss$/.test(feature) ? 'are' : 'is'} on {APP.short} Plus</Text>
         <Text style={{ fontSize: 14, lineHeight: 21, color: '#6B7280', textAlign: 'center' }}>
-          {free.length ? `You're on Free, which keeps ${listText(free).toLowerCase()}. ` : ''}{APP.short} Plus adds {listText(paid).toLowerCase()} for A$1.99 a month.
+          {free.length ? `You're on Free, which keeps ${listText(free.map(lc))}. ` : ''}{APP.short} Plus adds {listText(paid.map(lc))} for A$1.99 a month.
         </Text>
         <TouchableOpacity onPress={() => nav.push(<Paywall />)} activeOpacity={0.85} accessibilityRole="button"
           style={{ marginTop: 12, backgroundColor: C, borderRadius: 999, paddingVertical: 13, paddingHorizontal: 36 }}>
@@ -48,6 +48,8 @@ export function PaidGate({ feature }: { feature: string }) {
     </Screen>
   )
 }
+/** Lower case the first letter, except names (Tali). */
+const lc = (x: string) => (/^(Tali|[A-Z]{2})/.test(x) ? x : x[0].toLowerCase() + x.slice(1))
 const listText = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
 export { LOCKED_BG }
 
