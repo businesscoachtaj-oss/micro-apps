@@ -1,8 +1,8 @@
 // src/kit.tsx: the shared look for all 20 apps. Totality's warm grey and white cards, Tali, and each
 // app's own colour. Light screens only (Taj, 5 Dec 2026: no black backgrounds).
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react'
 import {
-  BackHandler, Image, Linking, Platform, ScrollView, Text, TextInput, TouchableOpacity, View,
+  Animated, BackHandler, Image, Linking, Platform, ScrollView, Text, TextInput, TouchableOpacity, View,
   type TextStyle, type ViewStyle,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -85,15 +85,47 @@ export function NavRoot({ children }: { children: React.ReactNode }) {
 const PAD = 18
 const topPad = (top: number) => Math.max(top, 20) + 12
 
+// CHANGED (6 Dec 2026, Taj): the top bar stays put and shrinks as you scroll, the same as the main apps'
+// CollapsibleHeader (livewell components/ui/CollapsibleHeader.tsx: 60 of scroll, ring to 0.7, title to
+// 0.82, padding halves). Before, the bar scrolled away with the page.
+const SHRINK = 60
+const BarCtx = createContext<{ fixed: boolean; y: Animated.Value | null }>({ fixed: false, y: null })
+
 export function Screen({ children, scroll = true, pad = PAD }: { children: React.ReactNode; scroll?: boolean; pad?: number }) {
   const insets = useSafeAreaInsets()
-  const style = { paddingHorizontal: pad, paddingTop: topPad(insets.top), paddingBottom: insets.bottom + 40, gap: 14 }
-  if (!scroll) return <View style={[{ flex: 1, backgroundColor: T.bg }, style]}>{children}</View>
+  const y = useRef(new Animated.Value(0)).current
+  const kids = React.Children.toArray(children)
+  const first = kids[0]
+  const top = React.isValidElement(first) && (first.type === Header || first.type === Back) ? (first as React.ReactElement<any>) : null
+  if (!top) {
+    const style = { paddingHorizontal: pad, paddingTop: topPad(insets.top), paddingBottom: insets.bottom + 40, gap: 14 }
+    if (!scroll) return <View style={[{ flex: 1, backgroundColor: T.bg }, style]}>{children}</View>
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: T.bg }} contentContainerStyle={style} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    )
+  }
+  // The bar sits above the scrolling part. A Header's status line stays with the page and scrolls.
+  const sub: string | undefined = top.type === Header ? top.props.sub : undefined
+  const bar = top.type === Header ? <Header {...top.props} sub={undefined} /> : top
+  const style = { paddingHorizontal: pad, paddingTop: 14, paddingBottom: insets.bottom + 40, gap: 14 }
+  const body = [sub ? <SubLine key="__sub" text={sub} /> : null, ...kids.slice(1)]
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: T.bg }} contentContainerStyle={style} keyboardShouldPersistTaps="handled">
-      {children}
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: T.bg }}>
+      <BarCtx.Provider value={{ fixed: true, y: scroll ? y : null }}>{bar}</BarCtx.Provider>
+      {scroll ? (
+        <Animated.ScrollView style={{ flex: 1 }} contentContainerStyle={style} keyboardShouldPersistTaps="handled" scrollEventThrottle={16}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: false })}>
+          {body}
+        </Animated.ScrollView>
+      ) : <View style={[{ flex: 1 }, style]}>{body}</View>}
+    </View>
   )
+}
+
+function SubLine({ text }: { text: string }) {
+  return <Text style={{ fontSize: 13.5, color: T.muted, marginTop: -2, marginBottom: -4 }}>{text}</Text>
 }
 
 export function AppIcon({ size = 40, colour = C, icon = APP.icon }: { size?: number; colour?: string; icon?: string }) {
@@ -131,13 +163,21 @@ export function BrandMark({ size }: { size: number }) {
 
 
 /** The white bar across the top, like the main apps' header. */
-function TopBar({ children }: { children: React.ReactNode }) {
+// Above a Screen it stays put and shrinks as the page scrolls (Screen passes the scroll in). Anywhere else
+// (the workout screen's own sticky header) it sits in the page as before.
+function TopBar({ left, title, right, shrinkLeft }: { left: React.ReactNode; title: React.ReactNode; right?: React.ReactNode; shrinkLeft?: boolean }) {
   const insets = useSafeAreaInsets()
+  const { fixed, y } = useContext(BarCtx)
+  const base = Math.max(insets.top, 20)
+  const at = (a: number, b: number): any => (y ? y.interpolate({ inputRange: [0, SHRINK], outputRange: [a, b], extrapolate: 'clamp' }) : a)
   return (
-    <View style={{ marginHorizontal: -PAD, marginTop: -topPad(insets.top), paddingTop: Math.max(insets.top, 20) + 8, paddingBottom: 12, paddingHorizontal: 20,
+    <Animated.View style={{ ...(fixed ? { zIndex: 2 } : { marginHorizontal: -PAD, marginTop: -topPad(insets.top) }),
+      paddingTop: at(base + 8, base + 4), paddingBottom: at(12, 6), paddingHorizontal: 20,
       backgroundColor: T.card, flexDirection: 'row', alignItems: 'center', gap: 12, ...lift.bar }}>
-      {children}
-    </View>
+      {shrinkLeft ? <Animated.View style={{ transform: [{ scale: at(1, 0.7) }] }}>{left}</Animated.View> : left}
+      <Animated.View style={{ flex: 1, minWidth: 0, transformOrigin: 'left center', transform: [{ scale: at(1, 0.82) }] }}>{title}</Animated.View>
+      {right}
+    </Animated.View>
   )
 }
 const titleStyle: TextStyle = { fontSize: 21, fontWeight: '600', color: T.ink, letterSpacing: 1.2 }
@@ -146,20 +186,25 @@ const titleStyle: TextStyle = { fontSize: 21, fontWeight: '600', color: T.ink, l
 export function Header({ title, sub, right, onSettings }: { title: string; sub?: string; right?: React.ReactNode; onSettings?: () => void }) {
   return (
     <>
-      <TopBar>
-        <RingMark />
-        <View style={{ flex: 1 }}>
+      <TopBar
+        shrinkLeft
+        left={<RingMark />}
+        title={<>
           <Text style={titleStyle} numberOfLines={1}>{title}</Text>
           <Text style={{ fontSize: 10.5, fontWeight: '800', letterSpacing: 2, color: C, marginTop: 1 }}>BY TOTALITY</Text>
-        </View>
-        {right}
-        {onSettings ? (
-          <TouchableOpacity onPress={onSettings} hitSlop={12} accessibilityRole="button" accessibilityLabel="Settings">
-            <Icon name="Settings" size={22} colour={T.ink} />
-          </TouchableOpacity>
+        </>}
+        right={right || onSettings ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            {right}
+            {onSettings ? (
+              <TouchableOpacity onPress={onSettings} hitSlop={12} accessibilityRole="button" accessibilityLabel="Settings">
+                <Icon name="Settings" size={22} colour={T.ink} />
+              </TouchableOpacity>
+            ) : null}
+          </View>
         ) : null}
-      </TopBar>
-      {sub ? <Text style={{ fontSize: 13.5, color: T.muted, marginTop: -2, marginBottom: -4 }}>{sub}</Text> : null}
+      />
+      {sub ? <SubLine text={sub} /> : null}
     </>
   )
 }
@@ -168,16 +213,18 @@ export function Header({ title, sub, right, onSettings }: { title: string; sub?:
 export function Back({ title, sub, right }: { title: string; sub?: string; right?: React.ReactNode }) {
   const nav = useNav()
   return (
-    <TopBar>
-      <TouchableOpacity onPress={nav.pop} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={{ marginLeft: -4 }}>
-        <Icon name="ArrowLeft" size={24} colour={T.ink} />
-      </TouchableOpacity>
-      <View style={{ flex: 1 }}>
+    <TopBar
+      left={
+        <TouchableOpacity onPress={nav.pop} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={{ marginLeft: -4 }}>
+          <Icon name="ArrowLeft" size={24} colour={T.ink} />
+        </TouchableOpacity>
+      }
+      title={<>
         <Text style={titleStyle} numberOfLines={1}>{title}</Text>
         {sub ? <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 1 }} numberOfLines={1}>{sub}</Text> : null}
-      </View>
-      {right}
-    </TopBar>
+      </>}
+      right={right}
+    />
   )
 }
 
