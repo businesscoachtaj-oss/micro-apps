@@ -48,9 +48,11 @@ const TALI = {
   celebrate: require('../assets/tali/tali_celebrate.png'),
   point: require('../assets/tali/tali_point.png'),
   cook: require('../assets/tali/tali_cook.png'),
+  head: require('../assets/tali/tali_head.png'), // Tali's head, for her tips (as in the main apps)
 }
 export type TaliPose = keyof typeof TALI
 export function Tali({ pose = 'idle', h = 64 }: { pose?: TaliPose; h?: number }) {
+  if (pose === 'head') return <Image source={TALI.head} style={{ width: h, height: h, resizeMode: 'contain' }} />
   return <Image source={TALI[pose]} style={{ width: (h * 300) / 430, height: h, resizeMode: 'contain' }} />
 }
 

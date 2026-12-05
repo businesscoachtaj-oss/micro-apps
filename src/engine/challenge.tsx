@@ -1,15 +1,19 @@
 // src/engine/challenge.tsx: the four 30 day challenges (push-ups, plank, squats, abs).
 // Each builds a little every day with a rest day each week. All 30 days of the easier version are free
-// (Taj, 5 Dec 2026), and so is the day 30 badge; the standard and harder versions come with the upgrade.
+// (Taj, 5 Dec 2026), and so are the streak, its badges and the day 30 badge; the standard and harder
+// versions come with the upgrade.
 import React, { useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useExerciseMedia } from '../account'
 import { dayKey } from '../day'
 import { useStore } from '../store'
-import { Back, BigLink, Button, C, Card, H, Header, Icon, Label, Locked, ON, P, Ring, Screen, T, TINT, Tabs, Tali, UpgradeCard, tint, useNav } from '../kit'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Back, BigLink, Button, C, Card, H, Header, Icon, ON, P, Screen, T, TINT, Tabs, Tali, UpgradeCard, lift, useNav } from '../kit'
 import { Settings, useUpgrade } from '../common'
 import { usePro } from '../pro'
 import { clock, useCountdown } from './countdown'
+import { RestSheet, useRestTimer } from './rest'
+import { tierColour, useStreak } from './streak'
 import { tap } from './beep'
 import { Demo } from './workout'
 
@@ -22,23 +26,26 @@ const FREE_LEVEL: Level = 'easier'
 export const isRest = (d: number) => d % 7 === 0 && d < 30
 export const scale = (n: number, level: Level) => Math.max(1, Math.round(n * (level === 'easier' ? 0.6 : level === 'harder' ? 1.35 : 1)))
 
-type Progress = { level: Level; done: number[]; started: string }
+type Progress = { level: Level; done: number[]; started: string; dates?: string[] } // dates: the days a challenge day was ticked off (for the streak)
 
 export function ChallengeApp({ def }: { def: ChallengeDef }) {
   const nav = useNav()
   const upgrade = useUpgrade()
   const { pro } = usePro()
-  const [p, setP] = useStore<Progress>('progress', { level: FREE_LEVEL, done: [], started: dayKey() })
+  const [p, setP] = useStore<Progress>('progress', { level: FREE_LEVEL, done: [], started: dayKey(), dates: [] })
   const level: Level = pro ? p.level : FREE_LEVEL // without the upgrade it is always the easier version
   const day = Math.min(30, (p.done.length ? Math.max(...p.done) : 0) + 1)
   const finished = p.done.includes(30)
   const plan = def.day(day, level)
   const media = useExerciseMedia([def.demo[level]])
   const [big, small] = def.headline(plan)
+  // ADDED (5 Dec 2026, Taj): Nutrition's streak and badges. A day counts when you tick off a challenge day.
+  const { streak, card: streakCard, modals } = useStreak(p.dates ?? [], { title: 'Challenge Streak', nudge: (n) => `Do today's to keep your ${n} day streak`, lines: { 30: 'A whole month. This is just part of your day now.' } })
+  const tick = (d: number) => setP((x) => ({ ...x, done: [...new Set([...x.done, d])], dates: [...new Set([...(x.dates ?? []), dayKey()])] }))
   const start = () => nav.push(<DayScreen def={def} day={day} level={level} onDone={() => {
-    setP((x) => ({ ...x, done: [...new Set([...x.done, day])] }))
+    tick(day)
     nav.pop()
-    if (day === 30) nav.push(<Badge title={def.title} />)
+    nav.push(day === 30 ? <Badge title={def.title} /> : <DayDone def={def} day={day} plan={plan} streak={streak.alive ? streak.current : streak.current + 1} />)
   }} />)
   return (
     <Screen>
@@ -52,22 +59,31 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
           </Card>
         </Settings>,
       )} />
-      <Label>Today</Label>
-      <Card>
-        <Text style={{ fontSize: 10.5, fontWeight: '700', letterSpacing: 1.2, color: T.muted }}>{`${def.title}, ${level} version`.toUpperCase()}</Text>
+      {/* CHANGED (5 Dec 2026, Taj): laid out like Training's today card. */}
+      <View style={todayCard}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
+          <Text style={{ fontSize: 12, fontWeight: '800', color: T.muted, letterSpacing: 0.5, flexShrink: 1 }}>{`${def.title}, ${level} version`.toUpperCase()}</Text>
+          {finished ? <Pill text="DONE" colour={SUCCESS} bg="#E8F8F0" /> : <Pill text={`Day ${day} of 30`} />}
+        </View>
         {plan.rest ? (
-          <Text style={{ fontSize: 34, fontWeight: '800', color: T.ink, marginTop: 4 }}>Rest day</Text>
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 2 }}>
-            <Text style={{ fontSize: 56, fontWeight: '800', color: C, letterSpacing: -2, lineHeight: 62 }}>{big}</Text>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: T.ink, marginBottom: 10, flexShrink: 1 }}>{small}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <Icon name="Moon" size={30} colour={T.muted} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 17, fontWeight: '800', color: T.ink }}>Rest day</Text>
+              <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600', marginTop: 2, lineHeight: 18 }}>Rest is part of the plan. Tick it off and come back tomorrow.</Text>
+            </View>
           </View>
+        ) : (
+          <>
+            <Text style={{ fontSize: 22, fontWeight: '800', color: T.ink, marginBottom: 2 }}>{big} {small}</Text>
+            <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600', marginBottom: 12, lineHeight: 18 }}>{plan.note ?? describe(plan)}</Text>
+          </>
         )}
-        <Text style={{ fontSize: 13.5, color: T.muted, marginTop: 2 }}>{plan.rest ? 'Rest is part of the plan. Tick it off and come back tomorrow.' : plan.note ?? describe(plan)}</Text>
-        <View style={{ height: 12 }} />
-        <Button title={plan.rest ? 'Tick off the rest day' : `Start day ${day}`}
-          onPress={plan.rest ? () => setP((x) => ({ ...x, done: [...new Set([...x.done, day])] })) : start} />
-      </Card>
+        <TouchableOpacity onPress={plan.rest ? () => tick(day) : start} activeOpacity={0.85} style={[{ backgroundColor: C, borderRadius: 12, paddingVertical: 14, alignItems: 'center' }, lift.button(C)]}>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>{plan.rest ? 'Tick off the rest day' : `Start day ${day}`}</Text>
+        </TouchableOpacity>
+      </View>
+      {streakCard}
       <Tabs items={(['easier', 'standard', 'harder'] as Level[]).map((l) => [l, l[0].toUpperCase() + l.slice(1)] as [Level, string])} value={level}
         locked={(l) => l !== FREE_LEVEL && !pro} onChange={(l) => (l !== FREE_LEVEL && !pro ? upgrade() : setP({ ...p, level: l }))} />
       <Card>
@@ -78,7 +94,7 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
             return (
               <View key={d} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
                 backgroundColor: done ? C : now ? TINT : T.soft, borderWidth: now ? 2 : 0, borderColor: C }}>
-                {done ? <Icon name="Check" size={16} colour={ON} /> 
+                {done ? <Icon name="Check" size={16} colour={ON} />
                   : <Text style={{ fontWeight: '800', color: now ? C : isRest(d) ? T.muted : T.ink, fontSize: isRest(d) ? 11 : 14 }}>{isRest(d) ? 'Rest' : d}</Text>}
               </View>
             )
@@ -90,66 +106,151 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
         <Demo media={media[def.demo[level]]} h={200} />
         <Text style={{ color: C, fontWeight: '800', marginTop: 6 }}>{def.demo[level]}</Text>
       </Card>
-      {!pro ? <><Locked text="All 30 days of the easier version are free" /><UpgradeCard onPress={upgrade} /></> : null}
+      {!pro ? <UpgradeCard onPress={upgrade} /> : null}
       <BigLink />
+      {modals}
     </Screen>
   )
 }
 
+const SUCCESS = '#2ECC71'
+const todayCard = { backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card } as const
+function Pill({ text, colour = C, bg = TINT }: { text: string; colour?: string; bg?: string }) {
+  return <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text style={{ fontSize: 11, fontWeight: '800', color: colour, letterSpacing: 0.4 }}>{text}</Text></View>
+}
+
 const amountText = (x: Part) => (x.unit === 'secs' ? `${x.amount} s` : `${x.amount}`) + (x.each ? ' each side' : '')
+const amountLong = (x: Part) => (x.unit === 'secs' ? `${x.amount} seconds` : `${x.amount} reps`) + (x.each ? ' each side' : '')
 export function describe(p: DayPlan) {
   const same = p.sets.every((x) => x.move === p.sets[0].move)
   return same ? `${p.sets.length} sets: ${p.sets.map(amountText).join(', ')}` : p.sets.map((x) => `${x.move} ${amountText(x)}`).join(', ')
 }
 
+/** CHANGED (5 Dec 2026, Taj): a challenge day runs like the main app's routine player (livewell
+ * components/offday/RoutinePlayer.tsx): the coloured card with the set you are on and a Done (or Start)
+ * button, the sets ticking off below, Finish at the bottom. Between sets, Training's rest timer. */
 function DayScreen({ def, day, level, onDone }: { def: ChallengeDef; day: number; level: Level; onDone: () => void }) {
   const plan = def.day(day, level)
-  const [i, setI] = useState(0)
-  const [resting, setResting] = useState(false)
-  const hold = useCountdown(() => afterSet())
-  const rest = useCountdown(() => { setResting(false) })
-  const x = plan.sets[i]
-  function afterSet() {
+  const media = useExerciseMedia([...new Set(plan.sets.map((x) => x.move))])
+  const insets = useSafeAreaInsets()
+  const [at, setAt] = useState(0)
+  const [done, setDone] = useState<boolean[]>(plan.sets.map(() => false))
+  const timer = useRestTimer()
+  const hold = useCountdown(() => next())
+  const x = plan.sets[at]
+  const all = done.every(Boolean)
+  const count = done.filter(Boolean).length
+  function next() {
     tap()
-    if (i + 1 >= plan.sets.length) { setI(plan.sets.length); return }
-    setI(i + 1); setResting(true); rest.start(60)
+    hold.stop()
+    const marked = done.map((v, i) => (i === at ? true : v))
+    setDone(marked)
+    const n = marked.findIndex((v) => !v)
+    if (n !== -1) { setAt(n); timer.start(60) }
   }
-  if (i >= plan.sets.length) {
-    return (
+  const secs = x?.unit === 'secs'
+  return (
+    <View style={{ flex: 1, backgroundColor: T.bg }}>
       <Screen>
-        <View style={{ alignItems: 'center', gap: 10, paddingTop: 40 }}>
-          <Tali pose="celebrate" h={130} />
-          <Text style={{ fontSize: 28, fontWeight: '800', color: T.ink }}>Day {day} done</Text>
-          <P muted>{30 - day > 0 ? `${30 - day} days to go` : 'That is all 30 days'}</P>
+        <Back title={`Day ${day}`} sub={all ? 'All sets done' : `Set ${at + 1} of ${plan.sets.length}`} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 16, backgroundColor: C }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: 'rgba(255,255,255,0.9)' }} numberOfLines={1}>
+              {all ? 'ALL DONE' : `${x.move.toUpperCase()} · SET ${at + 1} OF ${plan.sets.length}`}
+            </Text>
+            <Text style={{ fontSize: 40, fontWeight: '800', color: '#fff', letterSpacing: -1, fontVariant: ['tabular-nums'] }}>
+              {all ? `${count} of ${plan.sets.length}` : secs ? clock(hold.active ? hold.left : x.amount * (x.each ? 2 : 1)) : `${x.amount} reps`}
+            </Text>
+          </View>
+          {!all ? (
+            secs && !hold.active ? <PillButton icon="Play" text="Start" onPress={() => hold.start(x.amount * (x.each ? 2 : 1))} />
+              : secs ? <PillButton icon="Check" text="Done" onPress={next} />
+              : <PillButton icon="Check" text="Done" onPress={next} />
+          ) : null}
         </View>
-        <Button title="Done" onPress={onDone} />
+        <View style={{ borderRadius: 14, overflow: 'hidden', backgroundColor: T.card, ...lift.card }}>
+          {plan.sets.map((m, i) => (
+            <TouchableOpacity key={i} onPress={() => { if (!done[i]) { setAt(i); hold.stop() } }} activeOpacity={0.8}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: i === plan.sets.length - 1 ? 0 : 1, borderBottomColor: '#F2F1EF', backgroundColor: i === at && !all ? '#FBFAF8' : T.card }}
+              accessibilityLabel={`${m.move}, ${amountLong(m)}${done[i] ? ', done' : ''}`}>
+              <View style={[{ width: 26, height: 26, borderRadius: 13, backgroundColor: T.bg, alignItems: 'center', justifyContent: 'center' },
+                done[i] ? { backgroundColor: C } : i === at ? { borderWidth: 2, borderColor: C, backgroundColor: '#fff' } : null]}>
+                {done[i] ? <Icon name="Check" size={14} colour="#fff" /> : <Text style={{ fontSize: 13, fontWeight: '800', color: i === at ? C : T.ink }}>{i + 1}</Text>}
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>{m.move}</Text>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: T.muted, marginTop: 2 }}>Set {i + 1}</Text>
+              </View>
+              <Text style={{ fontSize: 13, fontWeight: '800', color: T.ink }}>{amountLong(m)}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        {x ? (
+          <Card>
+            <H>How to do it</H>
+            <Demo media={media[x.move]} h={200} />
+            <Text style={{ color: C, fontWeight: '800', marginTop: 6 }}>{x.move}</Text>
+          </Card>
+        ) : null}
+        <View style={{ height: 90 }} />
       </Screen>
-    )
-  }
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, paddingBottom: insets.bottom + 16, backgroundColor: T.card, borderTopWidth: 1, borderTopColor: '#EDEDED' }}>
+        <TouchableOpacity onPress={() => { if (all) { timer.skip(); onDone() } }} disabled={!all} activeOpacity={0.85}
+          style={[{ borderRadius: 12, paddingVertical: 15, alignItems: 'center', backgroundColor: all ? C : T.muted }, all ? lift.button(C) : null]}>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>{all ? 'Finish and save' : `Finish, ${count} of ${plan.sets.length} done`}</Text>
+        </TouchableOpacity>
+      </View>
+      <RestSheet timer={timer} />
+    </View>
+  )
+}
+
+function PillButton({ icon, text, onPress }: { icon: 'Play' | 'Check'; text: string; onPress: () => void }) {
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={text}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 14 }}>
+      <Icon name={icon} size={18} colour="#fff" />
+      <Text style={{ fontSize: 15, fontWeight: '800', color: '#fff' }}>{text}</Text>
+    </TouchableOpacity>
+  )
+}
+
+/** CHANGED (5 Dec 2026, Taj): the end of a day, laid out like Training's Session Complete: Tali's card,
+ * then the numbers, then Done. */
+function DayDone({ def, day, plan, streak }: { def: ChallengeDef; day: number; plan: DayPlan; streak: number }) {
+  const nav = useNav()
+  const [big, small] = def.headline(plan)
+  const left = 30 - day
   return (
     <Screen>
-      <Back title={`Day ${day}`} sub={`Set ${i + 1} of ${plan.sets.length}`} />
-      {resting ? (
-        <View style={{ alignItems: 'center', justifyContent: 'center', height: 330 }}>
-          <View style={{ position: 'absolute' }}><Ring size={290} stroke={14} value={rest.total ? rest.left / rest.total : 0} colour="#2E9E5B" track={tint('#2E9E5B', 0.15)} /></View>
-          <Text style={{ fontSize: 18, color: T.muted, fontWeight: '700' }}>Rest</Text>
-          <Text style={{ fontSize: 80, fontWeight: '800', color: T.ink, fontVariant: ['tabular-nums'] }}>{clock(rest.left)}</Text>
-          <Text style={{ color: T.muted }}>Next: {x.move} {amountText(x)}</Text>
+      <Back title={`Day ${day} done`} />
+      <View style={{ backgroundColor: T.card, borderRadius: 20, paddingTop: 20, paddingBottom: 24, paddingHorizontal: 22, alignItems: 'center', borderWidth: 1, borderColor: '#EDEDED', ...lift.card }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', marginBottom: 14 }}>
+          <Tali pose="celebrate" h={104} />
+          <View style={{ width: 84, height: 84, borderRadius: 42, marginLeft: -6, marginBottom: 18, backgroundColor: '#FFF4E5', borderWidth: 2, borderColor: '#FFD9A0', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 46 }}>🔥</Text>
+          </View>
         </View>
-      ) : (
-        <View style={{ alignItems: 'center', justifyContent: 'center', height: 330 }}>
-          {x.unit === 'secs' ? <View style={{ position: 'absolute' }}><Ring size={290} stroke={14} value={hold.active ? hold.left / hold.total : 1} /></View> : null}
-          <Text style={{ fontSize: 20, color: C, fontWeight: '800' }}>{x.move}</Text>
-          <Text style={{ fontSize: 96, fontWeight: '800', color: T.ink, letterSpacing: -3, fontVariant: ['tabular-nums'] }}>
-            {x.unit === 'secs' ? clock(hold.active ? hold.left : x.amount) : x.amount}
-          </Text>
-          <Text style={{ color: T.muted, fontSize: 15 }}>{x.unit === 'secs' ? 'seconds' : 'reps'}{x.each ? ' each side' : ''}</Text>
-        </View>
-      )}
-      {resting ? <Button title="Skip rest" ghost onPress={() => { rest.stop(); setResting(false) }} />
-        : x.unit === 'secs' && !hold.active ? <Button title="Start" icon="Play" onPress={() => hold.start(x.amount * (x.each ? 2 : 1))} />
-        : x.unit === 'secs' ? <Button title="Done early" ghost onPress={() => { hold.stop(); afterSet() }} />
-        : <Button title="Done" icon="Check" onPress={afterSet} />}
+        <Text style={{ fontSize: 11, fontWeight: '800', color: C, letterSpacing: 1.4, marginBottom: 6 }}>TALI SAYS</Text>
+        <Text style={{ fontSize: 24, fontWeight: '900', color: T.ink, textAlign: 'center', lineHeight: 30 }}>Day {day} <Text style={{ color: C }}>done!</Text></Text>
+        <Text style={{ fontSize: 14.5, color: T.muted, textAlign: 'center', marginTop: 8, lineHeight: 21 }}>
+          {`${big} ${small} today. ${left > 0 ? `${left} ${left === 1 ? 'day' : 'days'} to go.` : 'That is all 30 days.'}`}
+        </Text>
+      </View>
+      <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 20, flexDirection: 'row', borderWidth: 1, borderColor: '#EDEDED', ...lift.card }}>
+        {[[`${big}`, small.toUpperCase()], [`${day}/30`, 'DAYS DONE'], [`${streak}`, streak === 1 ? 'DAY STREAK' : 'DAY STREAK']].map(([v, l], i) => (
+          <React.Fragment key={i}>
+            {i > 0 ? <View style={{ width: 1, backgroundColor: '#EDEDED', marginVertical: 4 }} /> : null}
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={{ fontSize: 22, fontWeight: '800', color: i === 2 ? tierColour(streak) : C, marginBottom: 4 }}>{v}</Text>
+              <Text style={{ fontSize: 10, color: T.muted, fontWeight: '700', letterSpacing: 0.5, textAlign: 'center' }}>{l}</Text>
+            </View>
+          </React.Fragment>
+        ))}
+      </View>
+      <TouchableOpacity onPress={nav.pop} activeOpacity={0.85} style={[{ backgroundColor: C, borderRadius: 14, paddingVertical: 18, alignItems: 'center' }, lift.button(C)]}>
+        <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: 0.3 }}>Done</Text>
+      </TouchableOpacity>
     </Screen>
   )
 }
@@ -158,16 +259,20 @@ function Badge({ title }: { title: string }) {
   const nav = useNav()
   return (
     <Screen>
-      <View style={{ alignItems: 'center', gap: 14, paddingTop: 40 }}>
-        <View style={{ width: 200, height: 200, borderRadius: 100, backgroundColor: C, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="Trophy" size={70} colour={ON} />
-          <Text style={{ color: ON, fontWeight: '800', fontSize: 22, marginTop: 6 }}>30 days</Text>
+      <Back title="30 days done" />
+      <View style={{ backgroundColor: T.card, borderRadius: 24, paddingVertical: 28, paddingHorizontal: 24, alignItems: 'center', gap: 12, ...lift.card }}>
+        <View style={{ width: 180, height: 180, borderRadius: 90, backgroundColor: C, alignItems: 'center', justifyContent: 'center', ...lift.button(C) }}>
+          <Icon name="Trophy" size={64} colour={ON} />
+          <Text style={{ color: ON, fontWeight: '800', fontSize: 20, marginTop: 6 }}>30 days</Text>
         </View>
-        <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink, textAlign: 'center' }}>30 Day {title}, done</Text>
-        <P muted style={{ textAlign: 'center' }}>Thirty days in a row is a habit now. Try the harder version, or keep going with a full plan in Totality Training.</P>
+        <Text style={{ fontSize: 26, fontWeight: '800', color: T.ink, textAlign: 'center', marginTop: 6 }}>30 Day {title}, done</Text>
+        <Text style={{ fontSize: 15, color: T.muted, textAlign: 'center', lineHeight: 21 }}>Thirty days in a row is a habit now. Try the harder version, or keep going with a full plan in Totality Training.</Text>
         <Tali pose="celebrate" h={110} />
       </View>
-      <Button title="Done" onPress={nav.pop} />
+      <TouchableOpacity onPress={nav.pop} activeOpacity={0.85} style={[{ backgroundColor: C, borderRadius: 14, paddingVertical: 18, alignItems: 'center' }, lift.button(C)]}>
+        <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: 0.3 }}>Done</Text>
+      </TouchableOpacity>
+      <BigLink />
     </Screen>
   )
 }
