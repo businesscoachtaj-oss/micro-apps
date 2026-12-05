@@ -103,7 +103,7 @@ export default function UpdateGate() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: T.bg, zIndex: 100 },
+  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: T.bg, zIndex: 100, elevation: 100 },
   title: { marginTop: 18, fontSize: 22, fontWeight: '800', color: T.ink, textAlign: 'center' },
   sub: { marginTop: 8, fontSize: 15, lineHeight: 21, color: '#6B6B6B', textAlign: 'center' },
   bannerWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: Platform.OS === 'ios' ? 40 : 28, zIndex: 100 },

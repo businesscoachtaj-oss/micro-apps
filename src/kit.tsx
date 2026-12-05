@@ -75,7 +75,8 @@ export function NavRoot({ children }: { children: React.ReactNode }) {
       <View style={{ flex: 1 }}>
         {children}
         {stack.map((el, i) => (
-          <View key={i} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: T.bg }}>{el}</View>
+          // CHANGED (6 Dec 2026): above the screen under it, top bar included (the fixed bar has elevation on Android).
+          <View key={i} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: T.bg, zIndex: 10 + i, elevation: 10 + i }}>{el}</View>
         ))}
       </View>
     </NavCtx.Provider>
