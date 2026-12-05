@@ -60,10 +60,10 @@ export const WELCOME: Record<string, Welcome> = {
       ['Info', 'Your BMI', 'Worked out from your height and weight.'],
     ],
   },
-  ppl: { tag: 'Push, pull and legs, laid out week by week.', points: PLAN_POINTS('8 weeks') },
-  upperlower: { tag: 'Upper days and lower days, planned for you.', points: PLAN_POINTS('8 weeks') },
-  fullbody: { tag: 'Whole body sessions that fit a busy week.', points: PLAN_POINTS('8 weeks') },
-  strength: { tag: 'Get stronger on the squat, bench and deadlift.', points: PLAN_POINTS('8 weeks') },
+  ppl: { tag: 'Push, pull and legs, laid out week by week.', points: PLAN_POINTS('8 to 10 weeks') },
+  upperlower: { tag: 'Upper days and lower days, planned for you.', points: PLAN_POINTS('8 to 10 weeks') },
+  fullbody: { tag: 'Whole body sessions that fit a busy week.', points: PLAN_POINTS('8 to 10 weeks') },
+  strength: { tag: 'Get stronger on the squat, bench and deadlift.', points: PLAN_POINTS('8 to 12 weeks') },
   log: {
     tag: 'Log every set, and see every PR.',
     points: [
