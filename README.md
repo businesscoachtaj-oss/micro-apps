@@ -14,4 +14,13 @@ Totality Nutrition. Same Supabase project as the main apps (spqazfyxxhzizbtmxklr
 - House rules: Australian English, no em or en dashes, accurate product claims.
 - Phone updates (OTA): each app has `.eas/workflows/update-<id>.yml` (channel `<id>`, runtime = app version).
   Run it from Expo or the Expo connection after a fix is on main. Android only until the iPhone versions are out.
-- Native libraries: Health Connect and HealthKit are linked into the Steps app only (`react-native.config.js`).
+- Native libraries: Health Connect and HealthKit are linked into the Steps app only (`react-native.config.js`, and
+  `scripts/eas-post-install.js` adds both to `expo.autolinking.exclude` on EAS for every other app, because
+  Health Connect's Expo module needs the React Native part and broke the Gradle build without it).
+- Screens are copies of the main apps' screens, not new designs: the plans use Training's workout screen
+  (`src/engine/workout.tsx`) and Session Complete (`src/engine/plan.tsx`), Stretch and 7 Minute use Training's
+  RoutinePlayer (`src/engine/player.tsx`), Workout Log uses Training's history and rep max calculator
+  (`src/engine/repmax.tsx`), Body, Protein, Meals and Water copy Nutrition, Habits copies Totality's Daily
+  habits. Every tracker has Nutrition's streak card, badges and celebration (`src/engine/streak.tsx`).
+- Free and Plus for each app are in `src/apps.json` (`free` and `paid`); a feature that is free in the main
+  apps is free here too. Water, Learn to Lift, Sleep and Stretch are all free (`paid: null`).
