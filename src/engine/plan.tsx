@@ -30,17 +30,21 @@ const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 const HOME = ['Bodyweight', 'Wall', 'Chair', 'Step', 'Towel', 'Doorframe']
 const KIT_ALLOWS: Record<string, string[] | null> = { gym: null, none: HOME, dumbbells: [...HOME, 'Dumbbell', 'Bench'] }
 const homeKit = (kit?: string | null) => !!kit && kit !== 'gym'
-function swapsFor(kit: string | null | undefined, programmes: Prog[]): Record<string, string[]> {
-  const all = SWAPS as Record<string, string[]>
+/** Whether an exercise can be done with this kit: everything it needs is in the kit, or the kit's own plans use it. */
+function fitsFor(kit: string | null | undefined, programmes: Prog[]): ((n: string) => boolean) | undefined {
   const allow = kit ? KIT_ALLOWS[kit] : null
-  if (!allow) return all
-  const own = new Set(programmes.flatMap((p) => [...p.sessions, ...p.blocks.flatMap((b) => b.sessions)].flatMap((x) => x.items.map((i) => i.name))))
-  const fits = (n: string) => {
+  if (!allow) return undefined
+  const own = new Set(programmes.filter((p) => p.kit === kit).flatMap((p) => [...p.sessions, ...p.blocks.flatMap((b) => b.sessions)].flatMap((x) => x.items.map((i) => i.name))))
+  return (n: string) => {
     if (own.has(n)) return true
     const eq: string[] = (INFO as any)[n]?.e ?? []
     if (!eq.length) return false
     return eq.every((e) => allow.includes(e)) || (kit === 'dumbbells' && eq.includes('Dumbbell') && eq.every((e) => allow.includes(e) || e === 'Kettlebell'))
   }
+}
+function swapsFor(fits: ((n: string) => boolean) | undefined): Record<string, string[]> {
+  const all = SWAPS as Record<string, string[]>
+  if (!fits) return all
   return Object.fromEntries(Object.entries(all).map(([k, v]) => [k, v.filter(fits)]).filter(([, v]) => v.length))
 }
 const warmupFor = (s: { name: string; focus: string }, kit?: string | null) => {
@@ -103,7 +107,8 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
   useStore<Record<string, unknown>>('last', {})
   useStore<Record<string, unknown>>('autoreg', {}) // Training's weight and set changes (engine/autoreg.ts)
   const prog = programmes.find((p) => p.key === progress?.key)
-  const swaps = React.useMemo(() => swapsFor(prog?.kit, programmes), [prog?.kit, programmes])
+  const fits = React.useMemo(() => fitsFor(prog?.kit, programmes), [prog?.kit, programmes])
+  const swaps = React.useMemo(() => swapsFor(fits), [fits])
   if (!prog || !progress) return <Choose programmes={programmes} title={title} onPick={(key) => setProgress({ key, week: 1, done: [] })} />
 
   const sessions = sessionsFor(prog, progress.week)
@@ -120,7 +125,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
 
   const start = () => {
     if (locked) return upgrade()
-    nav.push(<WorkoutScreen title={s.name} items={pro ? adjusted(s.items) : s.items} rir={rir} warmup={warmupFor(s, prog.kit)} swaps={swaps}
+    nav.push(<WorkoutScreen title={s.name} items={pro ? adjusted(s.items) : s.items} rir={rir} warmup={warmupFor(s, prog.kit)} swaps={swaps} fits={fits}
       onFinish={(session, prs) => {
         nav.pop()
         setProgress((p) => {
@@ -134,7 +139,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
 
   return (
     <Screen>
-      <Header title={prog.name} sub={`Week ${progress.week} of ${prog.weeks}, ${prog.days} days a week`} onSettings={() => nav.push(
+      <Header title={title} sub={`${prog.name === title ? '' : `${prog.name}, w`}${prog.name === title ? 'W' : ''}eek ${progress.week} of ${prog.weeks}, ${prog.days} days a week`} onSettings={() => nav.push(
         <Settings>
           <MenuRow icon="Dumbbell" title={prog.name} sub={`${prog.level}, ${prog.days} days a week, week ${progress.week} of ${prog.weeks}. Tap to change plan.`} onPress={() => { setProgress(null); nav.pop() }} />
         </Settings>,

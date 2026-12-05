@@ -17,7 +17,7 @@ const def: ChallengeDef = {
   day: (d, level) => {
     if (isRest(d)) return { rest: true, sets: [] }
     const hold = at(HOLD[level], d), reps = at(REPS[level], d, 1)
-    const front = d % 2 === 1
+    const front = (d - Math.floor(d / 7)) % 2 === 1 // alternate by stretching day, so a rest day doesn't put two of a kind together
     const sets: Part[] = front
       ? [
           { move: 'Hip Flexor Stretch Kneeling', amount: hold, unit: 'secs', each: true },

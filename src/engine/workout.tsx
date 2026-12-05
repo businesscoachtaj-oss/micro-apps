@@ -72,12 +72,14 @@ type Row = { kg: string; reps: string; rpe: string; done: boolean; skipped: bool
 const blank = (kg = ''): Row => ({ kg, reps: '', rpe: '', done: false, skipped: false })
 const firstNum = (reps: string) => reps.match(/\d+/)?.[0] ?? ''
 
-export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, onFinish, onAdd }: {
+export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fits, onFinish, onAdd }: {
   title: string; items: Item[]; rir?: Record<string, number> | null
   warmup?: { name: string; moves: { name: string; amount: string }[] } | null
   swaps?: Record<string, string[]> | null
   /** Show Swap with a lock (it comes with the upgrade). */
   swapLocked?: boolean
+  /** Only offer swaps this returns true for (a home or dumbbell plan's kit). */
+  fits?: (name: string) => boolean
   onFinish: (s: Session, pbs: PbRow[]) => void
   onAdd?: () => Promise<Item | null>
 }) {
@@ -265,7 +267,7 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, on
       <RestSheet timer={timer} />
       <HowToSheet name={sheet?.kind === 'how' ? nameOf(sheet.ex) : null} media={sheet ? media[nameOf(sheet.ex)] : undefined} onClose={() => setSheet(null)} />
       <HistorySheet name={sheet?.kind === 'history' ? nameOf(sheet.ex) : null} onClose={() => setSheet(null)} />
-      <SwapSheet name={sheet?.kind === 'swap' ? nameOf(sheet.ex) : null} original={sheet ? list[sheet.ex].name : ''} swaps={sheet ? swaps?.[list[sheet.ex].name] ?? [] : []}
+      <SwapSheet name={sheet?.kind === 'swap' ? nameOf(sheet.ex) : null} original={sheet ? list[sheet.ex].name : ''} swaps={sheet ? swaps?.[list[sheet.ex].name] ?? [] : []} fits={fits}
         onPick={(n) => { if (sheet) swap(sheet.ex, n); setSheet(null) }} onClose={() => setSheet(null)} />
     </View>
   )
@@ -485,11 +487,11 @@ function HistorySheet({ name, onClose }: { name: string | null; onClose: () => v
 }
 
 /** Training's Swap Exercise sheet: search, and exercises for the same muscles (the plan's own swaps first). */
-function SwapSheet({ name, original, swaps, onPick, onClose }: { name: string | null; original: string; swaps: string[]; onPick: (n: string) => void; onClose: () => void }) {
+function SwapSheet({ name, original, swaps, fits, onPick, onClose }: { name: string | null; original: string; swaps: string[]; fits?: (n: string) => boolean; onPick: (n: string) => void; onClose: () => void }) {
   const insets = useSafeAreaInsets()
   const [q, setQ] = useState('')
   const muscles = exInfo(original)?.m ?? []
-  const pool = [...new Set([...swaps, ...Object.keys(INFO).filter((n) => n !== original && (exInfo(n)?.m ?? [])[0] === muscles[0])])]
+  const pool = [...new Set([...swaps, ...Object.keys(INFO).filter((n) => n !== original && (exInfo(n)?.m ?? [])[0] === muscles[0])])].filter((n) => !fits || fits(n))
   const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean)
   const list = pool.filter((n) => words.every((w) => n.toLowerCase().includes(w)))
   return (

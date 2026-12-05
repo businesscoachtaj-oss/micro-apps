@@ -280,7 +280,9 @@ function AddFood({ meal, day }: { meal: MealType; day: string }) {
   const local = useMemo(() => {
     const s = q.trim().toLowerCase()
     const list = AUSTRALIAN_FOODS.map(toFood)
-    return (s ? list.filter((f) => f.name.toLowerCase().includes(s)) : list.sort((a, b) => b.p - a.p)).slice(0, 30)
+    // CHANGED (5 Dec 2026): ranked by protein in a usual serve, not per 100 g, so a tin of tuna comes before Vegemite.
+    const perServe = (f: Food) => (f.p * (f.serve || 100)) / 100
+    return (s ? list.filter((f) => f.name.toLowerCase().includes(s)) : list.sort((a, b) => perServe(b) - perServe(a))).slice(0, 30)
   }, [q])
   const search = async (text: string) => {
     setQ(text)
@@ -298,7 +300,7 @@ function AddFood({ meal, day }: { meal: MealType; day: string }) {
         <TextInput value={q} onChangeText={search} placeholder="Search foods..." placeholderTextColor={T.muted} autoFocus style={{ flex: 1, minWidth: 0, fontSize: 15, color: T.ink, height: '100%' }} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600' }}>{q.trim() ? `${list.length} results` : 'Highest protein first'}</Text>
+        <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600' }}>{q.trim() ? `${list.length} results` : 'Most protein in a usual serve'}</Text>
         <TouchableOpacity onPress={() => nav.push(<Serving food={{ id: 'manual', name: q.trim() || 'My food', p: 0, kcal: 0, carbs: 0, fat: 0, serve: 100 }} meal={meal} day={day} manual />)} hitSlop={8}>
           <Text style={{ fontSize: 13, color: C, fontWeight: '700' }}>Manual entry</Text>
         </TouchableOpacity>

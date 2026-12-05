@@ -14,6 +14,6 @@ const def: ChallengeDef = {
       ? [{ move: MOVE[level], amount: secs, unit: 'secs' }, { move: 'Side Plank', amount: Math.round(secs / 2), unit: 'secs', each: true }, { move: MOVE[level], amount: secs, unit: 'secs' }]
       : [1, 2, 3].map(() => ({ move: MOVE[level], amount: secs, unit: 'secs' as const })) }
   },
-  headline: (p) => [String(p.sets[0].amount), `second holds, ${p.sets.length} of them`],
+  headline: (p) => [String(p.sets[0]?.amount ?? 0), `second holds, ${p.sets.length} of them`],
 }
 export default function App() { return <ChallengeApp def={def} /> }

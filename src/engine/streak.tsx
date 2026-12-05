@@ -155,7 +155,7 @@ export function weekStreak(days: string[], today = dayKey()): number {
 }
 const AMBER = '#F59E0B'
 /** Training's This week row (Monday to Sunday, ticked when trained) and its week streak row. */
-export function WeekStreak({ days, flat }: { days: string[]; flat?: boolean }) {
+export function WeekStreak({ days, flat, unit = 'workout' }: { days: string[]; flat?: boolean; unit?: string }) {
   const today = dayKey()
   const mon = weekKey(today)
   const set = new Set(days)
@@ -165,7 +165,7 @@ export function WeekStreak({ days, flat }: { days: string[]; flat?: boolean }) {
     <View style={flat ? null : { backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>This week</Text>
-        <Text style={{ fontSize: 12.5, color: T.muted, fontWeight: '600' }}>{done} workout{done === 1 ? '' : 's'}</Text>
+        <Text style={{ fontSize: 12.5, color: T.muted, fontWeight: '600' }}>{done} {unit}{done === 1 ? '' : 's'}</Text>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => {

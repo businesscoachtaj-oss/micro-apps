@@ -52,7 +52,7 @@ export default function Fasting() {
     remindAt(REMIND_ID, null, '', '')
   }
   const pick = (h: number) => {
-    if (!FREE_PLANS.includes(h) && !pro) return upgrade(PLUS_PLANS.includes(h) ? '18:6 and 20:4' : 'Your own fasting window')
+    if (!FREE_PLANS.includes(h) && !pro) return upgrade(PLUS_PLANS.includes(h) ? 'Longer fasts' : 'Your own fasting window')
     setPlan({ fast: h })
     if (current) remindAt(REMIND_ID, new Date(current + h * 3600000), 'Fasting', `Your ${h} hour fast is done. Nice work.`)
   }

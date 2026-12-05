@@ -74,7 +74,8 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
   const finished = p.done.includes(30)
   const plan = def.day(day, level)
   const media = useExerciseMedia([demoName(def.demo[level])])
-  const [big, small] = def.headline(plan)
+  // FIX (5 Dec 2026): no headline on a rest day (Plank's read the first set, and a rest day has none, so it crashed).
+  const [big, small] = plan.rest ? ['', ''] : def.headline(plan)
   // ADDED (5 Dec 2026, Taj): Nutrition's streak and badges. A day counts when you tick off a challenge day.
   const { streak, card: streakCard, modals } = useStreak(p.dates ?? [], { title: 'Challenge Streak', nudge: (n) => `Do today's to keep your ${n} day streak`, lines: { 30: 'A whole month. This is just part of your day now.' } })
   const tick = (d: number) => setP((x) => ({ ...x, done: [...new Set([...x.done, d])], dates: [...new Set([...(x.dates ?? []), dayKey()])] }))

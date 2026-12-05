@@ -37,9 +37,11 @@ export function PaidGate({ feature }: { feature: string }) {
           <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 0.8, color: '#6B7280' }}>PART OF {APP.short.toUpperCase()} PLUS</Text>
         </View>
         <Text style={{ fontSize: 22, fontWeight: '800', color: T.ink, textAlign: 'center' }}>{feature} {/s$/.test(feature) && !/ss$/.test(feature) ? 'are' : 'is'} on {APP.short} Plus</Text>
-        <Text style={{ fontSize: 14, lineHeight: 21, color: '#6B7280', textAlign: 'center' }}>
-          {free.length ? `You're on Free, which keeps ${listText(free.map(lc))}. ` : ''}{APP.short} Plus adds {listText(paid.map(lc))} for A$1.99 a month.
+        {/* CHANGED (5 Dec 2026): two short lines instead of one long sentence listing every free feature. */}
+        <Text style={{ fontSize: 15, lineHeight: 22, color: T.ink, textAlign: 'center' }}>
+          {APP.short} Plus adds {listText(paid.map(lc))}, for A$1.99 a month.
         </Text>
+        {free.length ? <Text style={{ fontSize: 13.5, lineHeight: 20, color: '#6B7280', textAlign: 'center' }}>Everything you have now stays free.</Text> : null}
         <TouchableOpacity onPress={() => nav.push(<Paywall />)} activeOpacity={0.85} accessibilityRole="button"
           style={{ marginTop: 12, backgroundColor: C, borderRadius: 999, paddingVertical: 13, paddingHorizontal: 36 }}>
           <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>See plans</Text>
@@ -74,7 +76,7 @@ export function Paywall() {
   }
   const plans = [
     { id: 'free', name: 'Free', blurb: `${APP.short}, free for good`, points: APP.free ?? [] },
-    { id: 'plus', name: `${APP.short} Plus`, blurb: 'Everything in this app', points: [...(APP.free ?? []), ...(APP.paid ?? [])] },
+    { id: 'plus', name: `${APP.short} Plus`, blurb: 'Everything in this app', points: [...(APP.free ?? []).filter((x) => !/^up to /i.test(x)), ...(APP.paid ?? [])] }, // a free limit isn't listed next to the Plus that lifts it
   ]
   return (
     <Screen>

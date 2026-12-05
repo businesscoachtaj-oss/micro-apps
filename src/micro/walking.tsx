@@ -104,7 +104,7 @@ export default function Walking() {
 
       <Tabs items={TABS} value={plan} locked={(k) => k !== 'walk' && !pro} onChange={(k) => (k !== 'walk' && !pro ? upgrade(`The ${PLANS[k].name.toLowerCase()} plan`) : setChosen(k))} />
 
-      {walks.length ? <WeekStreak days={walks.map((w) => w.day)} /> : null}
+      {walks.length ? <WeekStreak days={walks.map((w) => w.day)} unit="walk" /> : null}
 
       <View style={card}>
         <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink, marginBottom: 6 }}>Your 12 weeks</Text>
