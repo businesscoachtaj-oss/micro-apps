@@ -6,6 +6,7 @@ import { BIG } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
 import { useStore } from './store'
+import { DrinkRemindersCard, WORKOUT_REMINDER_APPS, WorkoutReminderCard } from './engine/reminders'
 import { AppIcon, Back, BigLink, Button, C, Card, Field, H, Icon, MenuRow, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
 
 const PRIVACY = 'https://totality360.com.au/privacy'
@@ -241,10 +242,12 @@ export function Settings({ children }: { children?: React.ReactNode }) {
           {!pro ? <MenuRow icon="RotateCcw" title={STRIPE_PAY ? 'Already paid? Check again' : 'Restore a purchase'} onPress={() => restorePro()} /> : null}
         </>
       ) : null}
-      {DAILY_STREAK.has(APP.id) ? (
+      {DAILY_STREAK.has(APP.id) || WORKOUT_REMINDER_APPS.has(APP.id) ? (
         <>
           <Section>Reminders</Section>
-          <StreakReminderRow />
+          {WORKOUT_REMINDER_APPS.has(APP.id) ? <WorkoutReminderCard /> : null}
+          {APP.id === 'water' ? <DrinkRemindersCard /> : null}
+          {DAILY_STREAK.has(APP.id) ? <StreakReminderRow /> : null}
         </>
       ) : null}
       {children ? <><Section>{APP.short}</Section>{children}</> : null}

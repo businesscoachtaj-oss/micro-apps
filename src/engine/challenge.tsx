@@ -1,7 +1,7 @@
 // src/engine/challenge.tsx: the four 30 day challenges (push-ups, plank, squats, abs).
 // Each builds a little every day with a rest day each week. All 30 days of the easier version are free
 // (Taj, 5 Dec 2026), and so are the streak, its badges and the day 30 badge; the standard and harder
-// versions come with the upgrade.
+// versions come with the upgrade. A warm-up before and a stretch after each day are free.
 import React, { useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useExerciseMedia } from '../account'
@@ -16,6 +16,9 @@ import { RestSheet, useRestTimer } from './rest'
 import { tierColour, useStreak } from './streak'
 import { tap } from './beep'
 import { Demo } from './workout'
+import { RoutinePlayer } from './player'
+import R from '../data/routines.json'
+import { APP } from '../variant'
 
 export type Level = 'easier' | 'standard' | 'harder'
 export type Part = { move: string; amount: number; unit: 'reps' | 'secs'; each?: boolean }
@@ -23,6 +26,31 @@ export type DayPlan = { rest: boolean; sets: Part[]; note?: string }
 export type ChallengeDef = { title: string; unit: string; demo: Record<Level, string>; day: (d: number, level: Level) => DayPlan; headline: (p: DayPlan) => [string, string] }
 
 const FREE_LEVEL: Level = 'easier'
+
+// ADDED (5 Dec 2026, Taj said yes to the Leap Fitness comparison: Leap's challenge apps have a warm-up and a
+// cool-down every day). Both free, from Training's routines (src/data/routines.json): the quick 5 minute
+// warm-up, and the mobility routine that suits each challenge for after. The challenges are done at home, so
+// moves that need a band or a bar are left out.
+const noKit = (moves: any[]) => moves.filter((m) => !/band|dead hang/i.test(m.name))
+const routine = (group: 'warmups' | 'mobility', key: string) => (R as any)[group].find((r: any) => r.key === key)
+const WARM_UP = routine('warmups', 'wu-quick')
+const COOL_DOWN = routine('mobility', ({ pushups: 'mob-upper', squats: 'mob-hips' } as Record<string, string>)[APP.id] ?? 'mob-low')
+function playRoutine(nav: ReturnType<typeof useNav>, r: any, title: string) {
+  nav.push(<RoutinePlayer title={title} moves={noKit(r.moves)} onFinish={() => nav.pop()} />)
+}
+function RoutineLink({ icon, title, sub, onPress }: { icon: 'Flame' | 'Wind'; title: string; sub: string; onPress: () => void }) {
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="button"
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: T.bg, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 12 }}>
+      <Icon name={icon} size={18} colour={C} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 14, fontWeight: '800', color: T.ink }}>{title}</Text>
+        <Text style={{ fontSize: 12, color: T.muted, marginTop: 1 }}>{sub}</Text>
+      </View>
+      <Icon name="ChevronRight" size={16} colour={T.muted} />
+    </TouchableOpacity>
+  )
+}
 export const isRest = (d: number) => d % 7 === 0 && d < 30
 export const scale = (n: number, level: Level) => Math.max(1, Math.round(n * (level === 'easier' ? 0.6 : level === 'harder' ? 1.35 : 1)))
 
@@ -77,6 +105,11 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
         <TouchableOpacity onPress={plan.rest ? () => tick(day) : start} activeOpacity={0.85} style={[{ backgroundColor: C, borderRadius: 12, paddingVertical: 14, alignItems: 'center' }, lift.button(C)]}>
           <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>{plan.rest ? 'Tick off the rest day' : `Start day ${day}`}</Text>
         </TouchableOpacity>
+        {!plan.rest && !finished && WARM_UP ? (
+          <View style={{ marginTop: 10 }}>
+            <RoutineLink icon="Flame" title="Warm up first" sub={`${noKit(WARM_UP.moves).length} moves, about ${WARM_UP.minutes} minutes`} onPress={() => playRoutine(nav, WARM_UP, 'Warm-up')} />
+          </View>
+        ) : null}
       </View>
       {streakCard}
       <Tabs items={(['easier', 'standard', 'harder'] as Level[]).map((l) => [l, l[0].toUpperCase() + l.slice(1)] as [Level, string])} value={level}
@@ -243,6 +276,11 @@ function DayDone({ def, day, plan, streak }: { def: ChallengeDef; day: number; p
           </React.Fragment>
         ))}
       </View>
+      {COOL_DOWN ? (
+        <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 12, borderWidth: 1, borderColor: '#EDEDED', ...lift.card }}>
+          <RoutineLink icon="Wind" title="Stretch it out" sub={`${COOL_DOWN.name}, ${noKit(COOL_DOWN.moves).length} moves, about ${COOL_DOWN.minutes} minutes`} onPress={() => playRoutine(nav, COOL_DOWN, 'Cool-down')} />
+        </View>
+      ) : null}
       <TouchableOpacity onPress={nav.pop} activeOpacity={0.85} style={[{ backgroundColor: C, borderRadius: 14, paddingVertical: 18, alignItems: 'center' }, lift.button(C)]}>
         <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: 0.3 }}>Done</Text>
       </TouchableOpacity>
