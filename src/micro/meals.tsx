@@ -107,9 +107,11 @@ export default function Meals() {
 function MiniLink({ icon, label, locked, onPress }: { icon: 'Calendar' | 'ShoppingCart' | 'Bookmark'; label: string; locked: boolean; onPress: () => void }) {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={locked ? `${label}, on Protein Meals Plus` : label}
-      style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, ...card, backgroundColor: locked ? '#F7F8FA' : T.card }}>
-      <Icon name={locked ? 'Lock' : icon} size={18} colour={locked ? LOCKED : C} />
-      <Text style={{ fontSize: 12.5, fontWeight: '700', color: locked ? LOCKED : T.ink }}>{label}</Text>
+      style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, ...card }}>
+      {/* CHANGED (6 Dec 2026, Taj): no grey lock tiles at the top of the app. They look the same for everyone;
+          tapping one without Plus shows what Plus adds. */}
+      <Icon name={icon} size={18} colour={C} />
+      <Text style={{ fontSize: 12.5, fontWeight: '700', color: T.ink }}>{label}</Text>
     </TouchableOpacity>
   )
 }

@@ -232,59 +232,69 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
   )
 }
 
-/** CHANGED (5 Dec 2026, Taj): Training's "Choose a template" (livewell app/training/templates.tsx):
- * numbered questions with Training's choice tiles, then the plans that fit as Training's template cards. */
+/** Set up the plan: how many days and how long they have trained, then the plan itself, laid out week by week.
+ * CHANGED (6 Dec 2026, Taj): was Training's template picker, which always said "1 plan fits" here because each
+ * app has one plan for each number of days and level. Now it reads as setting up your plan, with the week shown. */
 function Choose({ programmes, title, onPick }: { programmes: Prog[]; title: string; onPick: (key: string) => void }) {
   const days = [...new Set(programmes.map((p) => p.days))].sort()
   const [d, setD] = useState(days.includes(4) ? 4 : days[Math.floor(days.length / 2)])
   const [level, setLevel] = useState('Beginner')
-  const list = programmes.filter((x) => x.days === d && x.level === level)
+  const p = programmes.find((x) => x.days === d && x.level === level) ?? programmes.find((x) => x.days === d) ?? programmes[0]
+  const week = sessionsFor(p, 1)
   const q = { fontSize: 16, fontWeight: '800', color: T.ink, marginTop: 6, marginBottom: -4 } as const
   return (
     <Screen>
       <Header title={title} />
-      <Text style={{ fontSize: 14, lineHeight: 20, fontWeight: '500', color: T.muted }}>Answer two quick questions and pick the plan that fits. You can swap to another one any time, and your history is kept.</Text>
-      <Text style={q}><Text style={{ color: C }}>1 </Text>How many days a week?</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: TINT, borderRadius: 14, padding: 12 }}>
+        <Tali pose="point" h={58} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 17, fontWeight: '800', color: T.ink }}>Let's set up your plan</Text>
+          <Text style={{ fontSize: 13, color: T.muted, lineHeight: 18, marginTop: 2 }}>Two quick questions. You can change them any time and your history is kept.</Text>
+        </View>
+      </View>
+      <Text style={q}><Text style={{ color: C }}>1 </Text>How many days a week can you train?</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {days.map((n) => <Choice key={n} title={String(n)} on={n === d} onPress={() => setD(n)} />)}
       </View>
       <Text style={q}><Text style={{ color: C }}>2 </Text>How long have you been training?</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {LEVELS.map((l) => <Choice key={l} title={l} on={l === level} onPress={() => setLevel(l)} />)}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {LEVELS.map((l) => <Choice grow key={l} title={l} sub={l === 'Beginner' ? 'Under a year' : l === 'Intermediate' ? '1 to 3 years' : '3 years or more'} on={l === level} onPress={() => setLevel(l)} />)}
       </View>
-      <Text style={{ fontSize: 13, fontWeight: '800', color: T.muted, marginTop: 10, letterSpacing: 0.3, marginBottom: -4 }}>{list.length === 1 ? '1 plan fits' : `${list.length} plans fit`}</Text>
-      {list.map((p) => (
-        <TouchableOpacity key={p.key} activeOpacity={0.9} onPress={() => onPick(p.key)} accessibilityRole="button" accessibilityLabel={`${p.name}. ${p.days} days a week for ${p.weeks} weeks.`}
-          style={{ backgroundColor: T.card, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <Text style={{ fontSize: 18, fontWeight: '800', color: T.ink, flexShrink: 1 }}>{p.name}</Text>
-            <View style={{ backgroundColor: '#E8F8F0', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text style={{ fontSize: 11, fontWeight: '800', color: SUCCESS, letterSpacing: 0.4 }}>FREE</Text></View>
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6, marginBottom: 8 }}>
-            <Meta icon="Calendar" text={`${p.days} days · ${p.weeks} weeks`} />
+      <Label>Your plan</Label>
+      <View style={{ backgroundColor: T.card, borderRadius: 18, padding: 16, gap: 12, borderWidth: 2, borderColor: C, ...lift.card }}>
+        <View>
+          <Text style={{ fontSize: 22, fontWeight: '800', color: T.ink }}>{p.name}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 }}>
+            <Meta icon="Calendar" text={`${p.days} days a week, ${p.weeks} weeks`} />
             <Meta icon="Zap" text={p.level} />
             <Meta icon="Clock" text={`about ${p.minutes} min`} />
           </View>
-          <Text style={{ fontSize: 13, color: T.ink, lineHeight: 19, fontWeight: '500' }}>{p.blurb}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-            {p.sessions.map((x, i) => (
-              <View key={`${x.name}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: TINT, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 9, maxWidth: '100%' }}>
-                <Icon name="Dumbbell" size={11} colour={C} /><Text style={{ fontSize: 11, fontWeight: '800', color: C }} numberOfLines={1}>{x.name}</Text>
+          <Text style={{ fontSize: 13.5, color: T.ink, lineHeight: 20, fontWeight: '500', marginTop: 10 }}>{p.blurb}</Text>
+        </View>
+        <View style={{ gap: 8 }}>
+          {week.map((x, i) => (
+            <View key={`${x.name}-${i}`} style={{ flexDirection: 'row', gap: 12, backgroundColor: T.soft, borderRadius: 12, padding: 12 }}>
+              <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: ON, fontWeight: '800', fontSize: 13 }}>{i + 1}</Text>
               </View>
-            ))}
-          </View>
-          <Text style={{ fontSize: 13, fontWeight: '800', color: C, marginTop: 10 }}>Start this plan</Text>
-        </TouchableOpacity>
-      ))}
-      {list.length === 0 ? <Text style={{ color: T.muted }}>Nothing fits both of those yet. Try a different number of days.</Text> : null}
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink }}>{x.name}</Text>
+                <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 1 }} numberOfLines={2}>{x.items.slice(0, 3).map((it) => it.name).join(', ')}{x.items.length > 3 ? ` and ${x.items.length - 3} more` : ''}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+        <Text style={{ fontSize: 12.5, color: T.muted, lineHeight: 18 }}>The whole plan is free: every week, the warm-ups, exercise swaps, and how to for every exercise.</Text>
+      </View>
+      <Button title="Start my plan" icon="Play" onPress={() => onPick(p.key)} />
     </Screen>
   )
 }
 
-function Choice({ title, sub, on, onPress }: { title: string; sub?: string; on: boolean; onPress: () => void }) {
+function Choice({ title, sub, on, onPress, grow }: { title: string; sub?: string; on: boolean; onPress: () => void; grow?: boolean }) {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="radio" accessibilityState={{ checked: on }}
-      style={{ minWidth: 56, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1.5, borderColor: on ? C : '#EDEDED', backgroundColor: on ? C : T.card, alignItems: 'center' }}>
+      style={{ minWidth: 56, flex: grow ? 1 : undefined, paddingVertical: 12, paddingHorizontal: grow ? 6 : 16, borderRadius: 14, borderWidth: 1.5, borderColor: on ? C : '#EDEDED', backgroundColor: on ? C : T.card, alignItems: 'center' }}>
       <Text style={{ fontSize: 15, fontWeight: '800', color: on ? '#fff' : T.ink }}>{title}</Text>
       {sub ? <Text style={{ fontSize: 12, fontWeight: '500', color: on ? 'rgba(255,255,255,0.85)' : T.muted, marginTop: 2 }}>{sub}</Text> : null}
     </TouchableOpacity>

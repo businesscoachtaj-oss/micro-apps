@@ -12,7 +12,7 @@ import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, Tou
 import { addDays, dayKey, lastDays, uuid } from '../day'
 import { useStore } from '../store'
 import { useStreak } from '../engine/streak'
-import { BigLink, C, Header, Icon, Screen, Settings, T, TINT, UpgradeCard, lift, usePro, useNav, useUpgrade } from './shared'
+import { C, Header, Icon, Screen, Settings, T, TINT, Tali, lift, tint, usePro, useNav, useUpgrade } from './shared'
 
 type Time = 'morning' | 'midday' | 'evening' | 'any'
 type Habit = { id: string; name: string; kind?: 'habit' | 'supplement'; detail?: string; dose?: string; time?: Time; remind: string | null; notifId?: string | null }
@@ -47,6 +47,16 @@ const section = { fontSize: 11, fontWeight: '800', color: T.muted, textTransform
 const rowStyle = { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 } as const
 const rowBorder = { borderTopWidth: 1, borderTopColor: BORDER } as const
 
+function Starter({ text, onPress }: { text: string; onPress: () => void }) {
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Add ${text}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 999, backgroundColor: TINT, borderWidth: 1, borderColor: tint(C, 0.2) }}>
+      <Icon name="Plus" size={14} colour={C} />
+      <Text style={{ fontSize: 14, fontWeight: '700', color: C }}>{text}</Text>
+    </TouchableOpacity>
+  )
+}
+
 function Tick({ done, onPress, label }: { done: boolean; onPress: () => void; label: string }) {
   return (
     <TouchableOpacity onPress={onPress} hitSlop={8} activeOpacity={0.8} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={label}
@@ -60,7 +70,7 @@ export default function Habits() {
   const nav = useNav()
   const upgrade = useUpgrade()
   const { pro } = usePro()
-  const [habits] = useStore<Habit[]>('habits', [])
+  const [habits, setHabits] = useStore<Habit[]>('habits', [])
   const [ticks, setTicks] = useStore<Ticks>('ticks', {})
   const [edit, setEdit] = useState<{ habit?: Habit; kind: 'habit' | 'supplement' } | null>(null)
   const today = dayKey()
@@ -85,10 +95,24 @@ export default function Habits() {
       <Screen>
         <Header title="Daily habits" onSettings={() => nav.push(<Settings />)} />
         {habits.length === 0 ? (
-          <View style={{ alignItems: 'center', padding: 32 }}>
-            <Icon name="List" size={48} colour={T.muted} />
-            <Text style={{ fontSize: 18, fontWeight: '800', color: T.ink, marginTop: 14 }}>Nothing set yet</Text>
-            <Text style={{ fontSize: 14, color: T.muted, textAlign: 'center', marginTop: 6, lineHeight: 20 }}>Add a daily habit or a supplement and tick it off each day. Start with one or two small ones.</Text>
+          // CHANGED (6 Dec 2026, Taj): was an empty "Nothing set yet". Now a few good ones to start with, one tap each.
+          <View style={[card, { gap: 14 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Tali pose="point" h={60} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 18, fontWeight: '800', color: T.ink }}>Pick a few to start</Text>
+                <Text style={{ fontSize: 13, color: T.muted, lineHeight: 18, marginTop: 2 }}>Tap to add. Two or three small ones beat ten you won't keep.</Text>
+              </View>
+            </View>
+            <Text style={{ fontSize: 11, fontWeight: '800', color: T.muted, letterSpacing: 1 }}>HABITS</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {HABIT_PRESETS.map((p) => <Starter key={p.title} text={p.title} onPress={() => setHabits((h) => h.length >= FREE && !pro ? h : [...h, { id: uuid(), name: p.title, kind: 'habit', detail: p.detail, remind: null }])} />)}
+            </View>
+            <Text style={{ fontSize: 11, fontWeight: '800', color: T.muted, letterSpacing: 1 }}>SUPPLEMENTS</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {SUPPLEMENT_PRESETS.map((p) => <Starter key={p.title} text={p.title} onPress={() => setHabits((h) => h.length >= FREE && !pro ? h : [...h, { id: uuid(), name: p.title, kind: 'supplement', dose: p.dose, time: p.time, detail: p.detail, remind: null }])} />)}
+            </View>
+            <AddBtn label="Or write your own" locked={false} onPress={() => add('habit')} />
           </View>
         ) : (
           <View style={card}>
@@ -111,6 +135,7 @@ export default function Habits() {
         )}
         {habits.length ? streakCard : null}
 
+        {habits.length ? (<>
         <Text style={section}>Habits</Text>
         <View style={card}>
           {rows.map((h, i) => {
@@ -154,7 +179,7 @@ export default function Habits() {
           {supps.length === 0 ? <Text style={{ fontSize: 13, color: T.muted, paddingVertical: 6 }}>No supplements yet.</Text> : null}
           <AddBtn label="Add a supplement" locked={!canAdd} onPress={() => add('supplement')} />
         </View>
-        {!pro ? <Text style={{ fontSize: 12.5, color: T.muted, textAlign: 'center' }}>Free keeps {FREE} habits and supplements. Habits Plus adds unlimited, and a reminder for each.</Text> : null}
+        </>) : null}
 
         {habits.length ? (<>
           <Text style={section}>Last 7 days</Text>
