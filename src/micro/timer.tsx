@@ -4,7 +4,8 @@
 // is get ready, then rounds of work and rest, in sets with a longer rest between, then a cool down. It runs
 // full screen in a big colour for each phase (light screens everywhere else; Taj: no black), with 3, 2, 1
 // beeps, a different beep as each phase starts, a buzz, and the end sound they picked. No voice (Taj).
-// If the phone is locked mid workout, each phase start comes as a notification instead.
+// With the phone locked it keeps counting and beeping (builds with background audio, app.config.js), and the lock
+// screen shows the workout. Plus can pick the colour of each phase.
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, Platform, Switch, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -12,7 +13,7 @@ import { getValue, setValue, useStore } from '../store'
 import { addDays, dayKey, niceDay, uuid } from '../day'
 import { clock, useCountdown } from '../engine/countdown'
 import { beep, setAwake } from '../engine/beep'
-import { TIMER_SOUNDS, loadTimerSound, type TimerSound } from '../lib/timerSound'
+import { TIMER_SOUNDS, loadTimerSound, setTimerBackground, type TimerSound } from '../lib/timerSound'
 import { TIMER_PRESETS, formatPreset } from '../engine/rest'
 import { WeekStreak } from '../engine/streak'
 import { Back, Button, C, Card, Chip, Field, H, Header, Icon, Label, MenuRow, ON, P, Ring, Row, Screen, Settings, Stepper, T, TINT, Tabs, Tali, lift, onColour, tint, usePro, useNav, useUpgrade } from './shared'
@@ -34,13 +35,21 @@ const PRESETS: Plan[] = [
   { id: 'tabata4', name: 'Tabata, 4 blocks', ready: 10, work: 20, rest: 10, rounds: 8, sets: 4, setRest: 60, cool: 0 },
 ]
 
-/** A colour for each phase, the same on the run screen and on every timeline. */
+/** A colour for each phase, the same on the run screen and on every timeline. Plus can change them. */
 const PHASE: Record<Kind, { name: string; colour: string }> = {
   ready: { name: 'Get ready', colour: '#F5A623' },
   work: { name: 'Work', colour: C },
   rest: { name: 'Rest', colour: '#24A35A' },
   setrest: { name: 'Set rest', colour: '#1C7ED6' },
   cool: { name: 'Cool down', colour: '#0E9F9F' },
+}
+const KINDS: Kind[] = ['ready', 'work', 'rest', 'setrest', 'cool']
+// Bright colours that stay readable across the room, light or dark text worked out for each (no black, Taj).
+const SWATCHES = ['#6C3483', '#7048E8', '#D6336C', '#D92B2B', '#E8590C', '#F5A623', '#FCC419', '#24A35A', '#12B886', '#0E9F9F', '#1C7ED6', '#1565A0']
+function useColours(): Record<Kind, string> {
+  const { pro } = usePro()
+  const [mine] = useStore<Partial<Record<Kind, string>>>('timerColours', {})
+  return Object.fromEntries(KINDS.map((k) => [k, (pro && mine[k]) || PHASE[k].colour])) as Record<Kind, string>
 }
 
 function segments(p: Plan): Seg[] {
@@ -66,11 +75,12 @@ const summary = (p: Plan) => [
 
 /** The whole workout as one bar, each phase in its colour. */
 function Timeline({ plan, h = 8, done = 0, light }: { plan: Plan; h?: number; done?: number; light?: boolean }) {
+  const col = useColours()
   const segs = segments(plan), total = segs.reduce((n, s) => n + s.secs, 0) || 1
   return (
     <View style={{ height: h, borderRadius: h / 2, overflow: 'hidden', flexDirection: 'row', backgroundColor: light ? 'rgba(255,255,255,0.25)' : T.track }}>
       {segs.map((s, i) => (
-        <View key={i} style={{ flex: s.secs / total, backgroundColor: light ? 'rgba(255,255,255,0.55)' : PHASE[s.kind].colour, marginRight: i < segs.length - 1 && segs.length < 60 ? 1 : 0 }} />
+        <View key={i} style={{ flex: s.secs / total, backgroundColor: light ? 'rgba(255,255,255,0.55)' : col[s.kind], marginRight: i < segs.length - 1 && segs.length < 60 ? 1 : 0 }} />
       ))}
       {done > 0 ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, done * 100)}%`, backgroundColor: light ? '#fff' : 'rgba(255,255,255,0.6)' }} /> : null}
     </View>
@@ -103,6 +113,7 @@ function Intervals() {
   const [saved, setSaved] = useStore<Plan[]>('intervals', [])
   const [pickId, setPickId] = useStore<string>('timerPick', 'tabata')
   const [history] = useStore<Done[]>('timerHistory', [])
+  const col = useColours()
   const all = [...saved, ...PRESETS]
   const plan = all.find((p) => p.id === pickId) ?? PRESETS[0]
   const mine = saved.some((p) => p.id === plan.id)
@@ -129,7 +140,7 @@ function Intervals() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {(['ready', 'work', 'rest', 'setrest', 'cool'] as Kind[]).filter((k) => segments(plan).some((s) => s.kind === k)).map((k) => (
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <View style={{ width: 9, height: 9, borderRadius: 3, backgroundColor: PHASE[k].colour }} />
+              <View style={{ width: 9, height: 9, borderRadius: 3, backgroundColor: col[k] }} />
               <Text style={{ fontSize: 12, color: T.muted, fontWeight: '600' }}>{PHASE[k].name}</Text>
             </View>
           ))}
@@ -281,31 +292,20 @@ function buzz(kind: 'light' | 'heavy') {
   } catch {}
 }
 
-// Phone locked mid workout: each phase start comes as a notification (only if notifications are already on).
-const N = () => require('expo-notifications') as typeof import('expo-notifications')
-const AHEAD = 40
-async function scheduleAhead(list: { at: number; title: string; body: string }[]) {
+/** Keeps the app running with the phone locked: a silent loop with background audio on, and the workout on the
+ * lock screen. Does nothing in builds without background audio. */
+let keep: Promise<TimerSound> | null = null
+function holdOn(title: string) {
   if (Platform.OS === 'web') return
-  try {
-    const n = N()
-    if ((await n.getPermissionsAsync()).status !== 'granted') return
-    if (Platform.OS === 'android') await n.setNotificationChannelAsync('timer', { name: 'Timer', importance: n.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250, 120, 250] })
-    for (let i = 0; i < Math.min(AHEAD, list.length); i++) {
-      const x = list[i]
-      if (x.at <= Date.now() + 1000) continue
-      await n.scheduleNotificationAsync({ identifier: `gt-${i}`, content: { title: x.title, body: x.body, sound: 'default' }, trigger: { type: n.SchedulableTriggerInputTypes.DATE, date: new Date(x.at), channelId: 'timer' } as any })
-    }
-  } catch {}
+  setTimerBackground(true)
+  keep = loadTimerSound('silence')
+  keep.then((s) => { try { s.player!.loop = true; s.player!.play(); s.player!.setActiveForLockScreen?.(true, { title, artist: 'Gym Timer', albumTitle: 'Totality' }) } catch {} }).catch(() => {})
 }
-async function cancelAhead() {
+function letGo() {
   if (Platform.OS === 'web') return
-  try { const n = N(); await Promise.all(Array.from({ length: AHEAD }, (_, i) => n.cancelScheduledNotificationAsync(`gt-${i}`).catch(() => {}))) } catch {}
-}
-/** Ask once, on the first workout, so phase starts can come through with the phone locked. */
-async function askOnce() {
-  if (Platform.OS === 'web' || getValue<boolean>('timerAsked', false)) return
-  setValue('timerAsked', true)
-  try { const n = N(); const p = await n.getPermissionsAsync(); if (p.status !== 'granted' && p.canAskAgain) await n.requestPermissionsAsync() } catch {}
+  keep?.then((s) => { try { s.player!.setActiveForLockScreen?.(false); s.player!.pause(); s.player!.remove() } catch {} }).catch(() => {})
+  keep = null
+  setTimerBackground(false)
 }
 
 // ── The run screen ────────────────────────────────────────────────────────────
@@ -330,10 +330,11 @@ function Run({ plan }: { plan: Plan }) {
   const left = Math.max(0, Math.ceil((segEnd - elapsed) / 1000))
   const next = segs[idx + 1]
   const paused = since == null
-  const ph = PHASE[seg.kind]
+  const col = useColours()
+  const ph = { name: PHASE[seg.kind].name, colour: col[seg.kind] }
   const fg = onColour(ph.colour)
 
-  useEffect(() => { setAwake(true); askOnce(); play('beep'); buzz('heavy'); return () => { setAwake(false); cancelAhead() } }, [])
+  useEffect(() => { setAwake(true); holdOn(plan.name); play('beep'); buzz('heavy'); return () => { setAwake(false); letGo() } }, [])
   useEffect(() => {
     if (paused || finished) return
     const t = setInterval(() => setNow(Date.now()), 100)
@@ -347,7 +348,7 @@ function Run({ plan }: { plan: Plan }) {
   useEffect(() => {
     if (finished) return
     if (elapsed >= total * 1000 && total > 0) {
-      setFinished(true); setSince(null); beep(); cancelAhead()
+      setFinished(true); setSince(null); beep()
       setValue<Done[]>('timerHistory', (h) => [{ id: uuid(), day: dayKey(), name: plan.name, secs: total, rounds: plan.rounds * plan.sets }, ...h].slice(0, 300), [])
       return
     }
@@ -358,18 +359,11 @@ function Run({ plan }: { plan: Plan }) {
     }
   }, [idx, left, elapsed, finished])
 
-  // Locked phone: hand the phase starts to notifications, and take them back on return.
+  // Back from another app or a locked phone: catch the screen up straight away.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (st) => {
-      if (st === 'active') { cancelAhead(); setNow(Date.now()); return }
-      if (paused || finished) return
-      const t0 = Date.now() - elapsed
-      const list = segs.slice(idx + 1).map((s, i) => ({ at: t0 + starts[idx + 1 + i] * 1000, title: PHASE[s.kind].name, body: phaseLine(s, plan) }))
-      list.push({ at: t0 + total * 1000, title: 'Workout done', body: `${plan.name}, ${clock(total)}. Nice work.` })
-      scheduleAhead(list)
-    })
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') setNow(Date.now()) })
     return () => sub.remove()
-  }, [paused, finished, idx, elapsed])
+  }, [])
 
   const jump = (to: number) => {
     const ms = Math.max(0, Math.min(total * 1000 - 1, to * 1000))
@@ -412,7 +406,7 @@ function Run({ plan }: { plan: Plan }) {
 
       {next ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: glass, borderRadius: 16, padding: 14, marginBottom: 14 }}>
-          <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: PHASE[next.kind].colour, borderWidth: 2, borderColor: fg }} />
+          <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: col[next.kind], borderWidth: 2, borderColor: fg }} />
           <Text style={{ color: fg, fontSize: 15, fontWeight: '700', flex: 1 }}>Next: {PHASE[next.kind].name}</Text>
           <Text style={{ color: fg, fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{clock(next.secs)}</Text>
         </View>
@@ -443,7 +437,6 @@ function Run({ plan }: { plan: Plan }) {
     </View>
   )
 }
-const phaseLine = (s: Seg, p: Plan) => (s.kind === 'work' || s.kind === 'rest' ? `Round ${s.round} of ${p.rounds}${p.sets > 1 ? `, set ${s.set} of ${p.sets}` : ''}, ${clock(s.secs)}` : clock(s.secs))
 
 function Finished({ plan, total, onAgain }: { plan: Plan; total: number; onAgain: () => void }) {
   const nav = useNav()
@@ -474,6 +467,10 @@ function Finished({ plan, total, onAgain }: { plan: Plan; total: number; onAgain
 
 // ── Settings for the timer ───────────────────────────────────────────────────
 function TimerSettings() {
+  const nav = useNav()
+  const upgrade = useUpgrade()
+  const { pro } = usePro()
+  const col = useColours()
   const [count, setCount] = useStore<boolean>('timerCount', true)
   const [buzzOn, setBuzz] = useStore<boolean>('timerBuzz', true)
   const sw = (v: boolean, set: (v: boolean) => void) => <Switch value={v} onValueChange={set} trackColor={{ true: C, false: '#D6D3D1' }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />
@@ -481,7 +478,40 @@ function TimerSettings() {
     <>
       <MenuRow icon="Bell" title="3, 2, 1 beeps" sub="Before each work and rest ends" right={sw(count, setCount)} />
       <MenuRow icon="Vibrate" title="Buzz" sub="A buzz as each phase starts" right={sw(buzzOn, setBuzz)} />
+      <MenuRow icon="Sparkles" title="Phase colours" sub="Pick the colour for work, rest and the rest"
+        right={<View style={{ flexDirection: 'row', gap: 3 }}>{KINDS.map((k) => <View key={k} style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: col[k] }} />)}</View>}
+        onPress={() => (pro ? nav.push(<Colours />) : upgrade('Your own phase colours'))} />
     </>
+  )
+}
+
+/** Plus: a colour for each phase. */
+function Colours() {
+  const [mine, setMine] = useStore<Partial<Record<Kind, string>>>('timerColours', {})
+  const col = useColours()
+  return (
+    <Screen>
+      <Back title="Phase colours" sub="The run screen fills with these" />
+      {KINDS.map((k) => {
+        const fg = onColour(col[k])
+        return (
+          <Card key={k} style={{ gap: 12 }}>
+            <View style={{ height: 64, borderRadius: 12, backgroundColor: col[k], alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: fg, fontSize: 18, fontWeight: '900', letterSpacing: 4 }}>{PHASE[k].name.toUpperCase()}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+              {SWATCHES.map((c) => (
+                <TouchableOpacity key={c} onPress={() => setMine((m) => ({ ...m, [k]: c }))} accessibilityRole="radio" accessibilityState={{ selected: col[k] === c }} accessibilityLabel={`${PHASE[k].name} colour ${c}`}
+                  style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c, alignItems: 'center', justifyContent: 'center', borderWidth: col[k] === c ? 3 : 0, borderColor: '#fff', ...(col[k] === c ? lift.button(c) : {}) }}>
+                  {col[k] === c ? <Icon name="Check" size={16} colour={onColour(c)} /> : null}
+                </TouchableOpacity>
+              ))}
+            </View>
+          </Card>
+        )
+      })}
+      <Button title="Back to the Totality colours" ghost onPress={() => setMine({})} />
+    </Screen>
   )
 }
 

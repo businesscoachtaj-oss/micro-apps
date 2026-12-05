@@ -25,9 +25,11 @@ const extraPlugins = {
 const NOTIFY = ['habits', 'water', 'protein', 'steps', 'stretch', 'seven', 'pushups', 'plank', 'squats', 'abs', 'ppl', 'upperlower', 'fullbody', 'strength', 'learn', 'homeworkout', 'dumbbell', 'glutes', 'arms', 'splits', 'walking', 'fasting']
 const notify = NOTIFY.includes(id)
 if (app && notify) extraPlugins[app.id] = [...(extraPlugins[app.id] || []), ['expo-notifications', { color: app.colour || '#6C3483', icon: `./assets/icons/${app.id}-notif.png` }]]
-// Only Sleep plays sound with the screen off (Android's media playback service, iPhone's background audio).
-// Declaring it in the other apps would need a Play Console foreground service declaration they can't justify.
-const backgroundAudio = id === 'sleep' || id === 'review'
+// Only Sleep and Gym Timer play sound with the screen off (Android's media playback service, iPhone's background
+// audio). Declaring it in the other apps would need a Play Console foreground service declaration they can't justify.
+// CHANGED (6 Dec 2026, Taj): Gym Timer too, so the beeps keep going with the phone locked (from its next build;
+// Play Console needs the media playback foreground service declaration for it).
+const backgroundAudio = id === 'sleep' || id === 'timer' || id === 'review'
 
 // Each app only asks for what it uses. The shared libraries would otherwise add the camera, storage and
 // notifications to every app. Android pays through Stripe, never Google Play billing (Taj, 5 Dec 2026).
