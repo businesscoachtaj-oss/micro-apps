@@ -1,5 +1,6 @@
-// Protein Tracker. Protein only (Taj, 5 Dec 2026: "if it's protein then it should be protein only"): no
-// calories, carbs or fat anywhere on screen. That is what Totality Nutrition is for. The look is
+// Protein Tracker. Protein first, with calories as the only other number (Taj, 5 Dec 2026: "if it's protein
+// then it should be protein only", then "it can show calories still"). No carbs or fat: that is what
+// Totality Nutrition is for. The look is
 // Totality Nutrition's Food Log (totalitynutrition-1 app/(tabs)/food-log.tsx): Copy Yesterday, the day
 // arrows, the day's card, Breakfast / Lunch / Dinner / Snack with the round + button and "Tap to add food",
 // each food's P / C / F line with the two step delete, "Save breakfast as a meal", Saved Meals and the
@@ -9,8 +10,8 @@
 // Free, as in Nutrition: logging, the goal, every past day and up to 10 saved meals
 // (totalitynutrition-1 lib/freeTier.ts FREE_SAVED_MEALS). Plus: unlimited saved meals and the protein
 // trend (Nutrition's 7-Day Average and the last 2 weeks, which are on Nutrition's paid Insights).
-// Food saves to food_logs (the same table as Totality Nutrition) once signed in. The calories, carbs and fat
-// of a food from the list still save with it (never shown here), so the day is right if they move to Nutrition.
+// Food saves to food_logs (the same table as Totality Nutrition) once signed in. The carbs and fat of a food
+// from the list still save with it (never shown here), so the day is right if they move to Nutrition.
 import React, { useMemo, useState } from 'react'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import Svg, { Line as SvgLine, Rect, Text as SvgText } from 'react-native-svg'
@@ -115,8 +116,9 @@ export default function Protein() {
           <View style={{ height: 8, backgroundColor: T.bg, borderRadius: 999, overflow: 'hidden' }}>
             <View style={{ height: 8, borderRadius: 999, width: `${Math.min(100, (protein / goal) * 100)}%`, backgroundColor: C }} />
           </View>
+          <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600', marginTop: 10 }}>{fmt(totals.kcal)} calories</Text>
           {left > 0 && isToday ? (
-            <Text style={{ fontSize: 13, color: T.muted, marginTop: 12, lineHeight: 19 }}>
+            <Text style={{ fontSize: 13, color: T.muted, marginTop: 6, lineHeight: 19 }}>
               {left > 40 ? 'A chicken breast is about 46g of protein.' : left > 20 ? 'A tin of tuna is about 25g.' : 'A tub of Greek yoghurt would do it.'}
             </Text>
           ) : null}
@@ -135,7 +137,7 @@ export default function Protein() {
                     <Icon name={m.icon} size={16} colour={C} />
                   </View>
                   <Text style={{ fontSize: 16, fontWeight: '700', color: T.ink }}>{m.label}</Text>
-                  {items.length ? <Text style={{ fontSize: 13, fontWeight: '700', color: C }}>{fmt(t.protein, t.protein < 10 ? 1 : 0)}g</Text> : null}
+                  {items.length ? <Text style={{ fontSize: 13, fontWeight: '700', color: C }}>{fmt(t.protein, t.protein < 10 ? 1 : 0)}g <Text style={{ color: T.muted, fontWeight: '600' }}>· {fmt(t.kcal)} cal</Text></Text> : null}
                 </View>
                 <TouchableOpacity onPress={() => addFood(m.type)} accessibilityRole="button" accessibilityLabel={`Add food to ${m.label}`}
                   style={{ borderRadius: 999, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: C }}>
@@ -149,7 +151,7 @@ export default function Protein() {
                       <View key={e.id} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: BORDER }}>
                         <View style={{ flex: 1, marginRight: 12 }}>
                           <Text style={{ fontSize: 14, fontWeight: '600', color: T.ink, marginBottom: 2 }} numberOfLines={1}>{e.name}</Text>
-                          <Text style={{ fontSize: 11, color: T.muted }}>{Math.round(e.grams)}g</Text>
+                          <Text style={{ fontSize: 11, color: T.muted }}>{Math.round(e.grams)}g · {fmt(e.kcal)} cal</Text>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <Text style={{ fontSize: 15, fontWeight: '700', color: C }}>{fmt(e.protein, e.protein < 10 ? 1 : 0)}g</Text>
@@ -227,7 +229,7 @@ function Trend({ entries, goal, pro, onLocked }: { entries: Entry[]; goal: numbe
     )
   }
   const week = lastDays(7).map((d) => entries.filter((e) => e.day === d)).filter((xs) => xs.length)
-  const avg = (k: 'protein') => (week.length ? Math.round(week.reduce((s, xs) => s + sum(xs)[k], 0) / week.length) : 0)
+  const avg = (k: 'protein' | 'kcal') => (week.length ? Math.round(week.reduce((s, xs) => s + sum(xs)[k], 0) / week.length) : 0)
   const days = lastDays(14)
   const vals = days.map((d) => sum(entries.filter((e) => e.day === d)).protein)
   const top = Math.max(goal * 1.2, ...vals)
@@ -245,6 +247,7 @@ function Trend({ entries, goal, pro, onLocked }: { entries: Entry[]; goal: numbe
           <View style={{ alignItems: 'center' }}>
             <Text style={{ fontSize: 34, fontWeight: '900', color: C }}>{avg('protein')}g</Text>
             <Text style={{ fontSize: 12, color: T.muted, fontWeight: '600', marginTop: 2 }}>protein a day</Text>
+            <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600', marginTop: 6 }}>{fmt(avg('kcal'))} calories a day</Text>
           </View>
           <Text style={{ fontSize: 12, color: T.muted, textAlign: 'center', marginTop: 12, fontWeight: '500' }}>
             {avg('protein') >= goal ? 'vs goal: on track' : `vs goal: ${goal - avg('protein')}g a day under`}
@@ -307,7 +310,7 @@ function AddFood({ meal, day }: { meal: MealType; day: string }) {
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink, marginBottom: 2 }}>{f.name}</Text>
               {f.brand ? <Text style={{ fontSize: 12, color: C, fontWeight: '600', marginBottom: 2 }}>{f.brand}</Text> : null}
-              <Text style={{ fontSize: 12, color: T.muted }}><Text style={{ fontWeight: '800', color: C }}>{fmt(f.p, 1)}g protein</Text> in 100g</Text>
+              <Text style={{ fontSize: 12, color: T.muted }}><Text style={{ fontWeight: '800', color: C }}>{fmt(f.p, 1)}g protein</Text> · {fmt(f.kcal)} cal in 100g</Text>
             </View>
             <View style={{ alignItems: 'flex-end', marginLeft: 12 }}>
               <Text style={{ fontSize: 14, fontWeight: '700', color: T.ink }}>{f.serve}g</Text>
@@ -354,6 +357,8 @@ function Serving({ food, meal, day, manual }: { food: Food; meal: MealType; day:
           <TextInput value={name} onChangeText={setName} placeholder="Food name" placeholderTextColor={T.muted} style={box} />
           <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 1, marginTop: 4 }}>PROTEIN IN WHAT YOU ATE (G)</Text>
           <TextInput value={m.p} onChangeText={(t) => setM({ ...m, p: t })} keyboardType="decimal-pad" placeholder="e.g. 30" placeholderTextColor={T.muted} style={box} />
+          <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 1, marginTop: 4 }}>CALORIES (OPTIONAL)</Text>
+          <TextInput value={m.kcal} onChangeText={(t) => setM({ ...m, kcal: t })} keyboardType="decimal-pad" placeholder="e.g. 250" placeholderTextColor={T.muted} style={box} />
         </View>
       ) : null}
       <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 1 }}>SERVING SIZE</Text>
@@ -380,6 +385,7 @@ function Serving({ food, meal, day, manual }: { food: Food; meal: MealType; day:
         <View style={{ alignItems: 'center' }}>
           <Text style={{ fontSize: 44, fontWeight: '900', color: C }}>{fmt(macros.protein, 1)}g</Text>
           <Text style={{ fontSize: 12, color: T.muted, marginTop: 2, fontWeight: '600' }}>protein</Text>
+          <Text style={{ fontSize: 15, color: T.ink, marginTop: 10, fontWeight: '700' }}>{fmt(macros.kcal)} <Text style={{ fontSize: 12, color: T.muted, fontWeight: '600' }}>calories</Text></Text>
         </View>
       </View>
       <TouchableOpacity onPress={add} activeOpacity={0.85} disabled={!(g > 0) || !name.trim()}
