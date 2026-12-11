@@ -7,9 +7,11 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Platform, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ACCOUNTS_ON } from './account'
+import { canNotify, setWorkoutReminder } from './engine/reminders'
 import { BIG } from './apps'
 import { SignIn } from './common'
 import { AppIcon, BrandMark, Button, C, Field, Icon, ON, Stepper, T, TINT, Tali, type TaliPose, lift, tint, useNav } from './kit'
+import { setTimer } from './lib/sleep'
 import { setValue } from './store'
 import { APP, APP_ID, IS_REVIEW } from './variant'
 import { WELCOME } from './welcome'
@@ -34,11 +36,52 @@ export function useNeedsOnboarding(): [boolean | null, () => void] {
 // ── One setup question, for the apps with a goal ──────────────────────────────
 type Pick = { label: string; sub?: string; value: unknown }
 type Setup =
-  | { kind: 'pick'; key: string; title: string; sub: string; options: Pick[]; initial: unknown }
+  | { kind: 'pick'; key: string; title: string; sub: string; options: Pick[]; initial: unknown; apply?: (v: any) => void }
   | { kind: 'number'; key: string; title: string; sub: string; initial: number; step: number; min: number; suffix: string }
   | { kind: 'protein' }
+  | { kind: 'reminder'; title: string; sub: string }
 
-const SETUP: Record<string, Setup> = {
+// ADDED (12 Dec 2026, Taj: every app gets a setup step): the apps you do on a schedule ask when to remind you.
+// It saves the same Workout reminder that Settings has (src/engine/reminders.tsx). Builds that can't show
+// notifications skip the question.
+const REMIND_OPTIONS: Pick[] = [
+  { label: 'Morning', sub: 'A reminder at 7:00 am', value: '7:00 am' },
+  { label: 'Midday', sub: 'A reminder at 12:00 pm', value: '12:00 pm' },
+  { label: 'Evening', sub: 'A reminder at 6:00 pm', value: '6:00 pm' },
+  { label: 'No reminder', sub: 'You can turn one on later in Settings', value: null },
+]
+const remind = (title: string): Setup => ({ kind: 'reminder', title, sub: 'A set time each day makes it far easier to keep going. You can change it in Settings.' })
+
+const SETUP_ALL: Record<string, Setup> = {
+  pushups: remind('When will you do your push-ups?'), squats: remind('When will you do your squats?'), abs: remind('When will you do your abs?'),
+  plank: remind('When will you do your plank?'), arms: remind('When will you do your arms?'), splits: remind('When will you stretch?'),
+  seven: remind('When will you do your 7 minutes?'), stretch: remind('When will you stretch?'), learn: remind('When will you practise?'),
+  walking: remind('When will you walk?'),
+  timer: {
+    kind: 'pick', key: 'timerPick', title: 'Which timer first?', sub: 'It will be ready to go when you open the app. The others are one tap away.', initial: 'tabata',
+    options: [
+      { label: 'Tabata', sub: '8 rounds of 20 seconds on, 10 off', value: 'tabata' },
+      { label: 'Every minute', sub: '10 rounds, one each minute', value: 'emom' },
+      { label: '40 on, 20 off', sub: '10 rounds of intervals', value: 'hiit' },
+      { label: 'Boxing rounds', sub: '5 rounds of 3 minutes, 1 minute rest', value: 'boxing' },
+    ],
+  },
+  sleep: {
+    kind: 'pick', key: 'sleepLength', title: 'How long should it play?', sub: 'It fades out slowly at the end. You can change it any night.', initial: 45, apply: (v) => setTimer(v),
+    options: [
+      { label: '30 minutes', value: 30 },
+      { label: '45 minutes', sub: 'A good place to start', value: 45 },
+      { label: '1 hour', value: 60 },
+      { label: 'All night', value: null },
+    ],
+  },
+  meals: {
+    kind: 'pick', key: 'lite', title: 'What size meals?', sub: 'You can switch between them at the top of the recipes any time.', initial: false,
+    options: [
+      { label: 'Standard', sub: 'The full recipe', value: false },
+      { label: 'About 500 kcal', sub: 'A lighter serve where a recipe has one', value: true },
+    ],
+  },
   water: {
     kind: 'pick', key: 'goal', title: 'How much water a day?', sub: 'You can change it any time in Settings.', initial: 2500,
     options: [
@@ -68,6 +111,7 @@ const SETUP: Record<string, Setup> = {
   body: { kind: 'number', key: 'heightCm', title: 'How tall are you?', sub: 'It works out your BMI from your weight.', initial: 170, step: 1, min: 120, suffix: 'cm' },
   protein: { kind: 'protein' },
 }
+const SETUP: Record<string, Setup> = Object.fromEntries(Object.entries(SETUP_ALL).filter(([, v]) => v.kind !== 'reminder' || canNotify() || Platform.OS === 'web'))
 
 // ── Tali, gently moving (every Tali in the apps moves; Taj, 12 Nov 2026) ──────
 function MovingTali({ pose, h }: { pose: TaliPose; h: number }) {
@@ -127,7 +171,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const setup = SETUP[APP.id]
   const steps = 1 + (setup ? 1 : 0) + (ACCOUNTS_ON ? 1 : 0)
   const [step, setStep] = useState(0)
-  const [choice, setChoice] = useState<unknown>(setup && setup.kind !== 'protein' ? setup.initial : null)
+  const [choice, setChoice] = useState<unknown>(setup && (setup.kind === 'pick' || setup.kind === 'number') ? setup.initial : setup?.kind === 'reminder' ? '7:00 am' : null)
   const [weight, setWeight] = useState('')
   const [proteinGoal, setProteinGoal] = useState(150)
   const short = useWindowDimensions().height < 700
@@ -176,7 +220,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   if (setup && step === 1) {
     const save = () => {
       if (setup.kind === 'protein') setValue('goal', proteinGoal)
-      else setValue(setup.key, choice)
+      else if (setup.kind === 'reminder') { setValue('workoutReminder', choice); void setWorkoutReminder(choice as string | null) }
+      else { setValue(setup.key, choice); if (setup.kind === 'pick') setup.apply?.(choice) }
       next()
     }
     if (setup.kind === 'protein') {
@@ -200,7 +245,9 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         <MovingTali pose="point" h={110} />
         <Text style={{ fontSize: 24, fontWeight: '800', color: T.ink, textAlign: 'center' }} accessibilityRole="header">{setup.title}</Text>
         <Text style={{ fontSize: 15, color: T.muted, textAlign: 'center', lineHeight: 21 }}>{setup.sub}</Text>
-        {setup.kind === 'pick'
+        {setup.kind === 'reminder'
+          ? REMIND_OPTIONS.map((o) => <Option key={o.label} label={o.label} sub={o.sub} on={choice === o.value} onPress={() => setChoice(o.value)} />)
+          : setup.kind === 'pick'
           ? setup.options.map((o) => <Option key={o.label} label={o.label} sub={o.sub} on={JSON.stringify(choice) === JSON.stringify(o.value)} onPress={() => setChoice(o.value)} />)
           : <View style={{ alignItems: 'center', marginTop: 8 }}><Stepper value={Number(choice)} step={setup.step} min={setup.min} suffix={setup.suffix} onChange={setChoice} /></View>}
       </Page>

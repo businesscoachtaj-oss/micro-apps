@@ -47,7 +47,7 @@ export default function Meals() {
   const [cat, setCat] = useState('all')
   const [catOpen, setCatOpen] = useState(false)
   const [q, setQ] = useState('')
-  const [lite, setLite] = useState(false)
+  const [lite, setLite] = useStore<boolean>('lite', false) // CHANGED (12 Dec 2026): kept, and asked at setup
   const [open, setOpen] = useState<CookbookRecipe | null>(null)
   const [favs] = useStore<string[]>('favs', [])
   const list = all.filter((r) => matchesCategory(r, cat) && matchesSearch(r, q))
