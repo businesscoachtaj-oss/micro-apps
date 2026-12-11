@@ -44,7 +44,7 @@ export const TOURS: Record<string, TourStep[]> = {
   protein: [
     { title: 'Welcome to Protein', text: 'A quick look around. It takes about 20 seconds.' },
     { title: 'Your protein today', text: 'What you have eaten, how much is left to hit your goal, and your calories underneath.', spot: 'main' },
-    { title: 'Add food', text: 'Tap the plus on a meal, search for a food and pick how much you had. The protein is worked out for you.', spot: 'meal-breakfast' },
+    { title: 'Add food', text: 'Tap the plus on a meal, then search for a food or use the barcode on the packet. Pick how much you had and the protein is worked out for you.', spot: 'meal-breakfast' },
     { title: 'Same as yesterday?', text: "Copy Yesterday brings across everything you logged the day before, in one tap.", spot: 'action' },
     { title: 'Your streak', text: 'Log each day to build a streak. Tap the card to see your badges.', spot: 'streak' },
     SETTINGS('Change your protein goal, or work it out from your body weight.'),

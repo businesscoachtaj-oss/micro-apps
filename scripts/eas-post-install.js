@@ -17,3 +17,17 @@ if (process.env.APP_VARIANT !== 'steps') {
   fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n')
   console.log(`Left the health libraries out of ${process.env.APP_VARIANT || 'review'}: ${pkg.expo.autolinking.exclude.join(', ')}`)
 }
+
+// ADDED (12 Dec 2026): the camera is only for Protein's barcode scanner. Left out of every other app so
+// none of them carries the camera or asks for it.
+if (process.env.APP_VARIANT !== 'protein') {
+  const file = path.join(__dirname, '..', 'package.json')
+  const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
+  pkg.expo = pkg.expo || {}
+  pkg.expo.autolinking = pkg.expo.autolinking || {}
+  const ex = new Set(pkg.expo.autolinking.exclude || [])
+  ex.add('expo-camera')
+  pkg.expo.autolinking.exclude = [...ex]
+  fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n')
+  console.log(`Left the camera out of ${process.env.APP_VARIANT || 'review'}`)
+}
