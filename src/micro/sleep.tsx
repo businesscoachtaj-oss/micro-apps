@@ -5,6 +5,7 @@
 // player (dark, because it is used in bed with the lights off: the moon, the time left, your mix with a
 // level for each sound, Add a sound, Save this mix, volume, how long, +15, pause and stop), and Make your own.
 import React, { useEffect, useRef, useState } from 'react'
+import { Spot } from '../spots'
 import { Platform, ScrollView, Switch, Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
@@ -222,7 +223,7 @@ export default function Sleep() {
           <Text style={{ fontSize: 12, color: MUTED, marginTop: 2, lineHeight: 17 }}>Rain, fire, brown noise and more. I'll fade it out so it doesn't wake you.</Text>
         </View>
       </View>
-      <TouchableOpacity onPress={() => (playing ? setShowPlayer(true) : void start())} disabled={!playing && !s.picks.length} activeOpacity={0.85} accessibilityRole="button"
+      <Spot name="main"><TouchableOpacity onPress={() => (playing ? setShowPlayer(true) : void start())} disabled={!playing && !s.picks.length} activeOpacity={0.85} accessibilityRole="button"
         accessibilityLabel={playing ? 'Open the player' : `Play last night's mix: ${title}`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
         <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C, alignItems: 'center', justifyContent: 'center', ...lift.button(C) }}>
@@ -233,10 +234,10 @@ export default function Sleep() {
           <Text style={{ fontSize: 17, fontWeight: '800', color: T.ink, marginBottom: 2 }} numberOfLines={1}>{title || 'Rain on a tin roof'}</Text>
           <Text style={{ fontSize: 13, color: MUTED, fontWeight: '500' }}>{playing ? `${left ? `${left} left` : 'Until you stop it'}. Tap to open the player.` : timerText}</Text>
         </View>
-      </TouchableOpacity>
+      </TouchableOpacity></Spot>
 
       <Text style={label}>Tap a scene</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <Spot name="scenes"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {SCENES.map((sc) => (
           <TouchableOpacity key={sc.id} onPress={() => void playMix(sc.picks)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Play ${sc.name}`}
             style={{ flexBasis: '45%', flexGrow: 1, backgroundColor: T.card, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
@@ -245,7 +246,7 @@ export default function Sleep() {
             <Text style={{ fontSize: 12, color: MUTED, marginTop: 2, fontWeight: '500' }} numberOfLines={1}>{sc.picks.length > 1 ? sc.picks.map((p) => soundName(p.id)).join(' + ') : SOUNDS.find((x) => x.id === sc.picks[0].id)?.sub}</Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </View></Spot>
 
       <Text style={label}>Your mixes</Text>
       {s.saved.length ? (

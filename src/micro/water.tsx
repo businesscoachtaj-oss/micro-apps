@@ -7,6 +7,7 @@
 // streak card, badges and celebration (src/engine/streak.tsx). A day counts when you log any water,
 // the same as Nutrition counts a day when you log food.
 import React, { useState } from 'react'
+import { Spot } from '../spots'
 import { Modal, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { onFirstSignIn, remoteDelete, remotePut } from '../account'
 import { Settings } from '../common'
@@ -87,7 +88,7 @@ export default function Water() {
           </TouchableOpacity>
         </View>
 
-        <View style={card}>
+        <Spot name="main"><View style={card}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: W.tint, alignItems: 'center', justifyContent: 'center' }}><Icon name="Droplet" size={22} colour={C} /></View>
             <View style={{ flex: 1 }}>
@@ -120,7 +121,7 @@ export default function Water() {
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>Add</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </View></Spot>
 
         {streakCard}
 

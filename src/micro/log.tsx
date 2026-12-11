@@ -9,6 +9,7 @@
 // strength charts, and the new weights worked out after every workout (src/engine/workout.tsx).
 // Sets save to session_logs once signed in.
 import React, { useMemo, useState } from 'react'
+import { Spot } from '../spots'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-svg'
 import NAMES from '../data/programme_exercises.json'
@@ -60,14 +61,14 @@ export default function Log() {
     <View style={{ flex: 1, backgroundColor: T.bg }}>
       <Screen>
         <Header title="Workout Log" onSettings={() => nav.push(<Settings />)} />
-        <TouchableOpacity onPress={start} activeOpacity={0.85} accessibilityRole="button"
+        <Spot name="main"><TouchableOpacity onPress={start} activeOpacity={0.85} accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C, borderRadius: 14, paddingVertical: 14, ...lift.button(C) }}>
           <Icon name="Plus" size={18} colour="#fff" />
           <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Log a workout</Text>
-        </TouchableOpacity>
+        </TouchableOpacity></Spot>
         {hasAny ? <WeekStreak days={sessions.map((x) => x.day)} /> : null}
         {/* Training's rep max calculator row */}
-        <TouchableOpacity onPress={() => nav.push(<RepMaxScreen />)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open the rep max calculator"
+        <Spot name="repmax"><TouchableOpacity onPress={() => nav.push(<RepMaxScreen />)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open the rep max calculator"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: T.card, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, minHeight: 60, ...lift.card }}>
           <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name="Target" size={20} colour={DARK} /></View>
           <View style={{ flex: 1 }}>
@@ -75,7 +76,7 @@ export default function Log() {
             <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 1 }}>Your one rep max and the weight for any rep target</Text>
           </View>
           <Icon name="ChevronRight" size={20} colour={T.muted} />
-        </TouchableOpacity>
+        </TouchableOpacity></Spot>
 
         {hasAny ? (
           <>

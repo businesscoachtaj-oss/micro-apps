@@ -10,6 +10,7 @@
 // Free: all 200 recipes (Taj, 5 Dec 2026). Plus: the meal plan, its shopping list and favourites, which
 // are paid in Nutrition too ("Meal plans, grocery lists and My Recipes are on the Nutrition plan").
 import React, { useMemo, useState } from 'react'
+import { Spot } from '../spots'
 import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { COOKBOOK_CATEGORIES, cookbookRecipes, foodName, ingredientAmount, matchesCategory, matchesSearch, type CookbookItem, type CookbookRecipe } from '../lib/cookbook'
@@ -58,17 +59,17 @@ export default function Meals() {
         <Header title="Protein Meals" onSettings={() => nav.push(<Settings />)} />
         <Text style={{ fontSize: 13, fontWeight: '500', color: T.muted, marginTop: -2 }}>200 high protein meals</Text>
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Spot name="links"><View style={{ flexDirection: 'row', gap: 10 }}>
           <MiniLink icon="Calendar" label="Meal Plan" locked={!pro} onPress={() => (pro ? nav.push(<MealPlan />) : upgrade('Meal plans'))} />
           <MiniLink icon="ShoppingCart" label="Shopping List" locked={!pro} onPress={() => (pro ? nav.push(<Shopping />) : upgrade('Shopping lists'))} />
           <MiniLink icon="Bookmark" label="Favourites" locked={!pro} onPress={() => (pro ? nav.push(<Favourites />) : upgrade('Favourites'))} />
-        </View>
+        </View></Spot>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: T.card, borderRadius: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: BORDER }}>
+        <Spot name="search"><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: T.card, borderRadius: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: BORDER }}>
           <Icon name="Search" size={16} colour={T.muted} />
           <TextInput value={q} onChangeText={setQ} placeholder="Search meals or ingredients" placeholderTextColor={T.muted} returnKeyType="search" style={{ flex: 1, paddingVertical: 11, fontSize: 15, color: T.ink }} />
           {q ? <TouchableOpacity onPress={() => setQ('')} hitSlop={10} accessibilityLabel="Clear search"><Icon name="X" size={16} colour={T.muted} /></TouchableOpacity> : null}
-        </View>
+        </View></Spot>
 
         <View>
           <TouchableOpacity onPress={() => setCatOpen((o) => !o)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={`Category: ${catLabel}. Change category`}

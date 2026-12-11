@@ -7,6 +7,7 @@
 // With the phone locked it keeps counting and beeping (builds with background audio, app.config.js), and the lock
 // screen shows the workout. Plus can pick the colour of each phase.
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { Spot } from '../spots'
 import { AppState, Platform, Switch, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getValue, setValue, useStore } from '../store'
@@ -101,7 +102,7 @@ export default function Timer() {
       <Header title="Gym Timer" onSettings={() => nav.push(<Settings><TimerSettings /></Settings>)} />
       <Tabs items={[['intervals', 'Intervals'], ['rest', 'Rest'], ['heat', 'Plunge and sauna']] as [Mode, string][]} value={mode} onChange={go} />
       {mode === 'intervals' ? <Intervals /> : mode === 'rest' ? <Rest /> : <Heat />}
-      <SoundRow />
+      <Spot name="sound"><SoundRow /></Spot>
     </Screen>
   )
 }
@@ -124,7 +125,7 @@ function Intervals() {
   return (
     <>
       {/* The workout that's picked, ready to go */}
-      <View style={{ backgroundColor: T.card, borderRadius: 20, padding: 18, gap: 12, ...lift.card }}>
+      <Spot name="main"><View style={{ backgroundColor: T.card, borderRadius: 20, padding: 18, gap: 12, ...lift.card }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: C }}>{mine ? 'YOUR TIMER' : 'READY TO GO'}</Text>
@@ -152,7 +153,7 @@ function Intervals() {
             <Icon name="Pencil" size={19} colour={C} />
           </TouchableOpacity>
         </View>
-      </View>
+      </View></Spot>
 
       <Label>Workouts</Label>
       <View style={{ gap: 10 }}>

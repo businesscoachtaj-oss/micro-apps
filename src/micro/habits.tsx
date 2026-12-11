@@ -8,6 +8,7 @@
 // Free: up to 5 habits and supplements, ticks, streaks and your full history. Plus: unlimited, and a
 // reminder for each (Taj, 5 Dec 2026). Kept on the phone (Totality's habits table is for coach-set habits).
 import React, { useState } from 'react'
+import { Spot } from '../spots'
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { addDays, dayKey, lastDays, uuid } from '../day'
 import { useStore } from '../store'
@@ -96,7 +97,7 @@ export default function Habits() {
         <Header title="Daily habits" onSettings={() => nav.push(<Settings />)} />
         {habits.length === 0 ? (
           // CHANGED (6 Dec 2026, Taj): was an empty "Nothing set yet". Now a few good ones to start with, one tap each.
-          <View style={[card, { gap: 14 }]}>
+          <Spot name="main"><View style={[card, { gap: 14 }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Tali pose="point" h={60} />
               <View style={{ flex: 1 }}>
@@ -113,7 +114,7 @@ export default function Habits() {
               {SUPPLEMENT_PRESETS.map((p) => <Starter key={p.title} text={p.title} onPress={() => setHabits((h) => h.length >= FREE && !pro ? h : [...h, { id: uuid(), name: p.title, kind: 'supplement', dose: p.dose, time: p.time, detail: p.detail, remind: null }])} />)}
             </View>
             <AddBtn label="Or write your own" locked={false} onPress={() => add('habit')} />
-          </View>
+          </View></Spot>
         ) : (
           <View style={card}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>

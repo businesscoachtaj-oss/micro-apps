@@ -5,6 +5,7 @@
 // line), and Totality's Wearables card (Apple Health or Health Connect, with Connect) when steps can't be read.
 // Free: today, this week and your own goal. Plus: the last 30 days and the averages (Taj, 5 Dec 2026).
 import React, { useEffect, useState } from 'react'
+import { Spot } from '../spots'
 import { Platform, Text, TouchableOpacity, View } from 'react-native'
 import { dayKey, lastDays } from '../day'
 import { useStore } from '../store'
@@ -63,7 +64,7 @@ export default function Steps() {
     <View style={{ flex: 1, backgroundColor: T.bg }}>
       <Screen>
         <Header title="Steps" sub={Platform.OS === 'ios' ? 'From Apple Health' : 'From Health Connect'} onSettings={() => nav.push(<StepSettings />)} />
-        <View style={[card, { alignItems: 'center', paddingVertical: 26 }]}>
+        <Spot name="main"><View style={[card, { alignItems: 'center', paddingVertical: 26 }]}>
           <View style={{ width: 220, height: 220, alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ position: 'absolute' }}><Ring size={220} stroke={18} value={steps / goal} /></View>
             <Icon name="Footprints" size={26} colour={C} />
@@ -73,7 +74,7 @@ export default function Steps() {
           {steps >= goal
             ? <Text style={{ fontSize: 14, color: '#15803D', fontWeight: '800', marginTop: 14 }}>Goal reached. Nice work.</Text>
             : <Text style={{ fontSize: 15, fontWeight: '700', color: T.ink, marginTop: 14 }}>{fmt(left)} to go. About a {Math.max(5, Math.round(left / 110 / 5) * 5)} minute walk.</Text>}
-        </View>
+        </View></Spot>
 
         {noAccess ? (
           // Totality's Wearables card

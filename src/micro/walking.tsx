@@ -6,6 +6,7 @@
 // Plus: the power walking plan and the walk to jog plan.
 // No GPS: it times the walk, it doesn't measure distance or pace, and it never says it does.
 import React from 'react'
+import { Spot } from '../spots'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { dayKey, niceDay, uuid } from '../day'
 import { useStore } from '../store'
@@ -80,7 +81,7 @@ export default function Walking() {
   return (
     <Screen>
       <Header title="Walking Plan" sub={finished ? `${p.name}: all 12 weeks done` : `${p.name}, week ${week} of 12`} onSettings={() => nav.push(<Settings />)} />
-      <View style={card}>
+      <Spot name="main"><View style={card}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ backgroundColor: tint(C, 0.12), borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
             <Text style={{ fontSize: 11, fontWeight: '800', color: C, letterSpacing: 0.4 }}>{finished ? 'ALL 12 WEEKS DONE' : `WEEK ${week} · WALK ${pr.done + 1} OF ${WALKS_A_WEEK}`}</Text>
@@ -100,13 +101,13 @@ export default function Walking() {
           <Icon name="Play" size={18} colour={ON} />
           <Text style={{ color: ON, fontSize: 16, fontWeight: '800' }}>{finished ? 'Walk week 12 again' : 'Start walk'}</Text>
         </TouchableOpacity>
-      </View>
+      </View></Spot>
 
       <Tabs items={TABS} value={plan} locked={(k) => k !== 'walk' && !pro} onChange={(k) => (k !== 'walk' && !pro ? upgrade(`The ${PLANS[k].name.toLowerCase()} plan`) : setChosen(k))} />
 
       {walks.length ? <WeekStreak days={walks.map((w) => w.day)} unit="walk" /> : null}
 
-      <View style={card}>
+      <Spot name="weeks"><View style={card}>
         <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink, marginBottom: 6 }}>Your 12 weeks</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
           {p.weeks.map((_, i) => {
@@ -118,7 +119,7 @@ export default function Walking() {
             )
           })}
         </View>
-      </View>
+      </View></Spot>
 
       {walks.length ? (
         <View style={card}>

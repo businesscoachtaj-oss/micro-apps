@@ -13,6 +13,7 @@
 // Food saves to food_logs (the same table as Totality Nutrition) once signed in. The carbs and fat of a food
 // from the list still save with it (never shown here), so the day is right if they move to Nutrition.
 import React, { useMemo, useState } from 'react'
+import { Spot } from '../spots'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import Svg, { Line as SvgLine, Rect, Text as SvgText } from 'react-native-svg'
 import { AUSTRALIAN_FOODS, type LocalFood } from '../data/australianFoods'
@@ -101,7 +102,7 @@ export default function Protein() {
         </View>
 
         {/* The day's card (Nutrition's day card, protein only) */}
-        <View style={[card, { padding: 20 }]}>
+        <Spot name="main"><View style={[card, { padding: 20 }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 12 }}>
             <View>
               <Text style={{ fontSize: 36, fontWeight: '900', color: T.ink }}>{protein}g</Text>
@@ -122,7 +123,7 @@ export default function Protein() {
               {left > 40 ? 'A chicken breast is about 46g of protein.' : left > 20 ? 'A tin of tuna is about 25g.' : 'A tub of Greek yoghurt would do it.'}
             </Text>
           ) : null}
-        </View>
+        </View></Spot>
 
         {streakCard}
 
@@ -130,7 +131,7 @@ export default function Protein() {
           const items = logs.filter((e) => (e.meal ?? 'snack_1') === m.type)
           const t = sum(items)
           return (
-            <View key={m.type}>
+            <Spot key={m.type} name={`meal-${m.type}`}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <View style={{ width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: C + '18' }}>
@@ -179,15 +180,15 @@ export default function Protein() {
                   <Text style={{ fontSize: 13, color: T.muted, fontWeight: '500' }}>Tap to add food</Text>
                 </TouchableOpacity>
               )}
-            </View>
+            </Spot>
           )
         })}
 
-        <TouchableOpacity onPress={() => nav.push(<SavedMeals day={selected} />)} activeOpacity={0.8} accessibilityRole="button"
+        <Spot name="saved"><TouchableOpacity onPress={() => nav.push(<SavedMeals day={selected} />)} activeOpacity={0.8} accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, borderColor: C, backgroundColor: T.card, ...lift.button(C) }}>
           <Icon name="Bookmark" size={17} colour={C} />
           <Text style={{ fontSize: 14, fontWeight: '700', color: C }}>Saved Meals</Text>
-        </TouchableOpacity>
+        </TouchableOpacity></Spot>
 
         <View style={{ ...card, borderRadius: 14, padding: 14 }}>
           <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1, color: T.muted, marginBottom: 6 }}>NOTE FOR THIS DAY</Text>

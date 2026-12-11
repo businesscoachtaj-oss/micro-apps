@@ -7,6 +7,7 @@
 // It makes no health claims (no "fat burning" stages) and says plainly who should check with a doctor first.
 // Kept on the phone, like the other trackers.
 import React, { useEffect, useState } from 'react'
+import { Spot } from '../spots'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { dayKey, niceDay, uuid } from '../day'
 import { useStore } from '../store'
@@ -61,7 +62,7 @@ export default function Fasting() {
     <View style={{ flex: 1, backgroundColor: T.bg }}>
       <Screen>
         <Header title="Fasting" sub={`${label(goal)}: ${goal} hours fasting, ${24 - goal} hours eating`} onSettings={() => nav.push(<FastSettings />)} />
-        <View style={[card, { alignItems: 'center', paddingVertical: 24 }]}>
+        <Spot name="main"><View style={[card, { alignItems: 'center', paddingVertical: 24 }]}>
           <View style={{ width: 230, height: 230, alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ position: 'absolute' }}><Ring size={230} stroke={18} value={current ? elapsed / (goal * 3600000) : 0} /></View>
             <Icon name="Hourglass" size={24} colour={C} />
@@ -89,9 +90,9 @@ export default function Fasting() {
               ))}
             </View>
           ) : null}
-        </View>
+        </View></Spot>
 
-        <View style={card}>
+        <Spot name="window"><View style={card}>
           <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink, marginBottom: 10 }}>Your fasting window</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {[...FREE_PLANS, ...PLUS_PLANS].map((h) => {
@@ -115,7 +116,7 @@ export default function Fasting() {
               <Text style={{ fontSize: 12.5, color: T.muted }}>Your own window, from 12 to 23 hours, on Plus</Text>
             </TouchableOpacity>
           )}
-        </View>
+        </View></Spot>
 
         {streakCard}
         <Trends fasts={fasts} pro={pro} onLocked={() => upgrade('Your fasting trends')} />
