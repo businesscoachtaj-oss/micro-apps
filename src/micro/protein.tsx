@@ -12,7 +12,8 @@
 // trend (Nutrition's 7-Day Average and the last 2 weeks, which are on Nutrition's paid Insights).
 // Food saves to food_logs (the same table as Totality Nutrition) once signed in. The carbs and fat of a food
 // from the list still save with it (never shown here), so the day is right if they move to Nutrition.
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Spot } from '../spots'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import Svg, { Line as SvgLine, Rect, Text as SvgText } from 'react-native-svg'
 import { AUSTRALIAN_FOODS, type LocalFood } from '../data/australianFoods'
@@ -20,6 +21,8 @@ import { onFirstSignIn, remoteDelete, remotePut, supabase, useSession } from '..
 import { addDays, dayKey, lastDays, uuid } from '../day'
 import { getValue, useStore } from '../store'
 import { useStreak } from '../engine/streak'
+import { searchPackaged } from '../lib/offFood'
+import { HAS_CAMERA, ScanBarcode } from './proteinScan'
 import { Back, BigLink, C, Header, Icon, MenuRow, Screen, Settings, Stepper, Field, P, T, UpgradeCard, fmt, lift, usePro, useNav, useUpgrade } from './shared'
 
 type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack_1'
@@ -101,7 +104,7 @@ export default function Protein() {
         </View>
 
         {/* The day's card (Nutrition's day card, protein only) */}
-        <View style={[card, { padding: 20 }]}>
+        <Spot name="main"><View style={[card, { padding: 20 }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 12 }}>
             <View>
               <Text style={{ fontSize: 36, fontWeight: '900', color: T.ink }}>{protein}g</Text>
@@ -122,7 +125,7 @@ export default function Protein() {
               {left > 40 ? 'A chicken breast is about 46g of protein.' : left > 20 ? 'A tin of tuna is about 25g.' : 'A tub of Greek yoghurt would do it.'}
             </Text>
           ) : null}
-        </View>
+        </View></Spot>
 
         {streakCard}
 
@@ -130,7 +133,7 @@ export default function Protein() {
           const items = logs.filter((e) => (e.meal ?? 'snack_1') === m.type)
           const t = sum(items)
           return (
-            <View key={m.type}>
+            <Spot key={m.type} name={`meal-${m.type}`}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <View style={{ width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: C + '18' }}>
@@ -179,15 +182,15 @@ export default function Protein() {
                   <Text style={{ fontSize: 13, color: T.muted, fontWeight: '500' }}>Tap to add food</Text>
                 </TouchableOpacity>
               )}
-            </View>
+            </Spot>
           )
         })}
 
-        <TouchableOpacity onPress={() => nav.push(<SavedMeals day={selected} />)} activeOpacity={0.8} accessibilityRole="button"
+        <Spot name="saved"><TouchableOpacity onPress={() => nav.push(<SavedMeals day={selected} />)} activeOpacity={0.8} accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, borderColor: C, backgroundColor: T.card, ...lift.button(C) }}>
           <Icon name="Bookmark" size={17} colour={C} />
           <Text style={{ fontSize: 14, fontWeight: '700', color: C }}>Saved Meals</Text>
-        </TouchableOpacity>
+        </TouchableOpacity></Spot>
 
         <View style={{ ...card, borderRadius: 14, padding: 14 }}>
           <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1, color: T.muted, marginBottom: 6 }}>NOTE FOR THIS DAY</Text>
@@ -289,17 +292,37 @@ function AddFood({ meal, day }: { meal: MealType; day: string }) {
     const { data } = await supabase.from('foods').select('id,name,brand,protein_per_100g,calories_per_100g,carbs_per_100g,fat_per_100g,default_serving_g,serving_label').ilike('name', `%${text.trim()}%`).limit(25)
     setRemote(((data ?? []) as any[]).map((f) => ({ id: f.id, name: f.name, brand: f.brand, p: Number(f.protein_per_100g ?? 0), kcal: Number(f.calories_per_100g ?? 0), carbs: Number(f.carbs_per_100g ?? 0), fat: Number(f.fat_per_100g ?? 0), serve: Number(f.default_serving_g ?? 100), label: f.serving_label })))
   }
-  const list = [...local, ...remote.filter((r) => !local.some((l) => l.name === r.name))]
+  // ADDED (12 Dec 2026, Taj): packaged foods by name or brand from Open Food Facts, with or without an account
+  // (the same source Nutrition's search falls back to), and the barcode scanner.
+  const [packaged, setPackaged] = useState<Food[]>([])
+  const [finding, setFinding] = useState(false)
+  useEffect(() => {
+    const term = q.trim()
+    if (term.length < 3) { setPackaged([]); setFinding(false); return }
+    let alive = true
+    setFinding(true)
+    const t = setTimeout(() => { searchPackaged(term).then((r) => { if (alive) { setPackaged(r); setFinding(false) } }) }, 500)
+    return () => { alive = false; clearTimeout(t) }
+  }, [q])
+  const known = [...local, ...remote.filter((r) => !local.some((l) => l.name === r.name))]
+  const list = [...known, ...packaged.filter((p) => !known.some((l) => l.name.toLowerCase() === p.name.toLowerCase() && (l.brand ?? '') === (p.brand ?? '')))]
+  const manual = () => nav.push(<Serving food={{ id: 'manual', name: q.trim() || 'My food', p: 0, kcal: 0, carbs: 0, fat: 0, serve: 100 }} meal={meal} day={day} manual />)
+  const scan = () => nav.push(<ScanBarcode onManual={() => { nav.pop(); manual() }} onFood={(f) => { nav.pop(); nav.push(<Serving food={f} meal={meal} day={day} />) }} />)
   return (
     <Screen>
       <Back title={`Add to ${mealLabel(meal)}`} />
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: T.card, borderRadius: 10, paddingHorizontal: 12, height: 44, borderWidth: 1, borderColor: BORDER, gap: 8 }}>
         <Icon name="Search" size={18} colour={T.muted} />
-        <TextInput value={q} onChangeText={search} placeholder="Search foods..." placeholderTextColor={T.muted} autoFocus style={{ flex: 1, minWidth: 0, fontSize: 15, color: T.ink, height: '100%' }} />
+        <TextInput value={q} onChangeText={search} placeholder="Search foods or brands..." placeholderTextColor={T.muted} autoFocus style={{ flex: 1, minWidth: 0, fontSize: 15, color: T.ink, height: '100%' }} />
       </View>
+      <TouchableOpacity onPress={scan} activeOpacity={0.85} accessibilityRole="button"
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C, borderRadius: 12, paddingVertical: 13, ...lift.button(C) }}>
+        <Icon name="ScanBarcode" size={18} colour="#fff" />
+        <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>{HAS_CAMERA ? 'Scan a barcode' : 'Find by barcode number'}</Text>
+      </TouchableOpacity>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600' }}>{q.trim() ? `${list.length} results` : 'Most protein in a usual serve'}</Text>
-        <TouchableOpacity onPress={() => nav.push(<Serving food={{ id: 'manual', name: q.trim() || 'My food', p: 0, kcal: 0, carbs: 0, fat: 0, serve: 100 }} meal={meal} day={day} manual />)} hitSlop={8}>
+        <Text style={{ fontSize: 13, color: T.muted, fontWeight: '600' }}>{q.trim() ? (finding ? 'Searching packaged foods too...' : `${list.length} results`) : 'Most protein in a usual serve'}</Text>
+        <TouchableOpacity onPress={manual} hitSlop={8}>
           <Text style={{ fontSize: 13, color: C, fontWeight: '700' }}>Manual entry</Text>
         </TouchableOpacity>
       </View>
@@ -318,7 +341,7 @@ function AddFood({ meal, day }: { meal: MealType; day: string }) {
             </View>
           </TouchableOpacity>
         ))}
-        {q.trim() && !list.length ? (
+        {q.trim() && !list.length && !finding ? (
           <View style={{ alignItems: 'center', paddingVertical: 30, gap: 6 }}>
             <Text style={{ fontSize: 16, fontWeight: '700', color: T.ink }}>No results</Text>
             <Text style={{ fontSize: 13, color: T.muted }}>Try a different search term or use manual entry</Text>

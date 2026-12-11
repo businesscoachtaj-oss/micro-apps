@@ -13,6 +13,7 @@ import { Animated, Dimensions, Easing, Modal, Platform, ScrollView, Text, Toucha
 import { addDays, dayKey } from '../day'
 import { useStore } from '../store'
 import { C, Icon, T, Tali, lift } from '../kit'
+import { Spot } from '../spots'
 
 export const MILESTONES = [7, 14, 30, 60, 100, 200, 365] as const
 const HISTORY_DAYS = 400
@@ -103,7 +104,7 @@ export function useStreak(days: string[], opts: { title: string; nudge: (n: numb
   // streak is 2 days or more, switched off in Settings. Logging today cancels it.
   const [remind] = useStore<boolean>('streakReminder', true)
   useEffect(() => { syncStreakReminder({ streak: streak.current, loggedToday: streak.alive, enabled: remind && opts.reminder !== false, body: opts.nudge(streak.current) }) }, [streak.current, streak.alive, remind])
-  const card = <StreakCard streak={streak} logged={logged} title={opts.title} nudge={opts.nudge} onPress={() => setShowBadges(true)} />
+  const card = <Spot name="streak"><StreakCard streak={streak} logged={logged} title={opts.title} nudge={opts.nudge} onPress={() => setShowBadges(true)} /></Spot>
   const modals = (
     <>
       <StreakCelebration visible={celebrate !== null} milestone={celebrate} line={celebrate ? opts.lines?.[celebrate] : undefined} onClose={() => setCelebrate(null)} />

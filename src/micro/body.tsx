@@ -6,6 +6,7 @@
 // Weight saves to weight_logs and measurements to body_measurements once signed in (the same tables as
 // Totality Nutrition). Photos stay on the phone.
 import React, { useState } from 'react'
+import { Spot } from '../spots'
 import { Image, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-svg'
 import { onFirstSignIn, remoteDelete, remotePut } from '../account'
@@ -48,14 +49,14 @@ export default function Body() {
     <Screen>
       <Header title="My Progress" onSettings={() => nav.push(<Settings />)} />
       {/* Nutrition's tab strip, fixed under the header */}
-      <View style={{ flexDirection: 'row', backgroundColor: T.card, paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: BORDER, marginHorizontal: -18, marginTop: -14 }}>
+      <Spot name="tabs"><View style={{ flexDirection: 'row', backgroundColor: T.card, paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: BORDER, marginHorizontal: -18, marginTop: -14 }}>
         {TABS.map((t) => (
           <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} activeOpacity={0.7} accessibilityRole="tab" accessibilityState={{ selected: tab === t.key }}
             style={{ flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center', marginHorizontal: 4, backgroundColor: tab === t.key ? C : 'transparent' }}>
             <Text style={{ fontSize: 14, fontWeight: '600', color: tab === t.key ? '#fff' : T.muted }} numberOfLines={1}>{t.label}</Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </View></Spot>
       {tab === 'photos' ? <Photos pro={pro} onLocked={() => upgrade('Photos side by side')} />
         : tab === 'measurements' ? <Measurements />
         : <WeightTab pro={pro} onLocked={() => upgrade('Weight trend insights')} />}

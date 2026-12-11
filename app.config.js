@@ -16,6 +16,8 @@ const extraPlugins = {
     'react-native-health-connect',
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
   ],
+  // ADDED (12 Dec 2026, Taj): Protein's barcode scanner. The only app with the camera.
+  protein: [['expo-camera', { cameraPermission: 'Protein uses the camera to scan the barcode on packaged food.', microphonePermission: false, recordAudioAndroid: false }]],
   // Progress photos come from the photo library only, so no camera permission.
   body: [['expo-image-picker', { photosPermission: 'My Progress uses your photos so you can add progress photos.', cameraPermission: false, microphonePermission: false }]],
 }
@@ -36,7 +38,7 @@ const backgroundAudio = id === 'sleep' || id === 'timer' || id === 'review'
 // CHANGED (5 Dec 2026, checked with expo prebuild for every app): SYSTEM_ALERT_WINDOW (draw over other apps) and
 // the camera are never used, and Body only needs storage on Android 12 and older (the photo picker needs none after).
 const blocked = [
-  'android.permission.RECORD_AUDIO', 'com.android.vending.BILLING', 'android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.CAMERA',
+  'android.permission.RECORD_AUDIO', 'com.android.vending.BILLING', 'android.permission.SYSTEM_ALERT_WINDOW', ...(id === 'protein' ? [] : ['android.permission.CAMERA']),
   ...(backgroundAudio ? [] : ['android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK']),
   ...(id === 'body' ? [] : ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE']),
   ...(notify ? [] : ['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED']),

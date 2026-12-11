@@ -60,7 +60,7 @@ const WORKOUT_BODY: Record<string, string> = {
   seven: 'Time for your 7 minutes.', stretch: 'Time to stretch.', learn: 'Time for your next lesson or session.', walking: "Time for today's walk.",
 }
 
-async function setWorkoutReminder(at: string | null): Promise<boolean> {
+export async function setWorkoutReminder(at: string | null): Promise<boolean> {
   if (!native) return true
   await cancel(['workout-reminder'])
   if (!at) return true

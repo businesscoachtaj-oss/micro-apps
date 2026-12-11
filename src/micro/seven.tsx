@@ -5,6 +5,7 @@
 // finish card like Training's Session Complete, your history, and Nutrition's streak card and badges.
 // Free: full body and no jumping, and your history. Plus: the abs, legs and upper body versions.
 import React, { useState } from 'react'
+import { Spot } from '../spots'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { dayKey, niceDay } from '../day'
 import { useStore } from '../store'
@@ -37,7 +38,7 @@ export default function Seven() {
       <Screen>
         <Header title="7 Minute Workout" onSettings={() => nav.push(<Settings />)} />
         {/* Training's today card */}
-        <View style={card}>
+        <Spot name="main"><View style={card}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ backgroundColor: TINT, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
               <Text style={{ fontSize: 11, fontWeight: '800', color: C, letterSpacing: 0.4 }}>{today ? `DONE ${today === 1 ? 'ONCE' : `${today} TIMES`} TODAY` : 'TODAY'}</Text>
@@ -51,7 +52,7 @@ export default function Seven() {
             <Icon name="Play" size={18} colour="#fff" />
             <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Start workout</Text>
           </TouchableOpacity>
-        </View>
+        </View></Spot>
         {streakCard}
 
         <Label>Pick a version</Label>

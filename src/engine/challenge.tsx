@@ -3,6 +3,7 @@
 // (Taj, 5 Dec 2026), and so are the streak, its badges and the day 30 badge; the standard and harder
 // versions come with the upgrade. A warm-up before and a stretch after each day are free.
 import React, { useEffect, useState } from 'react'
+import { Spot } from '../spots'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useExerciseMedia } from '../account'
 import { dayKey, niceDay } from '../day'
@@ -98,7 +99,7 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
         </Settings>,
       )} />
       {/* CHANGED (5 Dec 2026, Taj): laid out like Training's today card. */}
-      <View style={todayCard}>
+      <Spot name="main"><View style={todayCard}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
           <Text style={{ fontSize: 12, fontWeight: '800', color: T.muted, letterSpacing: 0.5, flexShrink: 1 }}>{`${def.title}, ${level} version`.toUpperCase()}</Text>
           {finished ? <Pill text="DONE" colour={SUCCESS} bg="#E8F8F0" /> : <Pill text={`Day ${day} of 30`} />}
@@ -125,11 +126,11 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
             <RoutineLink icon="Flame" title="Warm up first" sub={`${noKit(WARM_UP.moves).length} moves, about ${WARM_UP.minutes} minutes`} onPress={() => playRoutine(nav, WARM_UP, 'Warm-up')} />
           </View>
         ) : null}
-      </View>
+      </View></Spot>
       {streakCard}
       <Tabs items={(['easier', 'standard', 'harder'] as Level[]).map((l) => [l, l[0].toUpperCase() + l.slice(1)] as [Level, string])} value={level}
         locked={(l) => l !== FREE_LEVEL && !pro} onChange={(l) => (l !== FREE_LEVEL && !pro ? upgrade(`The ${l} version`) : setP({ ...p, level: l }))} />
-      <Card>
+      <Spot name="days"><Card>
         <H>Your 30 days</H>
         {logged ? <Text style={{ fontSize: 12.5, color: T.muted, marginTop: -4, marginBottom: 8 }}>Tap a day you've done to see your sets.</Text> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
@@ -147,7 +148,7 @@ export function ChallengeApp({ def }: { def: ChallengeDef }) {
             )
           })}
         </View>
-      </Card>
+      </Card></Spot>
       <Card>
         <H>How to do it</H>
         <Demo media={media[demoName(def.demo[level])]} h={200} />

@@ -6,6 +6,7 @@ import { BIG, priceFor } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
 import { useStore } from './store'
+import { showTourAgain } from './tour'
 import { DrinkRemindersCard, WORKOUT_REMINDER_APPS, WorkoutReminderCard, canNotify } from './engine/reminders'
 import { hasVoice } from './engine/voice'
 import { AppIcon, Back, BigLink, BrandMark, Button, C, Card, Field, H, Icon, MenuRow, ON, P, Row, Screen, Section, T, TINT, Tali, lift, useNav } from './kit'
@@ -290,6 +291,8 @@ export function Settings({ children }: { children?: React.ReactNode }) {
       <Section>More from Totality</Section>
       <BigLink />
       <Section>About</Section>
+      {/* ADDED (12 Dec 2026): the first-open tour, any time. */}
+      <MenuRow icon="CirclePlay" colour={T.muted} title="Show the tour again" onPress={() => { nav.pop(); showTourAgain() }} />
       <MenuRow icon="Shield" colour={T.muted} title="Privacy policy" onPress={() => Linking.openURL(PRIVACY)} />
       <MenuRow icon="CircleQuestionMark" colour={T.muted} title="Help" onPress={() => Linking.openURL(SUPPORT)} />
       <Text style={{ textAlign: 'center', color: T.muted, fontSize: 12 }}>{APP.store}. Made in Australia by Totality 360.</Text>

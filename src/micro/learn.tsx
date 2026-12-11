@@ -10,6 +10,7 @@
 // every workout, and how hard to push each set, the same as the plan apps. Workouts here are three a week, so
 // the streak is Training's week streak (weeks in a row with a workout), not a daily one.
 import React from 'react'
+import { Spot } from '../spots'
 import { Text, TouchableOpacity, View } from 'react-native'
 import R from '../data/routines.json'
 import { useExerciseMedia } from '../account'
@@ -158,7 +159,7 @@ export default function Learn() {
         <Header title="Learn to Lift" sub={`${done.length} of ${LESSONS.length} lessons done`} onSettings={() => nav.push(<Settings />)} />
         {/* Training's today card (Pill, title, minutes and the start button) */}
         {next >= 0 ? (
-          <View style={card}>
+          <Spot name="main"><View style={card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               {pill(`LESSON ${next + 1} OF ${LESSONS.length}`)}
               <Text style={{ fontSize: 12.5, color: T.muted, fontWeight: '600' }}>About {LESSONS[next].mins} min{LESSONS[next].practice || LESSONS[next].first || LESSONS[next].warmup ? ' + practice' : ''}</Text>
@@ -168,11 +169,11 @@ export default function Learn() {
               <View style={{ width: `${(done.length / LESSONS.length) * 100}%`, height: 6, borderRadius: 3, backgroundColor: C }} />
             </View>
             <BigButton text={done.length ? 'Next lesson' : 'Start the first lesson'} onPress={() => open(next)} />
-          </View>
+          </View></Spot>
         ) : null}
 
         {/* Your first 4 weeks */}
-        <View style={card}>
+        <Spot name="weeks"><View style={card}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             {pill(plan.finished ? 'ALL 4 WEEKS DONE' : `WEEK ${plan.week} OF 4`)}
             <Text style={{ fontSize: 12.5, color: T.muted, fontWeight: '600' }}>3 sessions a week</Text>
@@ -201,7 +202,7 @@ export default function Learn() {
               ) : null}
             </>
           )}
-        </View>
+        </View></Spot>
         {sessions.length ? <WeekStreak days={sessions.map((x) => x.day)} /> : null}
 
         <Card pad={6}>

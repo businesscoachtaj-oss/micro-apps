@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'
 import * as I from './icons'
 import { BIG, FAMILY, priceFor } from './apps'
+import { Spot } from './spots'
 import { APP } from './variant'
 
 // Same values as the main apps (livewell constants/colours.ts and constants/elevation.ts), so a feature
@@ -138,11 +139,15 @@ export function AppIcon({ size = 40, colour = C, icon = APP.icon }: { size?: num
 }
 
 /** The ring in the top left of every main app screen, in this app's colour. */
-export function RingMark({ size = 32 }: { size?: number }) {
-  const sw = size * 0.13, r = (size - sw) / 2 - 1
+export function RingMark({ size = 38 }: { size?: number }) {
+  const sw = size * 0.09, r = (size - sw) / 2 - 1
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, ...lift.button(C) }}>
       <Svg width={size} height={size}><Circle cx={size / 2} cy={size / 2} r={r} stroke={C} strokeWidth={sw} fill="#fff" /></Svg>
+      {/* CHANGED (12 Dec 2026, Taj: "wrong logo"): the ring was empty. It now holds the app's own symbol, like its icon. */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={APP.icon as any} size={size * 0.46} colour={C} />
+      </View>
     </View>
   )
 }
@@ -196,11 +201,13 @@ export function Header({ title, sub, right, onSettings }: { title: string; sub?:
         </>}
         right={right || onSettings ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            {right}
+            {right ? <Spot name="action">{right}</Spot> : null}
             {onSettings ? (
-              <TouchableOpacity onPress={onSettings} hitSlop={12} accessibilityRole="button" accessibilityLabel="Settings">
-                <Icon name="Settings" size={22} colour={T.ink} />
-              </TouchableOpacity>
+              <Spot name="settings">
+                <TouchableOpacity onPress={onSettings} hitSlop={12} accessibilityRole="button" accessibilityLabel="Settings">
+                  <Icon name="Settings" size={22} colour={T.ink} />
+                </TouchableOpacity>
+              </Spot>
             ) : null}
           </View>
         ) : null}
@@ -259,6 +266,7 @@ export function Tile({ value, label, colour = T.ink, style }: { value: string; l
 /** brand: a white card with the chosen tab filled in the app's colour, like Photos / Measures / Weight on My Progress. */
 export function Tabs<K extends string>({ items, value, onChange, locked, brand }: { items: [K, string][]; value: K; onChange: (k: K) => void; locked?: (k: K) => boolean; brand?: boolean }) {
   return (
+    <Spot name="tabs">
     <View style={{ flexDirection: 'row', backgroundColor: brand ? T.card : T.track, borderRadius: 10, padding: brand ? 4 : 3, ...(brand ? lift.card : {}) }}>
       {items.map(([k, label]) => {
         const on = k === value
@@ -271,6 +279,7 @@ export function Tabs<K extends string>({ items, value, onChange, locked, brand }
         )
       })}
     </View>
+    </Spot>
   )
 }
 

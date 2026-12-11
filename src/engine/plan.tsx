@@ -2,6 +2,7 @@
 // The plans are Totality Training's own programmes for that split (lib/trainingProgrammes.json),
 // so a person who upgrades to Training carries on with the same plan. Week 1 is free.
 import React, { useState } from 'react'
+import { Spot } from '../spots'
 import { Text, TouchableOpacity, View } from 'react-native'
 import ROUTINES from '../data/routines.json'
 import SWAPS from '../data/swaps.json'
@@ -148,7 +149,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
       {/* CHANGED (5 Dec 2026, Taj): Training's today card (livewell components/training/TodayTrainingCard.tsx):
           the plan and week, the workout and Start workout, the week's days, the week streak, kg lifted
           this week and Tali's tip. */}
-      <View style={{ backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
+      <Spot name="main"><View style={{ backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
           <Text style={{ fontSize: 12, fontWeight: '800', color: T.muted, letterSpacing: 0.5, flexShrink: 1 }} numberOfLines={2}>{prog.name.toUpperCase()}</Text>
           {doneToday ? <Pill text="DONE" colour={SUCCESS} bg="#E8F8F0" /> : <Pill text={`Week ${progress.week}`} />}
@@ -212,9 +213,9 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
           <Tali pose="head" h={32} />
           <Text style={{ flex: 1, fontSize: 13, color: T.ink, fontWeight: '600', lineHeight: 18 }}>{taliLine}</Text>
         </View>
-      </View>
+      </View></Spot>
       <Label>{weekDone ? 'Next week' : 'Next workout'}</Label>
-      <Card pad={6}>
+      <Spot name="next"><Card pad={6}>
         {adjusted(s.items).map((it, i) => {
           const last = lastFor(it.name)
           return (
@@ -230,7 +231,7 @@ export function PlanApp({ programmes, title }: { programmes: Prog[]; title: stri
             </Row>
           )
         })}
-      </Card>
+      </Card></Spot>
       {prog.progression && pro ? <Card><H>How to progress</H><P>{prog.progression[0].toUpperCase() + prog.progression.slice(1)}</P></Card> : null}
     </Screen>
   )
