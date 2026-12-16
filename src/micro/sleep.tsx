@@ -6,7 +6,7 @@
 // level for each sound, Add a sound, Save this mix, volume, how long, +15, pause and stop), and Make your own.
 import React, { useEffect, useRef, useState } from 'react'
 import { Spot } from '../spots'
-import { Platform, ScrollView, Switch, Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native'
+import { BackHandler, Platform, ScrollView, Switch, Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   CATEGORIES, MAX_PICKS, SCENES, SOUNDS, TIMERS, extend, fadeFactor, isSaved, loadPrefs, mixName, pause, playMix, removeMix, resume,
@@ -69,6 +69,12 @@ export default function Sleep() {
   const [cat, setCat] = useState<CategoryId>('noise')
   useEffect(() => { void loadPrefs('device') }, [])
   useEffect(() => () => stopPreview(), [])
+  // Make your own is a view inside this screen, not a pushed screen, so back has to bring the home view back itself.
+  useEffect(() => {
+    if (view !== 'build' || Platform.OS !== 'android') return
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setView('home'); return true })
+    return () => sub.remove()
+  }, [view])
   const playing = s.status !== 'idle'
   const prev = useRef(s.status)
   useEffect(() => { if (prev.current === 'idle' && s.status !== 'idle') setShowPlayer(true); prev.current = s.status }, [s.status])
@@ -159,7 +165,7 @@ export default function Sleep() {
   if (view === 'build') {
     return (
       <Screen>
-        <Back title="Make your own" />
+        <Back title="Make your own" onBack={() => setView('home')} />
         <Text style={{ fontSize: 13, color: MUTED, fontWeight: '500' }}>Tap a sound to hear it. Pick up to {MAX_PICKS}.</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {CATEGORIES.map((c) => {

@@ -218,12 +218,12 @@ export function Header({ title, sub, right, onSettings }: { title: string; sub?:
 }
 
 /** Top of a pushed screen: back arrow and a title, like Hydration or Off day in the main apps. */
-export function Back({ title, sub, right }: { title: string; sub?: string; right?: React.ReactNode }) {
+export function Back({ title, sub, right, onBack }: { title: string; sub?: string; right?: React.ReactNode; onBack?: () => void }) {
   const nav = useNav()
   return (
     <TopBar
       left={
-        <TouchableOpacity onPress={nav.pop} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={{ marginLeft: -4 }}>
+        <TouchableOpacity onPress={onBack ?? nav.pop} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back" style={{ marginLeft: -4 }}>
           <Icon name="ArrowLeft" size={24} colour={T.ink} />
         </TouchableOpacity>
       }
