@@ -44,11 +44,16 @@ export async function verifyCode(email: string, code: string): Promise<string | 
   return null
 }
 
+// FIX (28 Dec 2026): the server also wants a capital, a lowercase letter and a number, and turns down common
+// passwords. The old message only said "at least 8 characters", so people kept trying and some gave up.
+export const PASSWORD_RULE = 'Use at least 8 characters, with a capital letter, a lowercase letter and a number.'
+export const passwordOk = (p: string) => p.length >= 8 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /[0-9]/.test(p)
 function friendly(msg: string): string {
   const m = msg.toLowerCase()
   if (m.includes('invalid login')) return 'That email and password do not match. Check them and try again.'
   if (m.includes('already registered') || m.includes('already been registered')) return 'There is already an account with this email. Log in instead, with the same password you use in Totality, Training or Nutrition.'
-  if (m.includes('password')) return 'Use a password of at least 8 characters.'
+  if (m.includes('weak and easy') || m.includes('pwned')) return 'That password is too common, so it is easy to guess. Try a different one.'
+  if (m.includes('password')) return PASSWORD_RULE
   if (m.includes('email')) return 'Check the email address and try again.'
   if (m.includes('network') || m.includes('fetch')) return 'Could not connect. Check your internet and try again.'
   return msg

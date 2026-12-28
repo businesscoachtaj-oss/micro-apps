@@ -1,7 +1,7 @@
 // src/common.tsx: the screens every app shares. Upgrade, settings and saving your history.
 import React, { useState } from 'react'
 import { Linking, Platform, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import { ACCOUNTS_ON, forgotPassword, logIn, signOut, signUp, useSession } from './account'
+import { ACCOUNTS_ON, forgotPassword, logIn, PASSWORD_RULE, passwordOk, signOut, signUp, useSession } from './account'
 import { BIG, priceFor } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
@@ -169,7 +169,7 @@ export function SignIn() {
   const submit = async () => {
     setError(null); setNote(null)
     if (!email.includes('@')) return setError('Enter your email address.')
-    if (password.length < 8) return setError('Use a password of at least 8 characters.')
+    if (signup ? !passwordOk(password) : !password) return setError(signup ? PASSWORD_RULE : 'Enter your password.')
     if (signup && !name.trim()) return setError('Enter your first name.')
     if (signup && !agree) return setError('Tick the box to agree to the terms and privacy policy.')
     setBusy(true)
@@ -189,7 +189,7 @@ export function SignIn() {
       <TextInput value={email} onChangeText={setEmail} style={input} autoCapitalize="none" keyboardType="email-address" textContentType="emailAddress" autoComplete="email" placeholder="you@example.com" placeholderTextColor={T.muted} />
       <Text style={lbl}>Password</Text>
       <View>
-        <TextInput value={password} onChangeText={setPassword} style={[input, { paddingRight: 48 }]} secureTextEntry={!show} textContentType={signup ? 'newPassword' : 'password'} autoComplete={signup ? 'new-password' : 'password'} placeholder={signup ? 'At least 8 characters' : 'Your password'} placeholderTextColor={T.muted} onSubmitEditing={submit} />
+        <TextInput value={password} onChangeText={setPassword} style={[input, { paddingRight: 48 }]} secureTextEntry={!show} textContentType={signup ? 'newPassword' : 'password'} autoComplete={signup ? 'new-password' : 'password'} placeholder={signup ? '8+ characters, a capital and a number' : 'Your password'} placeholderTextColor={T.muted} onSubmitEditing={submit} />
         <TouchableOpacity onPress={() => setShow(!show)} style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center' }} accessibilityLabel={show ? 'Hide password' : 'Show password'}>
           <Icon name={show ? 'EyeOff' : 'Eye'} size={20} colour={T.muted} />
         </TouchableOpacity>
