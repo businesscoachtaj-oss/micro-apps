@@ -257,11 +257,11 @@ function Choose({ programmes, title, onPick }: { programmes: Prog[]; title: stri
           <Text style={{ fontSize: 13, color: T.muted, lineHeight: 18, marginTop: 2 }}>Two quick questions. You can change them any time and your history is kept.</Text>
         </View>
       </View>
-      <Text style={q}><Text style={{ color: C }}>1 </Text>How many days a week can you train?</Text>
+      <Text style={q}><Text style={{ color: C }}>1.  </Text>How many days a week can you train?</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {days.map((n) => <Choice key={n} title={String(n)} on={n === d} onPress={() => setD(n)} />)}
       </View>
-      <Text style={q}><Text style={{ color: C }}>2 </Text>How long have you been training?</Text>
+      <Text style={q}><Text style={{ color: C }}>2.  </Text>How long have you been training?</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {LEVELS.map((l) => <Choice grow key={l} title={l} sub={l === 'Beginner' ? 'Under a year' : l === 'Intermediate' ? '1 to 3 years' : '3 years or more'} on={l === level} onPress={() => setLevel(l)} />)}
       </View>

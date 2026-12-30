@@ -272,7 +272,7 @@ export function Tabs<K extends string>({ items, value, onChange, locked, brand }
         const on = k === value
         return (
           <TouchableOpacity key={k} onPress={() => onChange(k)} activeOpacity={0.8} accessibilityRole="tab" accessibilityState={{ selected: on }}
-            style={{ flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4, backgroundColor: on ? (brand ? C : T.card) : 'transparent', ...(on ? (brand ? lift.button(C) : lift.tile) : {}) }}>
+            style={{ flex: label.length > 12 ? 1.35 : 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4, backgroundColor: on ? (brand ? C : T.card) : 'transparent', ...(on ? (brand ? lift.button(C) : lift.tile) : {}) }}>
             {locked?.(k) ? <Icon name="Lock" size={11} colour={on && brand ? ON : T.muted} /> : null}
             <Text style={{ fontSize: 13, fontWeight: on ? '700' : '500', color: on ? (brand ? ON : T.ink) : brand ? T.ink : T.muted }} numberOfLines={1}>{label}</Text>
           </TouchableOpacity>

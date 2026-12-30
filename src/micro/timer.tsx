@@ -8,7 +8,7 @@
 // screen shows the workout. Plus can pick the colour of each phase.
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Spot } from '../spots'
-import { AppState, Platform, Switch, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
+import { Animated, AppState, Platform, Switch, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getValue, setValue, useStore } from '../store'
 import { addDays, dayKey, niceDay, uuid } from '../day'
@@ -38,7 +38,7 @@ const PRESETS: Plan[] = [
 
 /** A colour for each phase, the same on the run screen and on every timeline. Plus can change them. */
 const PHASE: Record<Kind, { name: string; colour: string }> = {
-  ready: { name: 'Get ready', colour: '#F5A623' },
+  ready: { name: 'Get ready', colour: '#DB6400' },
   work: { name: 'Work', colour: C },
   rest: { name: 'Rest', colour: '#24A35A' },
   setrest: { name: 'Set rest', colour: '#1C7ED6' },
@@ -46,7 +46,7 @@ const PHASE: Record<Kind, { name: string; colour: string }> = {
 }
 const KINDS: Kind[] = ['ready', 'work', 'rest', 'setrest', 'cool']
 // Bright colours that stay readable across the room, light or dark text worked out for each (no black, Taj).
-const SWATCHES = ['#6C3483', '#7048E8', '#D6336C', '#D92B2B', '#E8590C', '#F5A623', '#FCC419', '#24A35A', '#12B886', '#0E9F9F', '#1C7ED6', '#1565A0']
+const SWATCHES = ['#6C3483', '#7048E8', '#D6336C', '#D92B2B', '#DB6400', '#F5A623', '#FCC419', '#24A35A', '#12B886', '#0E9F9F', '#1C7ED6', '#1565A0']
 function useColours(): Record<Kind, string> {
   const { pro } = usePro()
   const [mine] = useStore<Partial<Record<Kind, string>>>('timerColours', {})
@@ -316,7 +316,7 @@ function letGo() {
 function Run({ plan }: { plan: Plan }) {
   const nav = useNav()
   const insets = useSafeAreaInsets()
-  const { width } = useWindowDimensions()
+  const { width, height } = useWindowDimensions()
   const segs = useMemo(() => segments(plan), [plan])
   const starts = useMemo(() => { let t = 0; return segs.map((s) => { const a = t; t += s.secs; return a }) }, [segs])
   const total = starts.length ? starts[starts.length - 1] + segs[segs.length - 1].secs : 0
@@ -377,10 +377,20 @@ function Run({ plan }: { plan: Plan }) {
   const fwd = () => (idx + 1 < segs.length ? jump(starts[idx + 1]) : jump(total - 0.001))
   const toggle = () => { if (paused) { setSince(Date.now()); setNow(Date.now()) } else { setBase(elapsed); setSince(null) } }
 
+  // The number bumps on 3, 2, 1.
+  const bump = useRef(new Animated.Value(1)).current
+  useEffect(() => {
+    if (paused || finished || left < 1 || left > 3) return
+    bump.setValue(1.14)
+    Animated.timing(bump, { toValue: 1, duration: 420, useNativeDriver: Platform.OS !== 'web' }).start()
+  }, [left, paused, finished])
+
   if (finished) return <Finished plan={plan} total={total} onAgain={() => { nav.pop(); nav.push(<Run plan={plan} />) }} />
 
   const digits = left < 60 ? String(left) : clock(left)
-  const big = Math.min(digits.length <= 2 ? width * 0.56 : width * 0.3, 260)
+  const tight = height < 720
+  const dial = Math.max(150, Math.min(width - 56, height - insets.top - insets.bottom - (tight ? 420 : 470), 380))
+  const big = dial * (digits.length <= 2 ? 0.52 : digits.length <= 4 ? 0.31 : 0.26)
   const glass = fg === '#FFFFFF' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.08)'
   return (
     <View style={{ flex: 1, backgroundColor: ph.colour, paddingTop: Math.max(insets.top, 20) + 8, paddingBottom: insets.bottom + 20, paddingHorizontal: 20 }}>
@@ -393,19 +403,20 @@ function Run({ plan }: { plan: Plan }) {
         <Text style={{ flex: 1, color: fg, opacity: 0.85, fontWeight: '700', fontSize: 15, textAlign: 'right' }} numberOfLines={1}>{plan.name}</Text>
       </View>
 
+      {/* CHANGED (31 Dec 2026, Taj: "maybe the timer can look a bit nicer"): the count sits in a big ring that
+          empties as the phase runs, and the number bumps on 3, 2, 1. It was a thin bar under the number. */}
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: fg, fontSize: 30, fontWeight: '900', letterSpacing: 6 }}>{paused ? 'PAUSED' : ph.name.toUpperCase()}</Text>
-        <Text style={{ color: fg, fontSize: big, lineHeight: big * 1.08, fontWeight: '900', letterSpacing: -2, fontVariant: ['tabular-nums'] }} accessibilityLiveRegion="polite">{digits}</Text>
-        {seg.kind === 'work' || seg.kind === 'rest' ? (
-          <Text style={{ color: fg, fontSize: 20, fontWeight: '800' }}>Round {seg.round} of {plan.rounds}{plan.sets > 1 ? `, set ${seg.set} of ${plan.sets}` : ''}</Text>
-        ) : seg.kind === 'setrest' ? (
-          <Text style={{ color: fg, fontSize: 20, fontWeight: '800' }}>Set {seg.set} of {plan.sets} done</Text>
-        ) : seg.kind === 'ready' ? (
-          <Text style={{ color: fg, fontSize: 20, fontWeight: '800' }}>{summary(plan)}</Text>
-        ) : null}
-        <View style={{ alignSelf: 'stretch', height: 6, borderRadius: 3, backgroundColor: glass, marginTop: 22, overflow: 'hidden' }}>
-          <View style={{ height: 6, backgroundColor: fg, width: `${Math.min(100, ((elapsed - starts[idx] * 1000) / (seg.secs * 1000)) * 100)}%` }} />
+        <Text style={{ color: fg, fontSize: 26, fontWeight: '900', letterSpacing: 5, marginBottom: tight ? 10 : 20 }}>{paused ? 'PAUSED' : ph.name.toUpperCase()}</Text>
+        <View style={{ width: dial, height: dial, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ position: 'absolute', opacity: paused ? 0.55 : 1 }}>
+            <Ring size={dial} stroke={tight ? 11 : 15} value={1 - (elapsed - starts[idx] * 1000) / (seg.secs * 1000)} colour={fg} track={glass} />
+          </View>
+          <Animated.Text style={{ color: fg, fontSize: big, lineHeight: big * 1.1, fontWeight: '900', letterSpacing: -2, fontVariant: ['tabular-nums'], transform: [{ scale: bump }] }} accessibilityLiveRegion="polite">{digits}</Animated.Text>
         </View>
+        <Text style={{ color: fg, fontSize: 19, fontWeight: '800', marginTop: tight ? 10 : 20, textAlign: 'center' }}>
+          {seg.kind === 'work' || seg.kind === 'rest' ? `Round ${seg.round} of ${plan.rounds}${plan.sets > 1 ? `, set ${seg.set} of ${plan.sets}` : ''}`
+            : seg.kind === 'setrest' ? `Set ${seg.set} of ${plan.sets} done` : seg.kind === 'ready' ? summary(plan) : 'Nearly there'}
+        </Text>
       </View>
 
       {next ? (
@@ -556,7 +567,7 @@ function SoundPicker() {
   )
 }
 
-// ── Rest: Training's rest timer (src/engine/rest.tsx RestSheet) ───────────────
+// ── Rest: the same presets as Training's rest timer (src/engine/rest.tsx RestSheet) ──
 function Rest() {
   const [secs, setSecs] = useStore<number>('restSecs', 120)
   const t = useCountdown()
@@ -564,12 +575,14 @@ function Rest() {
   const pct = t.active && t.total ? (t.left / t.total) * 100 : 100
   return (
     <>
-      <View style={{ backgroundColor: T.card, borderRadius: 24, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 24, alignItems: 'center', ...lift.card }}>
-        <View style={{ width: '100%', height: 4, backgroundColor: '#E5E5E5', borderRadius: 2, overflow: 'hidden', marginBottom: 20 }}>
-          <View style={{ height: 4, backgroundColor: C, borderRadius: 2, width: `${pct}%` }} />
+      {/* CHANGED (31 Dec 2026): the count sits in the same ring as the plunge timer. */}
+      <View style={{ backgroundColor: T.card, borderRadius: 24, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 24, alignItems: 'center', ...lift.card }}>
+        <View style={{ width: 236, height: 236, alignItems: 'center', justifyContent: 'center', marginBottom: 22 }}>
+          <View style={{ position: 'absolute' }}><Ring size={236} stroke={13} value={pct / 100} colour={C} track={tint(C, 0.13)} /></View>
+          <Text style={{ fontSize: 12, fontWeight: '700', color: T.muted, letterSpacing: 3 }}>{t.paused ? 'PAUSED' : 'REST'}</Text>
+          <Text style={{ fontSize: 66, lineHeight: 76, fontWeight: '800', color: C, letterSpacing: -2, fontVariant: ['tabular-nums'] }}>{clock(shown)}</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: T.muted }}>{t.active ? `of ${clock(t.total)}` : 'between sets'}</Text>
         </View>
-        <Text style={{ fontSize: 11, fontWeight: '700', color: T.muted, letterSpacing: 3, marginBottom: 8 }}>REST</Text>
-        <Text style={{ fontSize: 72, fontWeight: '800', color: C, marginBottom: 24, fontVariant: ['tabular-nums'] }}>{clock(shown)}</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 20, flexWrap: 'wrap', justifyContent: 'center' }}>
           {TIMER_PRESETS.map((p) => {
             const on = (t.active ? t.total : secs) === p
