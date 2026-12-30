@@ -1,7 +1,8 @@
 // src/common.tsx: the screens every app shares. Upgrade, settings and saving your history.
 import React, { useState } from 'react'
 import { Linking, Platform, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import { ACCOUNTS_ON, forgotPassword, logIn, PASSWORD_RULE, passwordOk, signOut, signUp, useSession } from './account'
+import { ACCOUNTS_ON, forgotPassword, logIn, NO_MATCH, PASSWORD_RULE, passwordOk, signOut, signUp, useSession } from './account'
+import { cleanEmail, emailProblem } from './email'
 import { BIG, priceFor } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
@@ -168,16 +169,29 @@ export function SignIn() {
   const link = { color: C, fontWeight: '800' } as const
   const submit = async () => {
     setError(null); setNote(null)
-    if (!email.includes('@')) return setError('Enter your email address.')
+    const bad = emailProblem(cleanEmail(email))
+    if (bad) return setError(bad)
+    setEmail(cleanEmail(email))
     if (signup ? !passwordOk(password) : !password) return setError(signup ? PASSWORD_RULE : 'Enter your password.')
     if (signup && !name.trim()) return setError('Enter your first name.')
     if (signup && !agree) return setError('Tick the box to agree to the terms and privacy policy.')
     setBusy(true)
     const r = signup ? await signUp(name, email, password) : await logIn(email, password)
     setBusy(false)
-    if (r === 'check-email') { setNote(`We have sent a link to ${email.trim()}. Tap it, then log in here.`); setMode('login'); return }
+    if (r === 'check-email') { setNote(`We have sent a link to ${cleanEmail(email)}. Tap it, then log in here.`); setMode('login'); return }
     if (r) return setError(r)
     nav.pop()
+  }
+  const forgot = async () => {
+    setError(null); setNote(null)
+    if (!email.trim()) return setError('Enter your email above first, then tap Forgot password.')
+    const e = cleanEmail(email); const bad = emailProblem(e)
+    if (bad) return setError(bad)
+    setEmail(e); setBusy(true)
+    const r = await forgotPassword(e)
+    setBusy(false)
+    if (r) setError(r)
+    else setNote(`If ${e} has an account, a link to set a new password is on its way. No email after a few minutes? You may not have an account yet, so create one below.`)
   }
   return (
     <Screen>
@@ -200,11 +214,16 @@ export function SignIn() {
           <Text style={{ flex: 1, fontSize: 14, color: T.ink, fontWeight: '500', lineHeight: 20 }}>I agree to the <Text style={link} onPress={() => Linking.openURL(TERMS_TOTALITY)}>terms</Text> and <Text style={link} onPress={() => Linking.openURL(PRIVACY)}>privacy policy</Text>.</Text>
         </TouchableOpacity>
       ) : (
-        <TouchableOpacity onPress={async () => { if (!email.includes('@')) return setError('Enter your email above first, then tap Forgot password.'); const e = await forgotPassword(email); if (e) setError(e); else setNote(`If ${email.trim()} has an account, a link to set a new password is on its way.`) }} style={{ alignSelf: 'flex-end' }}>
+        <TouchableOpacity onPress={forgot} disabled={busy} style={{ alignSelf: 'flex-end' }}>
           <Text style={link}>Forgot password?</Text>
         </TouchableOpacity>
       )}
       {error ? <Text style={{ color: '#D92B2B', fontSize: 14, fontWeight: '600' }}>{error}</Text> : null}
+      {error === NO_MATCH ? (
+        <TouchableOpacity onPress={() => { setMode('signup'); setError(null) }} style={{ backgroundColor: TINT, borderRadius: 12, paddingVertical: 13, alignItems: 'center' }}>
+          <Text style={{ color: C, fontWeight: '800', fontSize: 15 }}>Create an account</Text>
+        </TouchableOpacity>
+      ) : null}
       {note ? <Text style={{ color: '#15803D', fontSize: 14, fontWeight: '600' }}>{note}</Text> : null}
       <TouchableOpacity onPress={submit} disabled={busy} activeOpacity={0.85} style={[{ backgroundColor: C, borderRadius: 12, paddingVertical: 15, alignItems: 'center', opacity: busy ? 0.6 : 1 }, lift.button(C)]}>
         <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>{busy ? 'One moment' : signup ? 'Create account' : 'Log in'}</Text>

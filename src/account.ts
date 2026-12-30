@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { Platform } from 'react-native'
 import { APP } from './variant'
 import { getValue, setValue, useStore } from './store'
+import { cleanEmail } from './email'
 
 const URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? ''
 const KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ''
@@ -31,12 +32,12 @@ export function useSession(): Session | null {
 }
 
 export async function sendCode(email: string): Promise<string | null> {
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } })
+  const { error } = await supabase.auth.signInWithOtp({ email: cleanEmail(email), options: { shouldCreateUser: true } })
   return error ? 'That email did not work. Check it and try again.' : null
 }
 
 export async function verifyCode(email: string, code: string): Promise<string | null> {
-  const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' })
+  const { data, error } = await supabase.auth.verifyOtp({ email: cleanEmail(email), token: code.trim(), type: 'email' })
   if (error || !data.session) return 'That code did not work. Check it, or send a new one.'
   // Which micro app they came from (micro_app_signups). Safe to ignore if it fails.
   await supabase.from('micro_app_signups').upsert({ user_id: data.session.user.id, app_id: APP.id, platform: Platform.OS }, { onConflict: 'user_id,app_id', ignoreDuplicates: true })
@@ -48,9 +49,10 @@ export async function verifyCode(email: string, code: string): Promise<string | 
 // passwords. The old message only said "at least 8 characters", so people kept trying and some gave up.
 export const PASSWORD_RULE = 'Use at least 8 characters, with a capital letter, a lowercase letter and a number.'
 export const passwordOk = (p: string) => p.length >= 8 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /[0-9]/.test(p)
+export const NO_MATCH = 'We could not find a Totality account with that email and password. If you have not made one yet, create an account first. It is free.'
 function friendly(msg: string): string {
   const m = msg.toLowerCase()
-  if (m.includes('invalid login')) return 'That email and password do not match. Check them and try again.'
+  if (m.includes('invalid login')) return NO_MATCH
   if (m.includes('already registered') || m.includes('already been registered')) return 'There is already an account with this email. Log in instead, with the same password you use in Totality, Training or Nutrition.'
   if (m.includes('weak and easy') || m.includes('pwned')) return 'That password is too common, so it is easy to guess. Try a different one.'
   if (m.includes('password')) return PASSWORD_RULE
@@ -66,7 +68,7 @@ async function afterSignIn(userId: string) {
 /** Sign up and log in with email and password, the same as Training and Nutrition (one Totality account).
  * Returns an error to show, 'check-email' when the email needs confirming first, or null when signed in. */
 export async function signUp(name: string, email: string, password: string): Promise<string | null> {
-  const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { first_name: name.trim() } } })
+  const { data, error } = await supabase.auth.signUp({ email: cleanEmail(email), password, options: { data: { first_name: name.trim() } } })
   if (error) return friendly(error.message)
   if (!data.session) return 'check-email'
   await new Promise((r) => setTimeout(r, 1200)) // the profile row is made by the sign up trigger
@@ -75,13 +77,13 @@ export async function signUp(name: string, email: string, password: string): Pro
   return null
 }
 export async function logIn(email: string, password: string): Promise<string | null> {
-  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
+  const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail(email), password })
   if (error || !data.session) return friendly(error?.message ?? 'Something went wrong. Try again.')
   await afterSignIn(data.session.user.id)
   return null
 }
 export async function forgotPassword(email: string): Promise<string | null> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: 'https://totality-training.vercel.app/reset-password' })
+  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(email), { redirectTo: 'https://totality-training.vercel.app/reset-password' })
   return error ? friendly(error.message) : null
 }
 
