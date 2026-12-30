@@ -7,7 +7,7 @@
 // Finish unlocks once every set is done or skipped, as in Training.
 // Sets save on the phone and to session_logs (the table Training reads) once signed in.
 import React, { useState } from 'react'
-import { Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Keyboard, Modal, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { remotePut, useExerciseMedia, type Media } from '../account'
 import { dayKey, niceDay, uuid } from '../day'
@@ -21,6 +21,7 @@ import { bestsOf, pbRows, type Best, type PbRow } from './celebrate'
 import INFO from '../data/exercise_info.json'
 import { clearNextKg, exInfo, reviewSession, takeNextKg, type VolumeResult } from './autoreg'
 import type { ClientPoint } from '../lib/autoRegRules'
+import { SwapOptions, isTimed, loadOf } from './swapOptions' // ADDED (30 Dec 2026)
 
 export type Item = { name: string; sets: number; reps: string; rest: number; effort?: string }
 export type DoneSet = { kg: number; reps: number; rpe?: number | null }
@@ -91,6 +92,7 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
   const [sheet, setSheet] = useState<null | { kind: 'how' | 'history' | 'swap'; ex: number }>(null)
   const [list, setList] = useState<Item[]>(items)
   const [swapped, setSwapped] = useState<Record<number, string>>({})
+  const [newReps, setNewReps] = useState<Record<number, string>>({}) // ADDED (30 Dec 2026): reps picked with a swap
   const media = useExerciseMedia(list.map((i, n) => swapped[n] ?? i.name))
   const { pro } = usePro()
   const [started] = useState(Date.now())
@@ -102,11 +104,12 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
     })))
   const timer = useRestTimer()
   const nameOf = (ex: number) => swapped[ex] ?? list[ex].name
+  const repsOf = (ex: number) => newReps[ex] ?? list[ex].reps
   const set = (ex: number, s: number, patch: Partial<Row>) =>
     setLog((l) => ({ ...l, [ex]: l[ex].map((row, i) => (i === s ? { ...row, ...patch } : row)) }))
   const tick = (ex: number, s: number) => {
     const row = log[ex][s]
-    set(ex, s, { done: true, reps: row.reps || firstNum(list[ex].reps) })
+    set(ex, s, { done: true, reps: row.reps || firstNum(repsOf(ex)) })
     tap()
     // FIX (6 Dec 2026): no rest timer after the last set of the workout, so nothing sits over Finish.
     const left = Object.entries(log).some(([e, rows]) => rows.some((r, i) => !(Number(e) === ex && i === s) && !r.done && !r.skipped))
@@ -123,7 +126,7 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
     const s: Session = {
       id: uuid(), day: dayKey(), title, minutes: Math.max(1, Math.round((Date.now() - started) / 60000)), planned: totalSets,
       exercises: list.map((it, i) => ({
-        name: nameOf(i), planned: (log[i] ?? []).length, target: it.reps,
+        name: nameOf(i), planned: (log[i] ?? []).length, target: repsOf(i),
         sets: (log[i] ?? []).filter((r) => r.done && !r.skipped).map((r) => ({ kg: Number(r.kg) || 0, reps: Number(r.reps) || 0, rpe: r.rpe ? Number(r.rpe) || null : null })),
       })),
     }
@@ -131,9 +134,13 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
     clearNextKg(list.map((_, i) => nameOf(i)))
     onFinish(saved, saved.pbs ?? [])
   }
-  const swap = (ex: number, name: string) => {
-    setSwapped((m) => ({ ...m, [ex]: name }))
-    setLog((l) => ({ ...l, [ex]: l[ex].map((r) => (r.done ? r : { ...r, kg: '' })) }))
+  // CHANGED (30 Dec 2026, Taj): a swap also takes the reps and sides picked in the sheet, and the weight
+  // last used for the new exercise instead of an empty box.
+  const swap = (ex: number, name: string, reps: string) => {
+    const prev = loadOf(name) === 'band' ? undefined : lastFor(name)?.sets
+    setSwapped((m) => { const n = { ...m }; if (name === list[ex].name) delete n[ex]; else n[ex] = name; return n })
+    setNewReps((m) => ({ ...m, [ex]: reps }))
+    setLog((l) => ({ ...l, [ex]: l[ex].map((r, i) => (r.done ? r : { ...r, reps: '', kg: String(prev?.[i]?.kg || prev?.[0]?.kg || '') })) }))
   }
   const warmups = warmup ? 1 : 0
 
@@ -161,6 +168,8 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
             const name = nameOf(ex)
             const target = rir && it.effort ? rir[it.effort] : null
             const isSwapped = !!swapped[ex]
+            const reps = repsOf(ex)
+            const load = loadOf(name)
             return (
               <View key={ex + it.name} style={{ backgroundColor: T.card, borderRadius: 18, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 8 }}>
@@ -191,11 +200,11 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
                 ) : null}
 
                 <View style={{ flexDirection: 'row', backgroundColor: tint(C, 0.07), borderRadius: 14, overflow: 'hidden', marginBottom: 12 }}>
-                  {[[String(it.sets), 'Sets'], [it.reps, 'Target reps'], ...(it.rest ? [[formatRest(it.rest), 'Rest']] : [])].map(([v, l], i) => (
+                  {[[String(it.sets), 'Sets'], [reps, isTimed(reps) ? 'Target time' : 'Target reps'], ...(it.rest ? [[formatRest(it.rest), 'Rest']] : [])].map(([v, l], i) => (
                     <React.Fragment key={l}>
                       {i > 0 ? <View style={{ width: 1, backgroundColor: tint(C, 0.18), marginVertical: 10 }} /> : null}
                       <View style={{ flex: 1, alignItems: 'center', paddingVertical: 11 }}>
-                        <Text style={{ fontSize: 18, fontWeight: '800', color: T.ink, marginBottom: 1 }}>{v}</Text>
+                        <Text style={{ fontSize: v.length > 9 ? 15 : 18, fontWeight: '800', color: T.ink, marginBottom: 1, textAlign: 'center' }}>{v}</Text>
                         <Text style={{ fontSize: 10, color: DARK, fontWeight: '700', letterSpacing: 0.6 }}>{l.toUpperCase()}</Text>
                       </View>
                     </React.Fragment>
@@ -204,7 +213,7 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
 
                 <View style={{ marginBottom: 4, marginHorizontal: -4 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4, gap: 8, paddingHorizontal: 4 }}>
-                    {[['SET', 28], ['WEIGHT', 0.7], ['REPS', 0.7], ['RPE', 0.5]].map(([h, f]) => (
+                    {[['SET', 28], [load === 'band' ? 'BAND' : load === 'body' ? 'ADDED KG' : 'WEIGHT', 0.7], [isTimed(reps) ? 'TIME' : 'REPS', 0.7], ['RPE', 0.5]].map(([h, f]) => (
                       <Text key={h as string} style={[{ fontSize: 10, fontWeight: '700', color: T.muted, letterSpacing: 0.8, textAlign: 'center' }, h === 'SET' ? { width: 28 } : { flex: f as number }]}>{h}</Text>
                     ))}
                     <View style={{ width: SET_ACTIONS_W }} />
@@ -214,8 +223,8 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
                     return (
                       <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, borderRadius: 12, paddingVertical: 5, paddingHorizontal: 4, backgroundColor: done ? '#EFFAF3' : 'transparent', opacity: r.skipped ? 0.5 : 1 }}>
                         <Text style={{ width: 28, height: 28, lineHeight: 28, borderRadius: 14, overflow: 'hidden', textAlign: 'center', fontSize: 13, fontWeight: '800', color: done ? '#fff' : '#6B6B6B', backgroundColor: done ? SUCCESS : T.bg }}>{s + 1}</Text>
-                        <Cell flex={0.7} value={r.kg} placeholder="-" done={done} editable={!r.done && !r.skipped} onChange={(v) => set(ex, s, { kg: v })} />
-                        <Cell flex={0.7} value={r.reps} placeholder={it.reps.match(/^[\d-]+/)?.[0] ?? it.reps} done={done} editable={!r.done && !r.skipped} onChange={(v) => set(ex, s, { reps: v })} />
+                        <Cell flex={0.7} value={r.kg} placeholder={load === 'band' ? 'Band' : '-'} done={done} editable={load !== 'band' && !r.done && !r.skipped} onChange={(v) => set(ex, s, { kg: v })} />
+                        <Cell flex={0.7} value={r.reps} placeholder={reps.match(/^[\d-]+/)?.[0] ?? reps} done={done} editable={!r.done && !r.skipped} onChange={(v) => set(ex, s, { reps: v })} />
                         <Cell flex={0.5} value={r.rpe} placeholder="-" done={done} editable={!r.done && !r.skipped} onChange={(v) => set(ex, s, { rpe: v })} />
                         <View style={{ width: SET_ACTIONS_W, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
                           {done ? (
@@ -269,8 +278,8 @@ export function WorkoutScreen({ title, items, rir, warmup, swaps, swapLocked, fi
       <RestSheet timer={timer} />
       <HowToSheet name={sheet?.kind === 'how' ? nameOf(sheet.ex) : null} media={sheet ? media[nameOf(sheet.ex)] : undefined} onClose={() => setSheet(null)} />
       <HistorySheet name={sheet?.kind === 'history' ? nameOf(sheet.ex) : null} onClose={() => setSheet(null)} />
-      <SwapSheet name={sheet?.kind === 'swap' ? nameOf(sheet.ex) : null} original={sheet ? list[sheet.ex].name : ''} swaps={sheet ? swaps?.[list[sheet.ex].name] ?? [] : []} fits={fits}
-        onPick={(n) => { if (sheet) swap(sheet.ex, n); setSheet(null) }} onClose={() => setSheet(null)} />
+      <SwapSheet name={sheet?.kind === 'swap' ? nameOf(sheet.ex) : null} original={sheet ? list[sheet.ex].name : ''} swaps={sheet ? swaps?.[list[sheet.ex].name] ?? [] : []} fits={fits} reps={sheet ? repsOf(sheet.ex) : ''}
+        onPick={(n, reps) => { if (sheet) swap(sheet.ex, n, reps); setSheet(null) }} onClose={() => setSheet(null)} />
     </View>
   )
 }
@@ -489,15 +498,17 @@ function HistorySheet({ name, onClose }: { name: string | null; onClose: () => v
 }
 
 /** Training's Swap Exercise sheet: search, and exercises for the same muscles (the plan's own swaps first). */
-function SwapSheet({ name, original, swaps, fits, onPick, onClose }: { name: string | null; original: string; swaps: string[]; fits?: (n: string) => boolean; onPick: (n: string) => void; onClose: () => void }) {
+function SwapSheet({ name, original, reps, swaps, fits, onPick, onClose }: { name: string | null; original: string; reps: string; swaps: string[]; fits?: (n: string) => boolean; onPick: (n: string, reps: string) => void; onClose: () => void }) {
   const insets = useSafeAreaInsets()
   const [q, setQ] = useState('')
+  const [pick, setPick] = useState<string | null>(null) // ADDED (30 Dec 2026): then its reps and sides
+  React.useEffect(() => { setPick(null); setQ('') }, [name])
   const muscles = exInfo(original)?.m ?? []
   const pool = [...new Set([...swaps, ...Object.keys(INFO).filter((n) => n !== original && (exInfo(n)?.m ?? [])[0] === muscles[0])])].filter((n) => !fits || fits(n))
   const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean)
   const list = pool.filter((n) => words.every((w) => n.toLowerCase().includes(w)))
   return (
-    <Modal visible={!!name} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={!!name} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => (pick ? setPick(null) : onClose())}>
       <View style={{ flex: 1, backgroundColor: T.bg, paddingTop: Platform.OS === 'ios' ? 0 : insets.top }}>
         <View style={sheetHeader}>
           <View style={{ flex: 1 }}>
@@ -506,6 +517,7 @@ function SwapSheet({ name, original, swaps, fits, onPick, onClose }: { name: str
           </View>
           <TouchableOpacity onPress={onClose} activeOpacity={0.7} style={{ paddingTop: 2 }} accessibilityLabel="Close"><Icon name="X" size={22} colour={T.ink} /></TouchableOpacity>
         </View>
+        {pick && name ? <SwapOptions key={pick} from={name} to={pick} reps={reps} onBack={() => setPick(null)} onDone={(r) => onPick(pick, r)} /> : (<>
         <View style={{ paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E5E5' }}>
           <TextInput value={q} onChangeText={setQ} placeholder="Search exercises…" placeholderTextColor={T.muted} returnKeyType="search"
             style={{ backgroundColor: T.bg, borderRadius: 12, borderWidth: 1, borderColor: '#E5E5E5', paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: T.ink }} />
@@ -513,12 +525,13 @@ function SwapSheet({ name, original, swaps, fits, onPick, onClose }: { name: str
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
           {list.length === 0 ? <Text style={{ textAlign: 'center', color: T.muted, marginTop: 48, fontSize: 15, lineHeight: 22 }}>{q ? 'No exercises match your search.' : 'No exercises found for these muscle groups.'}</Text> : null}
           {list.map((n) => (
-            <TouchableOpacity key={n} onPress={() => onPick(n)} activeOpacity={0.7} style={{ backgroundColor: '#fff', borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
+            <TouchableOpacity key={n} onPress={() => { Keyboard.dismiss(); setPick(n) }} activeOpacity={0.7} style={{ backgroundColor: '#fff', borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
               <Text style={{ fontSize: 16, fontWeight: '700', color: T.ink, marginBottom: 3 }}>{n}</Text>
               {exInfo(n)?.m?.length ? <Text style={{ fontSize: 12, color: T.muted }}>{exInfo(n)!.m!.join(' · ')}</Text> : null}
             </TouchableOpacity>
           ))}
         </ScrollView>
+        </>)}
       </View>
     </Modal>
   )
