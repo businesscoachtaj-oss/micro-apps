@@ -9,7 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import React, { useEffect, useState } from 'react'
 import { Dimensions, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { C, T, Tali, lift, type TaliPose } from './kit'
+import { C, T, Tali, lift, type TaliPose, useNav } from './kit'
 import { hasSpot, measureSpot, type Rect } from './spots'
 import { setValue } from './store'
 import { TOURS } from './tours'
@@ -48,6 +48,7 @@ const DIM = 'rgba(20,18,18,0.55)'
 export function Tour() {
   const steps = TOURS[APP_ID] ?? []
   const [visible, finish] = useTourVisible()
+  const { depth } = useNav()
   const insets = useSafeAreaInsets()
   const [i, setI] = useState(0)
   const [rect, setRect] = useState<Rect | null>(null)
@@ -83,7 +84,9 @@ export function Tour() {
     return () => { alive = false; clearTimeout(t) }
   }, [visible, i, step?.spot, insets.top])
 
-  if (!visible || !ready || !step) return null
+  // FIX (30 Dec 2026): "Save your history" at the end of setup opens the sign up form, and the tour then opened
+  // on top of it and covered it until it was skipped. The tour waits until they are back on the main screen.
+  if (!visible || !ready || !step || depth > 0) return null
   const last = i >= steps.length - 1
   const { height: H, width: W } = Dimensions.get('window')
   const hole = rect ? { x: Math.max(4, rect.x - PAD), y: Math.max(insets.top, rect.y - PAD), w: Math.min(W - 8, rect.width + PAD * 2), h: rect.height + PAD * 2 } : null
