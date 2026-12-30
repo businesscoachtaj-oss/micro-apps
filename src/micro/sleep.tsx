@@ -1,7 +1,7 @@
 // Sleep Sounds. CHANGED (5 Dec 2026, Taj: the micro apps keep the main apps' standards, and Sleep is all
 // free, mixes included): a copy of Totality Training's sleep sounds (livewell app/(client)/sleep.tsx) on the
 // same sound engine (src/lib/sleep.ts). Three views of one screen, as in Training: the front page (Tali's
-// card, last night's mix, the six scenes, your mixes, Make your own, How long and the fade switch), the
+// card, the mix ready to play, the six scenes, your mixes, Make your own, How long and the fade switch), the
 // player (dark, because it is used in bed with the lights off: the moon, the time left, your mix with a
 // level for each sound, Add a sound, Save this mix, volume, how long, +15, pause and stop), and Make your own.
 import React, { useEffect, useRef, useState } from 'react'
@@ -230,13 +230,13 @@ export default function Sleep() {
         </View>
       </View>
       <Spot name="main"><TouchableOpacity onPress={() => (playing ? setShowPlayer(true) : void start())} disabled={!playing && !s.picks.length} activeOpacity={0.85} accessibilityRole="button"
-        accessibilityLabel={playing ? 'Open the player' : `Play last night's mix: ${title}`}
+        accessibilityLabel={playing ? 'Open the player' : `Play ${title}`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: T.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
         <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: C, alignItems: 'center', justifyContent: 'center', ...lift.button(C) }}>
           <Icon name={playing ? 'Volume2' : 'Play'} size={24} colour="#fff" fill={playing ? undefined : '#fff'} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 10, fontWeight: '800', color: C, letterSpacing: 1, marginBottom: 2 }}>{playing ? (s.status === 'paused' ? 'PAUSED' : 'NOW PLAYING') : "LAST NIGHT'S MIX"}</Text>
+          <Text style={{ fontSize: 10, fontWeight: '800', color: C, letterSpacing: 1, marginBottom: 2 }}>{playing ? (s.status === 'paused' ? 'PAUSED' : 'NOW PLAYING') : 'READY TO PLAY'}</Text>
           <Text style={{ fontSize: 17, fontWeight: '800', color: T.ink, marginBottom: 2 }} numberOfLines={1}>{title || 'Rain on a tin roof'}</Text>
           <Text style={{ fontSize: 13, color: MUTED, fontWeight: '500' }}>{playing ? `${left ? `${left} left` : 'Until you stop it'}. Tap to open the player.` : timerText}</Text>
         </View>
@@ -249,7 +249,7 @@ export default function Sleep() {
             style={{ flexBasis: '45%', flexGrow: 1, backgroundColor: T.card, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: 'rgba(39,38,38,0.04)', ...lift.card }}>
             <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name={SCENE_ICON[sc.id] ?? 'Moon'} size={22} colour={C} /></View>
             <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink, marginTop: 10 }} numberOfLines={2}>{sc.name}</Text>
-            <Text style={{ fontSize: 12, color: MUTED, marginTop: 2, fontWeight: '500' }} numberOfLines={1}>{sc.picks.length > 1 ? sc.picks.map((p) => soundName(p.id)).join(' + ') : SOUNDS.find((x) => x.id === sc.picks[0].id)?.sub}</Text>
+            <Text style={{ fontSize: 12, color: MUTED, marginTop: 2, fontWeight: '500' }} numberOfLines={2}>{sc.picks.length > 1 ? sc.picks.map((p) => soundName(p.id)).join(' + ') : SOUNDS.find((x) => x.id === sc.picks[0].id)?.sub}</Text>
           </TouchableOpacity>
         ))}
       </View></Spot>

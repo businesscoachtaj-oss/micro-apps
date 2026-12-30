@@ -109,13 +109,13 @@ export default function Walking() {
 
       <Spot name="weeks"><View style={card}>
         <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink, marginBottom: 6 }}>Your 12 weeks</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
           {p.weeks.map((_, i) => {
             const n = i + 1, done = n < pr.week, now = n === pr.week
             return (
-              <View key={n} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? C : now ? tint(C, 0.12) : T.bg, borderWidth: now ? 2 : 0, borderColor: C }}>
+              <View key={n} style={{ width: '16.66%', alignItems: 'center' }}><View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? C : now ? tint(C, 0.12) : T.bg, borderWidth: now ? 2 : 0, borderColor: C }}>
                 {done ? <Icon name="Check" size={16} colour={ON} /> : <Text style={{ fontWeight: '800', color: now ? C : T.ink }}>{n}</Text>}
-              </View>
+              </View></View>
             )
           })}
         </View>

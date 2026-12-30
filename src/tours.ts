@@ -9,7 +9,7 @@ const SETTINGS = (extra: string): TourStep => ({ title: 'Settings', text: `${ext
 const plan = (name: string, kit: string): TourStep[] => [
   { title: `Welcome to ${name}`, text: 'A quick look around. It takes about 20 seconds.' },
   { title: "Today's workout", text: `Your next session is always here. Tap Start workout and I'll take you through it set by set${kit}.`, spot: 'main' },
-  { title: "What's in it", text: 'Every exercise in the session, with sets and reps. Once you have done one, it shows what you did last time.', spot: 'next' },
+  { title: "What's in it", text: 'Every exercise in the session, with sets and reps. Once you have done one, it shows what you did last time. You can swap any exercise during a workout.', spot: 'next' },
   SETTINGS('Change your plan and set a workout reminder.'),
 ]
 
