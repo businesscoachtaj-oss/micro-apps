@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { Linking, Platform, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { ACCOUNTS_ON, forgotPassword, logIn, NO_MATCH, PASSWORD_RULE, passwordOk, signOut, signUp, useSession } from './account'
 import { cleanEmail, emailProblem } from './email'
-import { BIG, priceFor } from './apps'
+import { BIG, newYearOn, newYearPrice, priceFor } from './apps'
 import { STRIPE_PAY, buyPro, managePro, restorePro, usePro } from './pro'
 import { APP } from './variant'
 import { useStore } from './store'
@@ -74,7 +74,8 @@ export function Paywall() {
   const nav = useNav()
   const { pro, price: monthPrice, yearPrice } = usePro()
   // ADDED (6 Dec 2026, Taj): Monthly or Yearly, the same switch as Training's Plans screen.
-  const [yearly, setYearly] = useState(false)
+  const offer = STRIPE_PAY && !pro && newYearOn() // ADDED (1 Jan 2027): 75% off the first year
+  const [yearly, setYearly] = useState(STRIPE_PAY && newYearOn())
   const price = yearly ? yearPrice : monthPrice
   const per = yearly ? 'a year' : 'a month'
   const [msg, setMsg] = useState<string | null>(null)
@@ -100,7 +101,18 @@ export function Paywall() {
           ))}
         </View>
       ) : null}
+      {offer ? (
+        <TouchableOpacity onPress={() => setYearly(true)} activeOpacity={0.85} accessibilityRole="button"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C, borderRadius: 16, padding: 14 }}>
+          <Icon name="Sparkles" size={22} colour={ON} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: ON }}>Happy new year: 75% off your first year</Text>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: ON, opacity: 0.9, marginTop: 2 }}>On the yearly plan, taken off at checkout. Ends 31 Jan.</Text>
+          </View>
+        </TouchableOpacity>
+      ) : null}
       {plans.map((p) => {
+        const deal = offer && yearly && p.id === 'plus'
         const current = p.id === 'plus' ? pro : !pro
         return (
           <View key={p.id} style={[planCard, p.id === 'plus' ? { borderColor: C, borderWidth: 2 } : null]}>
@@ -110,9 +122,11 @@ export function Paywall() {
             </View>
             <Text style={{ fontSize: 13, color: T.muted }}>{p.blurb}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 10, marginBottom: 4 }}>
-              <Text style={{ fontSize: 30, fontWeight: '800', color: T.ink }}>{p.id === 'free' ? 'A$0' : price}</Text>
-              {p.id === 'free' ? null : <Text style={{ fontSize: 14, fontWeight: '600', color: T.muted }}>{per}</Text>}
+              <Text style={{ fontSize: 30, fontWeight: '800', color: T.ink }}>{p.id === 'free' ? 'A$0' : deal ? newYearPrice(APP.id) : price}</Text>
+              {deal ? <Text style={{ fontSize: 16, fontWeight: '600', color: T.muted, textDecorationLine: 'line-through' }}>{price}</Text> : null}
+              {p.id === 'free' ? null : <Text style={{ fontSize: 14, fontWeight: '600', color: T.muted }}>{deal ? 'for your first year' : per}</Text>}
             </View>
+            {deal ? <Text style={{ fontSize: 13, fontWeight: '600', color: T.muted, marginBottom: 4 }}>Then {price} a year.</Text> : null}
             {p.points.map((x) => (
               <View key={x} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 6 }}>
                 <Icon name="Check" size={16} colour={C} />
@@ -131,7 +145,7 @@ export function Paywall() {
       {msg ? <P muted style={{ textAlign: 'center' }}>{msg}</P> : null}
       <Text style={{ fontSize: 12, fontWeight: '600', color: T.muted, marginHorizontal: 4, lineHeight: 18, textAlign: 'center' }}>
         {STRIPE_PAY
-          ? `Prices in Australian dollars. ${price} ${per}, paid securely with Stripe. It renews each ${yearly ? 'year' : 'month'} until you cancel, which you can do any time from Settings, Change card or cancel.`
+          ? `Prices in Australian dollars. ${offer && yearly ? `${newYearPrice(APP.id)} for your first year, then ` : ''}${price} ${per}, paid securely with Stripe. It renews each ${yearly ? 'year' : 'month'} until you cancel, which you can do any time from Settings, Change card or cancel.`
           : `Prices in Australian dollars. ${price} ${per}, charged to your Apple account. It renews each ${yearly ? 'year' : 'month'} until you cancel in your App Store subscriptions, at least a day before it renews.`}
       </Text>
       {!pro ? (
@@ -285,7 +299,7 @@ export function Settings({ children }: { children?: React.ReactNode }) {
       {APP.paid ? (
         <>
           <Section>Your plan</Section>
-          <MenuRow icon="CreditCard" title={pro ? `${APP.short} Plus` : 'Free'} sub={pro ? 'Everything in this app' : `See what ${APP.short} Plus adds`}
+          <MenuRow icon="CreditCard" title={pro ? `${APP.short} Plus` : 'Free'} sub={pro ? 'Everything in this app' : STRIPE_PAY && newYearOn() ? 'New year: 75% off your first year' : `See what ${APP.short} Plus adds`}
             right={pro ? <View style={{ backgroundColor: '#E8F8F0', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Text style={{ fontSize: 11, fontWeight: '800', color: '#2ECC71' }}>ACTIVE</Text></View> : undefined}
             onPress={() => nav.push(<Paywall />)} />
           {pro && STRIPE_PAY ? <MenuRow icon="CreditCard" title="Change card or cancel" sub="Stripe's secure billing page" onPress={() => managePro()} /> : null}

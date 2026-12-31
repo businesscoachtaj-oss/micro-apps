@@ -34,5 +34,10 @@ const TIER: Record<string, keyof typeof TIERS> = {
 }
 export const priceFor = (id: string, interval: Interval = 'month') => TIERS[TIER[id] ?? 'plus'][interval === 'year' ? 1 : 0]
 
+/** ADDED (1 Jan 2027, Taj): new year, 75% off the first year on a yearly plan until 31 Jan 2027 23:59 Sydney. Stripe
+ * only, so never on iPhone. The micro-billing function puts it on at checkout with the same end time. */
+export const newYearOn = () => Date.now() < (1801400340 - 600) * 1000
+export const newYearPrice = (id: string) => `A$${(Math.round(parseFloat(priceFor(id, 'year').slice(2)) * 25) / 100).toFixed(2)}`
+
 /** One iPhone product per app and period. */
 export const productId = (id: string, interval: Interval = 'month') => `app.totality.${id}.${interval === 'year' ? 'yearly' : 'monthly'}`
