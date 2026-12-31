@@ -8,8 +8,9 @@
 // screen shows the workout. Plus can pick the colour of each phase.
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Spot } from '../spots'
-import { Animated, AppState, Platform, Switch, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, Animated, AppState, Easing, Platform, Switch, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Svg, { Circle } from 'react-native-svg'
 import { getValue, setValue, useStore } from '../store'
 import { addDays, dayKey, niceDay, uuid } from '../day'
 import { clock, useCountdown } from '../engine/countdown'
@@ -28,7 +29,7 @@ type Plunge = { id: string; day: string; kind: 'Cold plunge' | 'Sauna'; secs: nu
 
 const PRESETS: Plan[] = [
   { id: 'tabata', name: 'Tabata', ready: 10, work: 20, rest: 10, rounds: 8, sets: 1, setRest: 60, cool: 0 },
-  { id: 'emom', name: 'Every minute, 10 minutes', ready: 10, work: 60, rest: 0, rounds: 10, sets: 1, setRest: 60, cool: 0 },
+  { id: 'emom', name: 'Every minute', ready: 10, work: 60, rest: 0, rounds: 10, sets: 1, setRest: 60, cool: 0 },
   { id: 'hiit', name: '40 on, 20 off', ready: 10, work: 40, rest: 20, rounds: 10, sets: 1, setRest: 60, cool: 0 },
   { id: '3030', name: '30 on, 30 off', ready: 10, work: 30, rest: 30, rounds: 10, sets: 1, setRest: 60, cool: 0 },
   { id: 'circuit', name: 'Circuit, 3 sets', ready: 10, work: 45, rest: 15, rounds: 5, sets: 3, setRest: 90, cool: 0 },
@@ -73,6 +74,30 @@ const summary = (p: Plan) => [
   p.rest ? `${short(p.work)} on, ${short(p.rest)} off` : `${short(p.work)} each`,
   p.sets > 1 ? `${p.sets} sets` : null,
 ].filter(Boolean).join(', ')
+
+/** ADDED (31 Dec 2026): each ready made workout has its own icon. Their own timers get the stopwatch. */
+const PLAN_ICON: Record<string, React.ComponentProps<typeof Icon>['name']> = {
+  tabata: 'Flame', emom: 'Clock', hiit: 'Zap', '3030': 'Repeat', circuit: 'Dumbbell', boxing: 'HandFist', tabata4: 'Layers',
+}
+const iconFor = (id: string) => PLAN_ICON[id] ?? 'Timer'
+
+/** The whole workout as a ring, each phase in its colour (the bar below, bent round). */
+function PlanRing({ plan, size, stroke, on }: { plan: Plan; size: number; stroke: number; on: Partial<Record<Kind, string>> }) {
+  const col = useColours()
+  const segs = segments(plan), total = segs.reduce((n, x) => n + x.secs, 0) || 1
+  const rad = (size - stroke) / 2, c = 2 * Math.PI * rad, gap = segs.length < 40 ? 3 : segs.length < 80 ? 1.5 : 0
+  let at = 0
+  return (
+    <Svg width={size} height={size}>
+      {segs.map((x, i) => {
+        const len = (x.secs / total) * c, from = at
+        at += len
+        return <Circle key={i} cx={size / 2} cy={size / 2} r={rad} fill="none" stroke={on[x.kind] ?? col[x.kind]} strokeWidth={stroke}
+          strokeDasharray={`${Math.max(1, len - gap)} ${c}`} strokeDashoffset={-from} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      })}
+    </Svg>
+  )
+}
 
 /** The whole workout as one bar, each phase in its colour. */
 function Timeline({ plan, h = 8, done = 0, light }: { plan: Plan; h?: number; done?: number; light?: boolean }) {
@@ -124,45 +149,45 @@ function Intervals() {
   const week = history.filter((h) => h.day >= weekStart)
   return (
     <>
-      {/* The workout that's picked, ready to go */}
-      <Spot name="main"><View style={{ backgroundColor: T.card, borderRadius: 20, padding: 18, gap: 12, ...lift.card }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+      {/* CHANGED (31 Dec 2026, Taj: "a new home screen maybe"): the picked workout is a ring of its rounds on the
+          app's colour, with one big play button, and the workouts are tiles underneath. It was a card and a list. */}
+      <Spot name="main"><View style={{ backgroundColor: C, borderRadius: 26, paddingTop: 18, paddingBottom: 20, paddingHorizontal: 18, ...lift.button(C) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: C }}>{mine ? 'YOUR TIMER' : 'READY TO GO'}</Text>
-            <Text style={{ fontSize: 22, fontWeight: '800', color: T.ink, marginTop: 2 }} numberOfLines={2}>{plan.name}</Text>
-            <Text style={{ fontSize: 13.5, color: T.muted, marginTop: 2 }}>{summary(plan)}</Text>
+            <Text style={{ fontSize: 23, fontWeight: '800', color: ON }} numberOfLines={1}>{plan.name}</Text>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: ON, opacity: 0.8, marginTop: 2 }} numberOfLines={1}>{summary(plan)}</Text>
           </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ fontSize: 30, fontWeight: '800', color: T.ink, fontVariant: ['tabular-nums'] }}>{clock(totalOf(plan))}</Text>
-            <Text style={{ fontSize: 11.5, color: T.muted, fontWeight: '600' }}>total</Text>
-          </View>
+          <TouchableOpacity onPress={() => edit(mine ? plan : { ...plan, id: uuid(), name: `My ${plan.name}` })} hitSlop={6} accessibilityRole="button" accessibilityLabel={mine ? 'Edit this timer' : 'Make your own from this one'}
+            style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="Pencil" size={18} colour={ON} />
+          </TouchableOpacity>
         </View>
-        <Timeline plan={plan} h={10} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {(['ready', 'work', 'rest', 'setrest', 'cool'] as Kind[]).filter((k) => segments(plan).some((s) => s.kind === k)).map((k) => (
-            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <View style={{ width: 9, height: 9, borderRadius: 3, backgroundColor: col[k] }} />
-              <Text style={{ fontSize: 12, color: T.muted, fontWeight: '600' }}>{PHASE[k].name}</Text>
+        <TouchableOpacity activeOpacity={0.9} onPress={() => nav.push(<Run plan={plan} />)} accessibilityRole="button" accessibilityLabel={`Start ${plan.name}`}
+          style={{ alignSelf: 'center', width: 224, height: 224, marginTop: 16, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ position: 'absolute' }}><PlanRing plan={plan} size={224} stroke={16} on={{ work: '#FFFFFF' }} /></View>
+          <Text style={{ fontSize: 50, lineHeight: 58, fontWeight: '900', color: ON, letterSpacing: -1.5, fontVariant: ['tabular-nums'] }}>{clock(totalOf(plan))}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, backgroundColor: '#fff', borderRadius: 999, paddingVertical: 11, paddingLeft: 18, paddingRight: 22 }}>
+            <Icon name="Play" size={17} colour={C} fill={C} />
+            <Text style={{ fontSize: 16, fontWeight: '800', color: C }}>Start</Text>
+          </View>
+        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 16 }}>
+          {KINDS.filter((k) => segments(plan).some((x) => x.kind === k)).map((k) => (
+            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k === 'work' ? '#fff' : col[k] }} />
+              <Text style={{ fontSize: 12.5, color: ON, opacity: 0.9, fontWeight: '700' }}>{PHASE[k].name}</Text>
             </View>
           ))}
         </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><Button title="Start" icon="Play" onPress={() => nav.push(<Run plan={plan} />)} /></View>
-          <TouchableOpacity onPress={() => edit(mine ? plan : { ...plan, id: uuid(), name: `My ${plan.name}` })} accessibilityRole="button" accessibilityLabel={mine ? 'Edit this timer' : 'Make your own from this one'}
-            style={{ width: 52, borderRadius: 12, borderWidth: 1.5, borderColor: C, alignItems: 'center', justifyContent: 'center', backgroundColor: T.card }}>
-            <Icon name="Pencil" size={19} colour={C} />
-          </TouchableOpacity>
-        </View>
       </View></Spot>
 
-      <Label>Workouts</Label>
-      <View style={{ gap: 10 }}>
-        {saved.map((p) => <PlanRow key={p.id} plan={p} on={p.id === plan.id} onPress={() => setPickId(p.id)} />)}
-        {PRESETS.map((p) => <PlanRow key={p.id} plan={p} on={p.id === plan.id} onPress={() => setPickId(p.id)} />)}
+      <Label>Pick a workout</Label>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
+        {all.map((p) => <PlanTile key={p.id} plan={p} on={p.id === plan.id} onPress={() => setPickId(p.id)} />)}
         <TouchableOpacity onPress={() => edit()} activeOpacity={0.85} accessibilityRole="button"
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tint(C, 0.5), backgroundColor: TINT }}>
-          <Icon name="Plus" size={18} colour={C} />
-          <Text style={{ fontSize: 15, fontWeight: '700', color: C }}>Build your own timer</Text>
+          style={{ width: all.length % 2 ? '48.6%' : '100%', minHeight: all.length % 2 ? 124 : 64, alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tint(C, 0.5), backgroundColor: TINT }}>
+          <Icon name="Plus" size={22} colour={C} />
+          <Text style={{ fontSize: 14.5, fontWeight: '800', color: C }}>Build your own</Text>
         </TouchableOpacity>
       </View>
 
@@ -202,18 +227,16 @@ function Stat({ value, label }: { value: string; label: string }) {
   )
 }
 
-function PlanRow({ plan, on, onPress }: { plan: Plan; on: boolean; onPress: () => void }) {
+function PlanTile({ plan, on, onPress }: { plan: Plan; on: boolean; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="radio" accessibilityState={{ selected: on }}
-      style={{ backgroundColor: T.card, borderRadius: 14, padding: 14, gap: 10, borderWidth: 2, borderColor: on ? C : 'transparent', ...lift.card }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 15.5, fontWeight: '800', color: T.ink }} numberOfLines={1}>{plan.name}</Text>
-          <Text style={{ fontSize: 12.5, color: T.muted, marginTop: 1 }} numberOfLines={1}>{summary(plan)}</Text>
-        </View>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${plan.name}, ${summary(plan)}`}
+      style={{ width: '48.6%', minHeight: 124, backgroundColor: T.card, borderRadius: 18, padding: 14, borderWidth: 2, borderColor: on ? C : 'transparent', ...lift.card }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: on ? C : TINT, alignItems: 'center', justifyContent: 'center' }}><Icon name={iconFor(plan.id)} size={20} colour={on ? ON : C} /></View>
         <Text style={{ fontSize: 16, fontWeight: '800', color: on ? C : T.ink, fontVariant: ['tabular-nums'] }}>{clock(totalOf(plan))}</Text>
       </View>
-      <Timeline plan={plan} h={6} />
+      <Text style={{ fontSize: 15, fontWeight: '800', color: T.ink, marginTop: 10 }} numberOfLines={2}>{plan.name}</Text>
+      <Text style={{ fontSize: 12, fontWeight: '500', color: T.muted, marginTop: 2 }} numberOfLines={2}>{summary(plan)}</Text>
     </TouchableOpacity>
   )
 }
@@ -385,6 +408,14 @@ function Run({ plan }: { plan: Plan }) {
     Animated.timing(bump, { toValue: 1, duration: 420, useNativeDriver: Platform.OS !== 'web' }).start()
   }, [left, paused, finished])
 
+  // ADDED (31 Dec 2026): the next phase's colour rises up the screen. (A straight fade went grey halfway.)
+  const fade = useRef(new Animated.Value(1)).current
+  const tones = useRef({ from: ph.colour, to: ph.colour })
+  if (tones.current.to !== ph.colour) { tones.current = { from: tones.current.to, to: ph.colour }; fade.setValue(0) }
+  useEffect(() => { Animated.timing(fade, { toValue: 1, duration: 480, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start() }, [ph.colour])
+  const [burst, setBurst] = useState(true)
+
+  if (finished && burst) return <Burst onDone={() => setBurst(false)} />
   if (finished) return <Finished plan={plan} total={total} onAgain={() => { nav.pop(); nav.push(<Run plan={plan} />) }} />
 
   const digits = left < 60 ? String(left) : clock(left)
@@ -393,7 +424,8 @@ function Run({ plan }: { plan: Plan }) {
   const big = dial * (digits.length <= 2 ? 0.52 : digits.length <= 4 ? 0.31 : 0.26)
   const glass = fg === '#FFFFFF' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.08)'
   return (
-    <View style={{ flex: 1, backgroundColor: ph.colour, paddingTop: Math.max(insets.top, 20) + 8, paddingBottom: insets.bottom + 20, paddingHorizontal: 20 }}>
+    <View style={{ flex: 1, overflow: 'hidden', backgroundColor: tones.current.from, paddingTop: Math.max(insets.top, 20) + 8, paddingBottom: insets.bottom + 20, paddingHorizontal: 20 }}>
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: ph.colour, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [height + 60, 0] }) }] }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <TouchableOpacity onPress={() => (confirmStop ? nav.pop() : (setConfirmStop(true), paused || toggle()))} hitSlop={10} accessibilityRole="button" accessibilityLabel="End workout"
           style={{ height: 40, paddingHorizontal: confirmStop ? 14 : 0, width: confirmStop ? undefined : 40, borderRadius: 20, backgroundColor: glass, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}>
@@ -413,12 +445,27 @@ function Run({ plan }: { plan: Plan }) {
           </View>
           <Animated.Text style={{ color: fg, fontSize: big, lineHeight: big * 1.1, fontWeight: '900', letterSpacing: -2, fontVariant: ['tabular-nums'], transform: [{ scale: bump }] }} accessibilityLiveRegion="polite">{digits}</Animated.Text>
         </View>
-        <Text style={{ color: fg, fontSize: 19, fontWeight: '800', marginTop: tight ? 10 : 20, textAlign: 'center' }}>
+        <Text style={{ color: fg, fontSize: 19, fontWeight: '800', marginTop: tight ? 10 : 20, textAlign: 'center', maxWidth: seg.kind === 'work' ? undefined : width - 150 }}>
           {seg.kind === 'work' || seg.kind === 'rest' ? `Round ${seg.round} of ${plan.rounds}${plan.sets > 1 ? `, set ${seg.set} of ${plan.sets}` : ''}`
-            : seg.kind === 'setrest' ? `Set ${seg.set} of ${plan.sets} done` : seg.kind === 'ready' ? summary(plan) : 'Nearly there'}
+            : seg.kind === 'setrest' ? `Set ${seg.set} of ${plan.sets} done` : seg.kind === 'ready' ? `${plan.rounds} round${plan.rounds === 1 ? '' : 's'}${plan.sets > 1 ? `, ${plan.sets} sets` : ''}` : 'Nearly there'}
         </Text>
+        {/* ADDED (31 Dec 2026): a dot for each round of this set, filled as they're done. */}
+        {plan.rounds > 1 && plan.rounds <= 12 && (seg.kind === 'work' || seg.kind === 'rest') ? (
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: tight ? 8 : 12 }} accessible={false}>
+            {Array.from({ length: plan.rounds }, (_, i) => {
+              const done = i + 1 < seg.round || (i + 1 === seg.round && seg.kind === 'rest'), now = i + 1 === seg.round && !done
+              return <View key={i} style={{ width: now ? 24 : 11, height: 11, borderRadius: 6, backgroundColor: done || now ? fg : glass }} />
+            })}
+          </View>
+        ) : null}
       </View>
 
+      {/* ADDED (31 Dec 2026): Tali gets set with you, and has a breather when you do. Never on a work phase. */}
+      {next && seg.kind !== 'work' && !confirmStop ? (
+        <View pointerEvents="none" style={{ height: 0, alignItems: 'flex-end', paddingRight: 8, zIndex: 2 }}>
+          <View style={{ position: 'absolute', bottom: -4, right: 6 }}><Tali pose={seg.kind === 'ready' ? 'thumbs' : 'sleep'} h={tight ? 62 : 92} /></View>
+        </View>
+      ) : null}
       {next ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: glass, borderRadius: 16, padding: 14, marginBottom: 14 }}>
           <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: col[next.kind], borderWidth: 2, borderColor: fg }} />
@@ -450,6 +497,47 @@ function Run({ plan }: { plan: Plan }) {
         </TouchableOpacity>
       </View>
     </View>
+  )
+}
+
+/** ADDED (31 Dec 2026): the ring closes and bursts into confetti, then the finish screen. Tap to skip it. */
+const BITS = Array.from({ length: 46 }, (_, i) => ({
+  angle: (i / 46) * Math.PI * 2 + (i % 3) * 0.12, far: 150 + ((i * 53) % 170), spin: (i % 2 ? 1 : -1) * (180 + ((i * 71) % 360)),
+  colour: ['#FFFFFF', '#F5A623', '#24A35A', '#1C7ED6', '#FCC419', '#D6336C'][i % 6], w: 8 + (i % 3) * 3, h: 12 + (i % 4) * 3,
+}))
+function Burst({ onDone }: { onDone: () => void }) {
+  const { width } = useWindowDimensions()
+  const size = Math.min(width - 90, 300)
+  const go = useRef(new Animated.Value(0)).current
+  const end = useRef(onDone)
+  end.current = onDone
+  useEffect(() => {
+    let live = true
+    const native = Platform.OS !== 'web'
+    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((still) => {
+      if (!live) return
+      if (still) return end.current()
+      Animated.timing(go, { toValue: 1, duration: 1900, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start(({ finished }) => { if (finished && live) end.current() })
+    })
+    return () => { live = false; go.stopAnimation() }
+  }, [])
+  return (
+    <TouchableOpacity activeOpacity={1} onPress={() => end.current()} accessibilityRole="button" accessibilityLabel="Workout done. Continue" style={{ flex: 1, backgroundColor: C, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      {BITS.map((b, i) => (
+        <Animated.View key={i} pointerEvents="none" style={{ position: 'absolute', width: b.w, height: b.h, borderRadius: 3, backgroundColor: b.colour,
+          opacity: go.interpolate({ inputRange: [0, 0.08, 0.75, 1], outputRange: [0, 1, 1, 0] }),
+          transform: [
+            { translateX: go.interpolate({ inputRange: [0, 1], outputRange: [Math.cos(b.angle) * size * 0.45, Math.cos(b.angle) * (size * 0.45 + b.far * 0.6)] }) },
+            { translateY: go.interpolate({ inputRange: [0, 0.6, 1], outputRange: [Math.sin(b.angle) * size * 0.45, Math.sin(b.angle) * (size * 0.45 + b.far), Math.sin(b.angle) * (size * 0.45 + b.far) + 90] }) },
+            { rotate: go.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${b.spin}deg`] }) },
+          ] }} />
+      ))}
+      <Animated.View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 15, borderColor: '#fff', alignItems: 'center', justifyContent: 'center',
+        transform: [{ scale: go.interpolate({ inputRange: [0, 0.18, 0.4, 1], outputRange: [0.92, 1.08, 1, 1] }) }] }}>
+        <Tali pose="celebrate" h={size * 0.62} />
+      </Animated.View>
+      <Text style={{ color: ON, fontSize: 30, fontWeight: '900', letterSpacing: 5, marginTop: 24 }}>DONE</Text>
+    </TouchableOpacity>
   )
 }
 
