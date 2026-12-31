@@ -200,14 +200,14 @@
   "icon": "Timer",
   "big": "training",
   "paid": [
-   "Build and save your own timers",
+   "Build your own timers and name each exercise",
    "Your own phase colours",
    "Cold plunge and sauna timer"
   ],
   "family": "tools",
   "free": [
    "Every preset interval workout",
-   "The rest timer",
+   "AMRAP, a stopwatch with laps and the rest timer",
    "Every timer sound",
    "Your history and week streak"
   ]

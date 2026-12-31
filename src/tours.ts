@@ -97,8 +97,8 @@ export const TOURS: Record<string, TourStep[]> = {
   ],
   timer: [
     { title: 'Welcome to Gym Timer', text: 'A quick look around. It takes about 20 seconds.' },
-    { title: 'Three timers', text: 'Intervals for rounds of work and rest, Rest for between sets, and a plunge and sauna timer on Plus.', spot: 'tabs' },
-    { title: 'Ready to go', text: 'The timer you picked sits here. Tap Start. Other ready made workouts are in the list underneath.', spot: 'main' },
+    { title: 'Five timers', text: 'Intervals for work and rest, AMRAP to count your rounds, a stopwatch with laps, and Rest for between sets. The plunge and sauna timer is on Plus.', spot: 'tabs' },
+    { title: 'Ready to go', text: 'The timer you picked sits here, with every round shown in the ring. Tap Start. Other ready made workouts are underneath.', spot: 'main' },
     { title: 'Finish sound', text: 'Tap here to choose the sound you hear when a timer finishes.', spot: 'sound' },
     SETTINGS('Turn the 3, 2, 1 beeps and the buzz on or off.'),
   ],
